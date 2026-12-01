@@ -1,6 +1,6 @@
 # Cuevik Plugins — Walkthrough
 
-**Plugins:** cuevik-start 0.9.0, cuevik-ship 0.8.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.9.0, cuevik-ship 0.10.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude drafts each step, you approve it. This guide covers all four plugins: how to install them, how every step works, and what each command does, from an empty repo to a merged code PR.
 
@@ -150,7 +150,8 @@ flowchart TB
     S4_0["Review and merge"]
     S5_0["Review and merge"]
     S6_0["Review and merge the code PR"]
-    S7_0["Confirm the list"]
+    S7_0["Fix the stories it flags"]
+    S8_0["Confirm the list"]
   end
   subgraph CL["Claude"]
     M0["01 · Brainstorm<br/>01-brainstorm"]
@@ -160,7 +161,8 @@ flowchart TB
     M4["05 · Design Spec<br/>05-design-spec"]
     M5["06 · Build Plan<br/>06-build-plan"]
     M6["07 · Execute Plan<br/>07-execute-plan"]
-    M7["Clean up<br/>cleanup"]
+    M7["Ready<br/>ready"]
+    M8["Clean up<br/>cleanup"]
   end
   subgraph GH["GitHub"]
     S0_1["PR → …/issue"]
@@ -171,6 +173,7 @@ flowchart TB
     S5_1["PR → …/issue"]
     S6_1["PR → main"]
     S7_1["No PR"]
+    S8_1["No PR"]
   end
   M0 -.- S0_0
   M0 -.- S0_1
@@ -195,6 +198,9 @@ flowchart TB
   M6 --> M7
   M7 -.- S7_0
   M7 -.- S7_1
+  M7 --> M8
+  M8 -.- S8_0
+  M8 -.- S8_1
 ```
 
 <!-- /gen:flow-ship -->
@@ -572,6 +578,22 @@ Builds the plan on a code branch cut from `main`, reading `plan.md` from the iss
 - **Does not close the issue.** The code PR does. A split story is cleaned up on its own, per issue.
 - **Lists everything** it will delete and asks first. Run it from the main checkout, never from inside the worktree it removes.
 
+### ready
+
+<!-- gen:cmd-cuevik-ship-ready -->
+
+**Status:** Available  ·  **Branch:** none  ·  **PR to:** none  ·  **Writes:** Nothing (report only)  ·  **You:** Fix the stories it flags
+
+<!-- /gen:cmd-cuevik-ship-ready -->
+
+`/cuevik-ship:ready [<id>…]` is the Product Owner's check before a story enters development: can a developer build it, and can anyone tell when it is done, without asking the author? It reads stories from GitHub issues or Azure DevOps Boards (with `--iteration`, `--area` or `--state` on Azure DevOps) and reports each as **Ready**, **Needs work** or **Blocked**:
+
+- **From the fields:** description, acceptance criteria, size (Azure DevOps), parent, area and iteration, state. Field and type names come from the project's own config.
+- **From reading it:** criteria a tester cannot check (adjectives, `etc.`, `should work`), open questions (`TBD`), a story too big for one piece of work (with a suggested split), dependencies named but not linked, and no user or reason.
+- **Suggested rewrites** of weak criteria. A number the story does not give is asked for, never invented.
+
+It is read-only: no branch, no PR, and no change to any work item. The report is in the chat.
+
 ---
 
 ## 7. cuevik-docs: keep the documents true
@@ -678,6 +700,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 | `/cuevik-ship:05-design-spec` | Design Spec | Writes the spec: behaviour, data, rules and tests. | Available |
 | `/cuevik-ship:06-build-plan` | Build Plan | Turns the spec into a dependency-ordered task list that a fresh session can execute. | Available |
 | `/cuevik-ship:07-execute-plan` | Execute Plan | Builds the plan on a code branch and opens the code PR to `main`. | Available |
+| `/cuevik-ship:ready` | Ready | Checks user stories before development and reports Ready, Needs work or Blocked, with suggested rewrites of weak acceptance criteria. Read-only. | Available |
 | `/cuevik-ship:cleanup` | Clean up | Removes the issue's worktree and local branches and archives the remote branch as a tag, after listing them for your confirmation. | Available |
 | `/cuevik-docs:audit` | Audit | Reads your docs once and reports gaps (Align), contradictions (Drift) and duplication (Absorb). | Available |
 | `/cuevik-docs:update` | Update | Updates one source-of-truth document through a reviewed PR, using its owner and reviewers from the lineage, and flags downstream documents. | Available |
@@ -701,6 +724,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 5. In `
 | `/cuevik-ship:05-design-spec` | `ship/<n>-<slug>/05-design-spec` | `ship/<n>-<slug>/issue` | `spec.md` in the work folder | Review and merge |
 | `/cuevik-ship:06-build-plan` | `ship/<n>-<slug>/06-build-plan` | `ship/<n>-<slug>/issue` | `plan.md` in the work folder | Review and merge |
 | `/cuevik-ship:07-execute-plan` | `ship/<n>-<slug>/07-execute-plan` (cut from `main`) | `main` | The code | Review and merge the code PR |
+| `/cuevik-ship:ready` | — | — | Nothing (report only) | Fix the stories it flags |
 | `/cuevik-ship:cleanup` | — | — | Worktree, local branches, archive tag | Confirm the list |
 | `/cuevik-docs:audit` | — | — | A findings report | Read the report |
 | `/cuevik-docs:update` | `docs/update/<doc>` | `main` | The document, via PR | Review and merge |

@@ -66,6 +66,11 @@ git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. cuevik
 MAIN_SHA="$(git rev-parse --verify -q origin/main 2>/dev/null)"
 [ -n "$MAIN_SHA" ] && git cat-file -e "$MAIN_SHA:.cuevik/config.json" 2>/dev/null && git cat-file -e "$MAIN_SHA:.cuevik/lineage.json" 2>/dev/null \
   || stop "This repo is not set up for cuevik. Run /cuevik-start:00-bootstrap first."
+# The tracker named in config.json (GitHub when none): an Azure Boards tracker needs az signed in too.
+KIND="$(bash "$TRACKER" kind 2>&1)" || stop "${KIND#tracker.sh: }"
+if [ "$KIND" != "github" ]; then
+  msg="$(bash "$TRACKER" auth 2>&1)" || stop "${msg#tracker.sh: }"
+fi
 if [ "$STEP" != "cleanup" ] && [ -n "$STEP" ] && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   stop "Uncommitted changes detected — commit or stash before continuing."
 fi

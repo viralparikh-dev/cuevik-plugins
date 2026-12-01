@@ -63,6 +63,7 @@ Every command below is available. A command not yet built would be tagged **Plan
 | `/cuevik-start:cleanup` | Tidies up after setup is complete. | Available |
 | `/cuevik-start:express` | The lean path for an MVP or spike: working rules, a lean concept and requirements, and a backlog in one session. | Available |
 | `/cuevik-start:adopt` | Takes an existing project on: records where its stories and code live, and drafts its product concept, architecture and tech stack from what is already there. | Available |
+| `/cuevik-start:adopt` | Takes an existing project on: records where its stories and code live, and drafts its product concept, architecture and tech stack from what is already there. | Available |
 | `/cuevik-start:migrate` | Brings an older project up to date with the current plugin versions. | Available |
 
 ### Cuevik Ship
@@ -76,6 +77,7 @@ Every command below is available. A command not yet built would be tagged **Plan
 | `/cuevik-ship:05-design-spec` | Writes the design: behaviour, data and tests. | Available |
 | `/cuevik-ship:06-build-plan` | Turns the design into an ordered list of tasks. | Available |
 | `/cuevik-ship:07-execute-plan` | Builds the plan and delivers it for review. | Available |
+| `/cuevik-ship:ready` | Checks that user stories are clear and testable before development starts. | Available |
 | `/cuevik-ship:cleanup` | Tidies up once the work is delivered. | Available |
 
 ### Cuevik Docs
