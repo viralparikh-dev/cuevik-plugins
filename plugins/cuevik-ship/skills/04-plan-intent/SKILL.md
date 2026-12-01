@@ -29,7 +29,8 @@ appears in this session, the step has failed at the one thing it exists to do.
 
 Arguments: `$ARGUMENTS`
 
-- **An issue number** — work already on GitHub.
+- **An issue number** — work already on GitHub, or `AB#<n>`, a story or bug in Azure Boards
+  (`config.md`, An Azure Boards tracker).
 - **A free description** (quoted) — work not on GitHub yet, such as a bug fix or a refactor. The
   issue is filed after the interview (§4).
 - **Empty:** list the issues with a `ship/<n>-*/issue` branch whose `plan.md` is missing or not
@@ -46,6 +47,9 @@ Run the gate (`gate.md`): `ship-state.sh <n> 04-plan-intent` for an issue number
 | **B. New work item** | an open issue with no `ship/<n>-*` branch, not labelled `epic` or `idea` (a bug, a refactor, a split story, or a story filed at initiation) | none | 04 creates `.../issue` and the worktree |
 | **C. Free description** | text, not a number | none | as B, once the issue exists |
 
+- **Azure Boards** (the gate's `tracker: azure-devops`): path B, or A on a re-run. Path C stops:
+  `File it in Azure Boards first, then run /cuevik-ship:04-plan-intent AB#<id>.` Labels and the
+  issue filing below are skipped and reported (`config.md`).
 - An `idea` issue (the script's gate stops it; on a `flat` repo too): it has not been through 02
   and 03. An `epic`, or a closed issue: the gate stops those as well.
 - An `Approved` `intent.md` on the issue branch, or a merged `.../04-plan-intent` PR: **STOP**,
@@ -65,6 +69,11 @@ Search the issue title and body for a `PRD-NNN`.
   descriptions: nothing upstream states the problem, so this file states it first.
 
 Say which mode and why, so the operator can overrule it.
+
+**An Azure Boards story** is a problem statement whose first draft exists: its `description` and
+`acceptanceCriteria` (HTML, `tracker.sh view`). Play them back as plain text before the first
+question, mark what they leave soft against the sections below, and interview only for the gaps.
+The story's acceptance criteria seed §2 Outcome; they are not copied in as the intent.
 
 ## 3. Interview
 

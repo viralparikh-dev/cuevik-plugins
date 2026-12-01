@@ -22,7 +22,8 @@
 #   == artifacts  one line per work file on the issue branch: file|status|unticked
 #                   status is the header's Status (Draft, Approved, Rejected) or - when missing;
 #                   unticked counts the unticked boxes of spec.md section 8 (- for the others)
-#   == references block (ok, missing or malformed), epic (#, or -), docs_pr (#, or -)
+#   == references block (ok, missing or malformed), epic (#, or -), docs_pr (#, or -), backlog_model,
+#                 tracker (github or azure-devops), ref (#<n>, or AB#<n> on Azure Boards)
 #   == gate       Only with <step>: result (pass or stop), done (yes or no), the step's own branch
 #                 and where it exists (none, local, remote or both), and the message on a stop.
 #
@@ -38,8 +39,8 @@ if [ "${1:-}" = "--preflight" ]; then
   PREFLIGHT="yes"; ISSUE=""; STEP="preflight"
 else
   [ "$#" -ge 1 ] && [ "$#" -le 2 ] || usage
-  ISSUE="${1##*/}"; ISSUE="${ISSUE#\#}"
-  case "$ISSUE" in '' | *[!0-9]*) stop "The issue must be a number, #number or the issue's URL, not: $1" ;; esac
+  ISSUE="${1##*/}"; ISSUE="${ISSUE#AB}"; ISSUE="${ISSUE#\#}"
+  case "$ISSUE" in '' | *[!0-9]*) stop "The issue must be a number, #number, AB#number or the issue's URL, not: $1" ;; esac
   STEP="${2:-}"
   case "$STEP" in
     '' | 01-brainstorm | 02-audit-prd | 03-create-backlog | 04-plan-intent | 05-design-spec | 06-build-plan | 07-execute-plan | cleanup) ;;
@@ -71,6 +72,7 @@ KIND="$(bash "$TRACKER" kind 2>&1)" || stop "${KIND#tracker.sh: }"
 if [ "$KIND" != "github" ]; then
   msg="$(bash "$TRACKER" auth 2>&1)" || stop "${msg#tracker.sh: }"
 fi
+REF="#$ISSUE"; [ "$KIND" != "azure-devops" ] || REF="AB#$ISSUE"   # how PRs and messages name the item
 if [ "$STEP" != "cleanup" ] && [ -n "$STEP" ] && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   stop "Uncommitted changes detected — commit or stash before continuing."
 fi
@@ -81,14 +83,14 @@ trap 'rm -rf "$TMP"' EXIT
 
 # ---- the issue ----------------------------------------------------------------------------------
 HEADLINE="$(bash "$TRACKER" field "$ISSUE" headline 2>/dev/null)" \
-  || stop "Issue #$ISSUE was not found (tracker.sh field failed)."
+  || stop "Issue $REF was not found (tracker.sh field failed)."
 IFS=$'\037' read -r I_NUMBER I_TITLE I_STATE I_REASON I_URL <<EOF
 ${HEADLINE%$'\r'}
 EOF
 I_STATE="$(printf '%s' "$I_STATE" | tr 'A-Z' 'a-z')"
 I_LABELS="$(bash "$TRACKER" field "$ISSUE" labels 2>/dev/null | tr -d '\r')"
 bash "$TRACKER" field "$ISSUE" body 2>/dev/null | tr -d '\r' > "$TMP/body.md" \
-  || stop "Could not read issue #$ISSUE from GitHub."
+  || stop "Could not read issue $REF from GitHub."
 has_label() { case ",$I_LABELS," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
 
 # ---- the slug and the worktree (branches.md) ----------------------------------------------------
@@ -111,7 +113,7 @@ $(git for-each-ref --format='%(refname:short)' "refs/heads/ship/$ISSUE-*/*")
 EOF
 fi
 set -- $SLUGS
-[ "$#" -le 1 ] || stop "More than one slug for #$ISSUE: $SLUGS. Resolve it by hand."
+[ "$#" -le 1 ] || stop "More than one slug for $REF: $SLUGS. Resolve it by hand."
 SLUG="${1:--}"
 [ "$SLUG" != "-" ] || SLUG_SOURCE="none"
 WORK="ship/$ISSUE-$SLUG"
@@ -255,7 +257,7 @@ printf '\n== artifacts\n'
 printf 'brainstorm.md|%s|-\nintent.md|%s|-\nspec.md|%s|%s\nplan.md|%s|-\n' \
   "$A_brainstorm_STATUS" "$A_intent_STATUS" "$A_spec_STATUS" "$A_spec_UNTICKED" "$A_plan_STATUS"
 printf '\n== references\n'
-printf 'block: %s\nepic: %s\ndocs_pr: %s\nbacklog_model: %s\n' "$REFERENCES" "$EPIC" "$DOCS_PR" "${BACKLOG_MODEL:--}"
+printf 'block: %s\nepic: %s\ndocs_pr: %s\nbacklog_model: %s\ntracker: %s\nref: %s\n' "$REFERENCES" "$EPIC" "$DOCS_PR" "${BACKLOG_MODEL:--}" "$KIND" "$REF"
 
 [ -n "$STEP" ] || exit 0
 
@@ -287,15 +289,21 @@ need_previous() {
   esac
 }
 
-if [ "$REFERENCES" = "malformed" ]; then fail_gate "The References block in #$ISSUE is malformed (two blocks, or the end before the start). Fix the issue description by hand."; fi
+if [ "$KIND" = "azure-devops" ]; then
+  case "$STEP" in
+    01-brainstorm | 02-audit-prd | 03-create-backlog)
+      fail_gate "Stories come from Azure DevOps on this repo: run /cuevik-ship:04-plan-intent $REF." ;;
+  esac
+fi
+if [ "$REFERENCES" = "malformed" ] && [ "$KIND" != "azure-devops" ]; then fail_gate "The References block in $REF is malformed (two blocks, or the end before the start). Fix the issue description by hand."; fi
 
 if [ "$STEP" = "cleanup" ]; then
   [ "$MAIN_CHECKOUT" = "yes" ] || fail_gate "Run cleanup from the main checkout, not from a worktree."
-  [ "$SLUG" != "-" ] || fail_gate "Nothing to clean for #$ISSUE: no ship/$ISSUE-* branch or worktree anywhere."
+  [ "$SLUG" != "-" ] || fail_gate "Nothing to clean for $REF: no ship/$ISSUE-* branch or worktree anywhere."
   if [ "$RESULT" = "pass" ]; then
     k="$(step_index 07-execute-plan)"
     if [ "${S_STATE[$k]}" != "merged" ] && ! { [ "$I_STATE" = "closed" ] && [ "$I_REASON" = "NOT_PLANNED" ]; }; then
-      fail_gate "The code PR is not merged and #$ISSUE was not closed as not planned. There is no override."
+      fail_gate "The code PR is not merged and $REF was not closed as not planned. There is no override."
     fi
   fi
   if [ "$RESULT" = "pass" ]; then
@@ -314,7 +322,7 @@ k="$(step_index "$STEP")"
 if [ "$k" -ge 0 ]; then
   STEP_BRANCH="${S_BRANCH[$k]}"; STEP_WHERE="$(branch_where "$STEP_BRANCH")"
   case "${S_STATE[$k]}" in
-    merged) DONE="yes"; fail_gate "$STEP is already done for #$ISSUE (PR #${S_PR[$k]} merged). Next is $(next_of "$STEP")." ;;
+    merged) DONE="yes"; fail_gate "$STEP is already done for $REF (PR #${S_PR[$k]} merged). Next is $(next_of "$STEP")." ;;
     open) fail_gate "$STEP already has an open PR #${S_PR[$k]}: merge or close it first." ;;
   esac
 fi
@@ -323,10 +331,10 @@ case "$STEP" in
   01-brainstorm) art="$A_brainstorm_STATUS" ;; 04-plan-intent) art="$A_intent_STATUS" ;;
   05-design-spec) art="$A_spec_STATUS" ;; 06-build-plan) art="$A_plan_STATUS" ;; *) art="" ;;
 esac
-if [ "$art" = "Approved" ] && [ "$DONE" = "no" ]; then DONE="yes"; fail_gate "$STEP is already done for #$ISSUE: its work file reads Approved. Next is $(next_of "$STEP")."; fi
+if [ "$art" = "Approved" ] && [ "$DONE" = "no" ]; then DONE="yes"; fail_gate "$STEP is already done for $REF: its work file reads Approved. Next is $(next_of "$STEP")."; fi
 
 if [ "$RESULT" = "pass" ] && [ "$STEP" != "03-create-backlog" ] && [ "$WORKTREE" != "-" ] && [ "$HERE" != "yes" ]; then
-  fail_gate "#$ISSUE has a worktree: open a session in $WORKTREE and run /cuevik-ship:$STEP $ISSUE there."
+  fail_gate "$REF has a worktree: open a session in $WORKTREE and run /cuevik-ship:$STEP $ISSUE there."
 fi
 if [ "$RESULT" = "pass" ]; then
   case "$STEP" in
@@ -348,15 +356,19 @@ if [ "$RESULT" = "pass" ]; then
         esac
       fi ;;
     04-plan-intent)
-      if [ "$I_STATE" = "closed" ]; then fail_gate "#$ISSUE is closed."
-      elif has_label epic; then fail_gate "#$ISSUE is an epic: plan one of its stories."
+      if [ "$I_STATE" = "closed" ]; then fail_gate "$REF is closed."
+      elif has_label epic; then fail_gate "$REF is an epic: plan one of its stories."
+      elif [ "$KIND" = "azure-devops" ]; then
+        # The story was written in Azure Boards: no idea, Epic: line or story label from 03 to check.
+        # Its labels are the role of its type (tracker.md), so a feature is refused like an epic.
+        has_label story || has_label bug || fail_gate "$REF is not a story or a bug in Azure Boards: plan a story."
       elif [ "$ISSUE_BRANCH_ON_GITHUB" = "yes" ]; then
         # after 03: the issue is a story
-        if has_label idea; then fail_gate "#$ISSUE is still an idea: it has not been through 02 and 03."
-        elif [ "$BACKLOG_MODEL" = "flat" ]; then has_label story || fail_gate "#$ISSUE has no story label: it has not been through 03."
-        else [ "$EPIC" != "-" ] || fail_gate "The References block of #$ISSUE has no Epic: line: it has not been through 03."; fi
+        if has_label idea; then fail_gate "$REF is still an idea: it has not been through 02 and 03."
+        elif [ "$BACKLOG_MODEL" = "flat" ]; then has_label story || fail_gate "$REF has no story label: it has not been through 03."
+        else [ "$EPIC" != "-" ] || fail_gate "The References block of $REF has no Epic: line: it has not been through 03."; fi
       else
-        has_label idea && fail_gate "#$ISSUE is still an idea: it has not been through 02 and 03."
+        has_label idea && fail_gate "$REF is still an idea: it has not been through 02 and 03."
       fi ;;
     05-design-spec) need_previous 04-plan-intent intent.md ;;
     06-build-plan) need_previous 05-design-spec spec.md ;;

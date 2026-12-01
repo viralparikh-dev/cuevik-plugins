@@ -6,8 +6,14 @@ step's `SKILL.md`, except where this file defers to the step.
 
 cuevik-ship takes one idea, or one existing issue, from brainstorm to a merged code PR. It runs in
 a project set up with `/cuevik-start:00-bootstrap`: it reads `.cuevik/config.json` and
-`.cuevik/lineage.json` (`references/config.md`). GitHub only; run every `gh` command through the
-Bash tool.
+`.cuevik/lineage.json` (`references/config.md`). Code on GitHub; the work items in GitHub Issues
+or, read-only, in Azure Boards (`config.md`, The tracker and the code host). Run every command
+through the Bash tool.
+
+**On an Azure Boards tracker** the story already exists: the loop starts at `04-plan-intent
+AB#<n>`, and 01, 02 and 03 stop with that pointer. Every `#<n>` this process writes in a PR title
+or body is written `AB#<n>` (the gate's `ref:`), and 07's `Closes #<n>` is `Fixes AB#<n>`: a plain
+`#<n>` on GitHub links whatever unrelated issue or PR has that number.
 
 ## The steps
 
@@ -96,5 +102,5 @@ before responding; the disciplines a step needs are written into it. This holds 
   says.
 - Commit anything under `docs/ship/` to a branch cut from `main`.
 - Read, print or quote a real env file.
-- Write `Closes #<n>` in any PR but `07-execute-plan`'s; every other ship PR says `Refs #<n>`, so
-  the issue stays open until the code merges.
+- Write `Closes #<n>` (`Fixes AB#<n>`) in any PR but `07-execute-plan`'s; every other ship PR
+  says `Refs #<n>` (`AB#<n>`), so the issue stays open until the code merges.

@@ -227,4 +227,25 @@ issue_branch 41 widget
 export GH_FAIL_HEAD="$W/05-design-spec"
 run 41 05-design-spec; code 1; has "Could not read pull requests for $W/05-design-spec from GitHub: HTTP 502: Bad Gateway"; hasnt '== issue'
 
+NAME="Azure Boards: 01 to 03 point to 04; a story starts 04 by AB#id"
+new_repo; bootstrapped_ado; work_item 123 "User Story" "Pay by card" "New"
+run AB#123 01-brainstorm; code 0; has 'result: stop'; has 'Stories come from Azure DevOps on this repo: run /cuevik-ship:04-plan-intent AB#123.'
+run 123 03-create-backlog; code 0; has 'result: stop'; has '04-plan-intent AB#123'
+run AB#123 04-plan-intent; code 0; has 'number: 123'; has 'state: open'; has 'labels: story'
+has 'tracker: azure-devops'; has 'ref: AB#123'; has 'result: pass'
+issue_branch 123 pay-by-card
+run AB#123 04-plan-intent; code 0; has 'result: pass'; hasnt 'Epic: line'
+
+NAME="Azure Boards: 04 refuses an epic, a feature and a closed story"
+new_repo; bootstrapped_ado
+work_item 7 "Epic" "Payments" "New"; run AB#7 04-plan-intent; has 'result: stop'; has 'AB#7 is an epic'
+work_item 7 "Feature" "Cards" "New"; run AB#7 04-plan-intent; has 'result: stop'; has 'AB#7 is not a story or a bug'
+work_item 7 "User Story" "Pay" "Closed"; run AB#7 04-plan-intent; has 'result: stop'; has 'AB#7 is closed.'
+work_item 7 "Bug" "Broken" "Active"; run AB#7 04-plan-intent; has 'result: pass'
+
+NAME="Azure Boards: az signed out, or the work item missing, stops"
+new_repo; bootstrapped_ado; work_item 123 "User Story" "Pay by card" "New"
+export AZ_NO_LOGIN=1; run AB#123 04-plan-intent; code 1; has 'az is not signed in'; unset AZ_NO_LOGIN
+run AB#999 04-plan-intent; code 1; has 'Issue AB#999 was not found'
+
 finish "ship-state"
