@@ -71,7 +71,7 @@ git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. cuevik
 # origin/main:.cuevik/x into a Windows path list, and the read then fails on a file that exists.
 MAIN_SHA="$(git rev-parse --verify -q origin/main 2>/dev/null)"
 [ -n "$MAIN_SHA" ] && git cat-file -e "$MAIN_SHA:.cuevik/config.json" 2>/dev/null && git cat-file -e "$MAIN_SHA:.cuevik/lineage.json" 2>/dev/null \
-  || stop "This repo is not set up for cuevik. Run /cuevik-start:00-bootstrap first."
+  || stop "This repo is not set up for cuevik. Run /cuevik-start:init first."
 # The tracker named in config.json (GitHub when none): an Azure Boards tracker needs az signed in too.
 KIND="$(bash "$TRACKER" kind 2>&1)" || stop "${KIND#tracker.sh: }"
 if [ "$KIND" != "github" ]; then

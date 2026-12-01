@@ -32,7 +32,7 @@ Stop at the first failure with its message.
 3. `git fetch --prune origin`, `git checkout main`, `git pull --ff-only` — any failure: `Could not
    fast-forward main — resolve the pull error before continuing.`
 4. `git show main:.cuevik/lineage.json` — non-zero: `No .cuevik/lineage.json on main. Run
-   /cuevik-start:00-bootstrap first.` It must parse and match the contract's schema
+   /cuevik-start:init first.` It must parse and match the contract's schema
    (`lineage.schema.json`); otherwise stop and say which rule fails. A `schemaVersion` below the
    `const` in that schema fails it: `.cuevik/lineage.json is schemaVersion <n>. Run
    /cuevik-start:migrate, merge its PR, then re-run.`

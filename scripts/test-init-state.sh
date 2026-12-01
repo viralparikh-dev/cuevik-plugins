@@ -191,9 +191,9 @@ mkdir -p "$REPO/sub"
 RUN_IN=sub; run; unset RUN_IN; code 1; has 'Run status from the repo root.'
 run no-such-step; code 2; has 'no-such-step is not a step id'
 git -C "$REPO" remote set-url origin "https://gitlab.com/test-owner/test-repo.git"
-run; code 1; has 'No GitHub origin. Run /cuevik-start:00-bootstrap first.'
+run; code 1; has 'No GitHub origin. Run /cuevik-start:init first.'
 REPO="$WORK/not-a-repo"; mkdir -p "$REPO"
-run; code 1; has 'This folder is not a git repo. Run /cuevik-start:00-bootstrap first.'
+run; code 1; has 'This folder is not a git repo. Run /cuevik-start:init first.'
 
 NAME="a step table checked out with CRLF line endings still loads"
 new_repo

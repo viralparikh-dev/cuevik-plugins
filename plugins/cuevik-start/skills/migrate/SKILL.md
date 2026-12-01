@@ -35,8 +35,7 @@ Stop at the first failure and output only its message.
 4. `git fetch --prune origin`, `git checkout main`, `git pull --ff-only`. Any fails: `Could not
    fast-forward main — resolve the pull error before continuing.`
 5. `git show main:.cuevik/config.json` and `git show main:.cuevik/lineage.json` both exit 0, or
-   `This repo is not bootstrapped. Run /cuevik-start:00-bootstrap (or /cuevik-start:express)
-   first.` Each parses as JSON, or name the file that does not.
+   `This repo is not set up for cuevik. Run /cuevik-start:init first.` Each parses as JSON, or name the file that does not.
 6. `gh pr list --head init/migrate --state open --json url` returns `[]`, or `A migration PR is
    already open: <url>. Merge it, or close it and delete its branch, then re-run.`
 

@@ -138,8 +138,8 @@ the folder a git repo with a GitHub `origin`. Every other step runs all of them.
 3. **Bootstrap on `main`** — run `git show main:.cuevik/lineage.json` and
    `git show main:.cuevik/config.json`.
    - Exit 0 for both: proceed, after reading `schemaVersion` from each.
-   - Non-zero for either: **STOP**. Tell the operator to run `/cuevik-start:00-bootstrap` and
-     merge its PR first.
+   - Non-zero for either: **STOP**. Tell the operator to run `/cuevik-start:init` and
+     merge its setup PR first.
    - A file's `schemaVersion` is **current** when it equals the `schemaVersion` `const` in its
      contract's schema: `${CLAUDE_PLUGIN_ROOT}/references/contracts/config/config.schema.json` for
      the config, `.../lineage/lineage.schema.json` for the lineage. Either file below its current

@@ -32,7 +32,7 @@ run "https://github.com/test-owner/test-repo/issues/41"; code 0; has 'number: 41
 
 NAME="common preconditions"
 new_repo; issue 41 "Add widget" OPEN "" "idea" "$(refs)"
-run 41 01-brainstorm; code 1; has 'This repo is not set up for cuevik. Run /cuevik-start:00-bootstrap first.'
+run 41 01-brainstorm; code 1; has 'This repo is not set up for cuevik. Run /cuevik-start:init first.'
 bootstrapped; rm -f "$GH_ISSUE"
 run 41 01-brainstorm; code 1; has 'Issue #41 was not found'
 issue 41 "Add widget" OPEN "" "idea" "$(refs)"
