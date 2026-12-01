@@ -6,6 +6,7 @@ The daily delivery loop for repos set up with `cuevik-start`: idea, requirements
 
 | Command | Does | PR to |
 |---|---|---|
+| `/cuevik-ship:init` | **Start here.** Validates the project, sets up sign-in and the worktree root, shows your work in flight and the open stories (GitHub or Azure DevOps), and suggests the next command. Read-only | none |
 | `/cuevik-ship:01-brainstorm` | Explores an idea or existing issue; approve or reject | `ship/<n>-<slug>/issue` |
 | `/cuevik-ship:02-audit-prd` | Checks the idea against PRODUCT and PRD, ratifies requirements | `main` |
 | `/cuevik-ship:03-create-backlog` | Files the epic and stories on GitHub | none |

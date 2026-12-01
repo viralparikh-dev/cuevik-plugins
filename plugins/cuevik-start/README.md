@@ -6,6 +6,7 @@ Start a project the governed way: ten steps (`00`–`09`) from an empty repo to 
 
 | Command | Writes |
 |---|---|
+| `/cuevik-start:init` | Nothing itself. **Start here**, new or existing project: validates the folder, asks where stories and code live, runs `00-bootstrap`, `express`, `adopt` or `migrate`, checks the result and suggests the next command |
 | `/cuevik-start:00-bootstrap` | Repo, an optional board, `CONTRIBUTING.md`, `.cuevik/` |
 | `/cuevik-start:01-product-concept` | `docs/PRODUCT.md` |
 | `/cuevik-start:02-product-requirements` | `docs/PRD.md` |
