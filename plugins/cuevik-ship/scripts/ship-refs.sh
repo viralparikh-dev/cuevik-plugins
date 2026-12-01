@@ -17,7 +17,11 @@
 # "## References" and the block appended. Two blocks, or an end before a start: it stops.
 # Needs git and gh (signed in); the facts come from ship-state.sh, beside this file.
 #
-# Output: "== references", "action: unchanged|updated|created" and the block's lines.
+# On an Azure Boards tracker (read-only) the block is derived and printed, never written:
+# "action: skipped (read-only tracker)".
+#
+# Output: "== references", "action: unchanged|updated|created|skipped (read-only tracker)" and the
+# block's lines.
 # Exit: 0 done. 1 a precondition failed, the block is malformed or a GitHub call failed: the last
 # line is the message. 2 wrong usage. Bash 3.2 and Git Bash safe.
 
@@ -25,8 +29,8 @@ stop() { printf '%s\n' "$1"; exit 1; }
 usage() { printf 'usage: ship-refs.sh <issue> show|apply [--epic "#n"] [--split-from "#n"] [--split-into "#a, #b"]\n' >&2; exit 2; }
 
 [ "$#" -ge 2 ] || usage
-ISSUE="${1##*/}"; ISSUE="${ISSUE#\#}"
-case "$ISSUE" in '' | *[!0-9]*) stop "The issue must be a number, #number or the issue's URL, not: $1" ;; esac
+ISSUE="${1##*/}"; ISSUE="${ISSUE#AB}"; ISSUE="${ISSUE#\#}"
+case "$ISSUE" in '' | *[!0-9]*) stop "The issue must be a number, #number, AB#number or the issue's URL, not: $1" ;; esac
 MODE="$2"
 case "$MODE" in show | apply) ;; *) usage ;; esac
 shift 2
@@ -52,6 +56,9 @@ SLUG="$(field slug)"
 [ "$(field block)" != "malformed" ] || stop "The References block in #$ISSUE is malformed (two blocks, or the end before the start). Fix the issue description by hand."
 ISSUE_BRANCH_ON_GITHUB="$(field issue_branch)"
 WORK="ship/$ISSUE-$SLUG"; ISSUE_BRANCH="$WORK/issue"
+# Azure Boards is read-only (tracker.md): the block is derived and shown, never written into the item,
+# and the lines a step would set (Epic, Split) have nowhere to be kept.
+KIND="$(field tracker)"
 
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create a temporary folder."
 trap 'rm -rf "$TMP"' EXIT
@@ -59,7 +66,11 @@ REPO_NAME="$(bash "$CODEHOST" repo full 2>/dev/null | tr -d '\r')"
 [ -n "$REPO_NAME" ] || stop "Could not read the repository name from GitHub."
 # gh --jq prints the string and then one newline of its own: drop exactly that one, or the body would
 # gain a blank line at its end on every refresh.
-bash "$TRACKER" field "$ISSUE" body > "$TMP/raw.md" 2>/dev/null || stop "Could not read issue #$ISSUE from GitHub."
+if [ "$KIND" = "azure-devops" ]; then
+  : > "$TMP/raw.md"
+else
+  bash "$TRACKER" field "$ISSUE" body > "$TMP/raw.md" 2>/dev/null || stop "Could not read issue #$ISSUE from GitHub."
+fi
 size="$(wc -c < "$TMP/raw.md" | tr -d ' ')"
 if [ "$size" -gt 0 ]; then head -c "$((size - 1))" "$TMP/raw.md" > "$TMP/body.md"; else : > "$TMP/body.md"; fi
 
@@ -139,10 +150,11 @@ else
   ACTION="created"
 fi
 if cmp -s "$TMP/body.md" "$TMP/out.md"; then ACTION="unchanged"; fi
+[ "$KIND" != "azure-devops" ] || ACTION="skipped (read-only tracker)"
 
 printf '== references\naction: %s\n' "$ACTION"
 cat "$TMP/new.txt"
-if [ "$MODE" = "apply" ] && [ "$ACTION" != "unchanged" ]; then
+if [ "$MODE" = "apply" ] && [ "$ACTION" != "unchanged" ] && [ "$KIND" != "azure-devops" ]; then
   bash "$TRACKER" edit "$ISSUE" --body-file "$TMP/out.md" >/dev/null 2>"$TMP/edit.err" \
     || stop "Could not update #$ISSUE: $(head -n 1 "$TMP/edit.err")"
 fi

@@ -4,6 +4,10 @@ The issue description carries a `## References` section: links to the issue's fi
 **never file content**. It is the issue's progress record. Every command refreshes it after its
 gate check and again when it opens its PR; operators do not edit between the markers.
 
+On an Azure Boards tracker (`config.md`) the block is never written: the tracker is read-only.
+`ship-refs.sh` still derives it and prints it with `action: skipped (read-only tracker)`; put it
+in the step's PR body instead, so the links stay findable.
+
 ## Format
 
 ```markdown

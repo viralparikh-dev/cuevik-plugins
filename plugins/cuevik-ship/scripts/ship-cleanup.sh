@@ -29,8 +29,8 @@ stop() { printf '%s\n' "$1"; exit 1; }
 usage() { printf 'usage: ship-cleanup.sh <issue> plan | ship-cleanup.sh <issue> apply\n' >&2; exit 2; }
 
 [ "$#" -eq 2 ] || usage
-ISSUE="${1##*/}"; ISSUE="${ISSUE#\#}"
-case "$ISSUE" in '' | *[!0-9]*) stop "The issue must be a number, #number or the issue's URL, not: $1" ;; esac
+ISSUE="${1##*/}"; ISSUE="${ISSUE#AB}"; ISSUE="${ISSUE#\#}"
+case "$ISSUE" in '' | *[!0-9]*) stop "The issue must be a number, #number, AB#number or the issue's URL, not: $1" ;; esac
 MODE="$2"
 case "$MODE" in plan | apply) ;; *) usage ;; esac
 

@@ -12,10 +12,12 @@ The daily delivery loop for repos set up with `cuevik-start`: idea, requirements
 | `/cuevik-ship:04-plan-intent` | `intent.md`: problem and scope | `ship/<n>-<slug>/issue` |
 | `/cuevik-ship:05-design-spec` | `spec.md`: behaviour, data, rules, tests | `ship/<n>-<slug>/issue` |
 | `/cuevik-ship:06-build-plan` | `plan.md`: ordered tasks | `ship/<n>-<slug>/issue` |
-| `/cuevik-ship:07-execute-plan` | Builds the plan, opens the code PR (`Closes #<n>`) | `main` |
+| `/cuevik-ship:07-execute-plan` | Builds the plan, opens the code PR (`Closes #<n>`, or `Fixes AB#<n>`) | `main` |
 | `/cuevik-ship:cleanup <n>` | Removes the worktree and local branches, archives the issue branch as a tag | none |
 
 Files under `docs/ship/<n>-<slug>/` live on the issue's own branch and never reach `main`.
+
+**Stories in Azure Boards.** With `tracker.kind` `azure-devops` in `.cuevik/config.json`, start from an existing story: `/cuevik-ship:04-plan-intent AB#123`. Azure Boards is read: nothing is written back to it. Needs the Azure CLI with the `azure-devops` extension, and `jq`.
 
 ## Install
 

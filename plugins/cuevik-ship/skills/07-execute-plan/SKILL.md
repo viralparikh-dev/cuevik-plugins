@@ -98,7 +98,8 @@ Follow the plan's Execution contract. These rules hold on top of it:
    - **Deviations** — each one, or `None`.
    - **Follow-up documents** — `spec.md` §7's downstream changes, each for
      `/cuevik-docs:update <document>`, or `None`.
-   - Last line: `Closes #<n>`. The board moves the card to `Reviewing` when the PR links, and to
+   - Last line: `Closes #<n>` (`Fixes AB#<n>` on an Azure Boards tracker, `config.md`). The
+     board moves the card to `Reviewing` when the PR links, and to
      `Done` when it merges and closes the issue. Do not set either yourself.
 5. **Deviations** also go on the issue as one comment (`tracker.sh comment <n>`): the plan lives on
    the issue branch, which this branch must not touch.

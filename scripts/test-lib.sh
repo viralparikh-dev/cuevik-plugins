@@ -94,6 +94,23 @@ echo "stub gh: unexpected call: $*" >&2
 exit 64
 STUB
 chmod +x "$WORK/bin/gh"
+
+# ---- the stub az (an Azure Boards tracker) ---------------------------------------------------------
+#   az extension show / az account show    succeed unless $AZ_NO_LOGIN is set
+#   az boards work-item show --id <n>      $AZ_ITEM when it holds that id; fails otherwise
+cat > "$WORK/bin/az" <<'STUB'
+#!/usr/bin/env bash
+case "$1 $2 $3" in
+  "extension show --name") exit 0 ;;
+  "account show ") [ -z "$AZ_NO_LOGIN" ]; exit $? ;;
+  "boards work-item show")
+    { [ -f "$AZ_ITEM" ] && [ "$(jq -rb .id "$AZ_ITEM")" = "$5" ]; } || { echo "ERROR: TF401232: Work item $5 does not exist" >&2; exit 1; }
+    cat "$AZ_ITEM"; exit 0 ;;
+esac
+echo "stub az: unexpected call: $*" >&2
+exit 64
+STUB
+chmod +x "$WORK/bin/az"
 export PATH="$WORK/bin:$PATH"
 
 # ---- building a case ----------------------------------------------------------------------------
@@ -108,9 +125,10 @@ new_repo() {
   export GH_ISSUE="$base/issue.json"
   export GH_ISSUE_BODY_OUT="$base/issue-body-out.md"
   export GH_PR_BODIES="$base/pr-bodies"
+  export AZ_ITEM="$base/work-item.json"
   mkdir -p "$GH_PR_BODIES"
   : > "$GH_FIXTURE"
-  unset GH_NO_AUTH GH_FAIL_HEAD
+  unset GH_NO_AUTH GH_FAIL_HEAD AZ_NO_LOGIN
   git init -q --bare -b main "$base/origin.git"
   REPO="$base/repo"
   git init -q -b main "$REPO"
@@ -138,6 +156,17 @@ bootstrapped() {
   on_main .cuevik/config.json "{\"schemaVersion\": 7, \"origin\": \"initiated\", \"boardState\": \"none\", \"backlogModel\": \"${1:-epic-grouped}\"}"
   on_main .cuevik/lineage.json '{"schemaVersion": 2}'
   on_main CONTRIBUTING.md '<!-- BEGIN INITIATION-ONLY --> rules <!-- END INITIATION-ONLY -->'
+}
+
+# bootstrapped_ado: as bootstrapped, with an Azure Boards tracker (contracts/tracker/tracker.md).
+bootstrapped_ado() {
+  on_main .cuevik/config.json '{"schemaVersion": 7, "origin": "adopted", "boardState": "none", "backlogModel": "flat", "tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}}'
+  on_main .cuevik/lineage.json '{"schemaVersion": 2}'
+}
+# work_item <id> <type> <title> <state>: the Azure Boards item az returns.
+work_item() {
+  jq -n --argjson id "$1" --arg t "$2" --arg ti "$3" --arg st "$4" \
+    '{id: $id, fields: {"System.WorkItemType": $t, "System.Title": $ti, "System.State": $st, "System.Description": "<p>As a buyer</p>"}}' > "$AZ_ITEM"
 }
 
 # pr <head> <state> <number> <date> <title> [<oid> [<base>]]: a pull request GitHub holds.
