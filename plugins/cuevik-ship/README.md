@@ -13,6 +13,7 @@ The daily delivery loop for repos set up with `cuevik-start`: idea, requirements
 | `/cuevik-ship:05-design-spec` | `spec.md`: behaviour, data, rules, tests | `ship/<n>-<slug>/issue` |
 | `/cuevik-ship:06-build-plan` | `plan.md`: ordered tasks | `ship/<n>-<slug>/issue` |
 | `/cuevik-ship:07-execute-plan` | Builds the plan, opens the code PR (`Closes #<n>`) | `main` |
+| `/cuevik-ship:ready [<id>… \| --iteration … \| --area … \| --state …]` | Product Owner check before development: per story Ready, Needs work or Blocked, with suggested rewrites of weak acceptance criteria. Read-only, GitHub issues or Azure DevOps Boards | none |
 | `/cuevik-ship:cleanup <n>` | Removes the worktree and local branches, archives the issue branch as a tag | none |
 
 Files under `docs/ship/<n>-<slug>/` live on the issue's own branch and never reach `main`.
