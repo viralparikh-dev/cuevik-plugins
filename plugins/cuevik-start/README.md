@@ -36,10 +36,10 @@ The repository is private: you need read access and git credentials on your mach
 
 ## Requirements
 
-`gh` signed in (with the `project` scope if you want a board), a local Claude Code session, and admin rights on the repo. Depends on `cuevik-docs` and `superpowers@claude-plugins-official`.
+`gh` signed in (with the `project` scope if you want a board), a local Claude Code session, and admin rights on the repo. For Azure DevOps Boards or Azure Repos (`adopt`): the Azure CLI with the DevOps extension (`az extension add --name azure-devops`), signed in with `az login` or `AZURE_DEVOPS_EXT_PAT` set, and `jq`. Depends on `cuevik-docs` and `superpowers@claude-plugins-official`.
 
 ## Status
 
-`00`–`02` and `status` have been run end to end. `03`–`09`, `cleanup`, `express` and `migrate` are built but not yet run live.
+`00`–`02` and `status` have been run end to end. `03`–`09`, `init`, `adopt`, `cleanup`, `express` and `migrate` are built but not yet run live. Azure DevOps support is tested only against a stand-in for the Azure CLI.
 
 Full guide: [Walkthrough](../../docs/guides/Cuevik-Plugins_Walkthrough.md).

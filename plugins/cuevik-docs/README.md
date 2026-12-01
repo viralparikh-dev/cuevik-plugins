@@ -9,7 +9,7 @@ Keep a project's source-of-truth documents aligned: audit them for drift and red
 | `/cuevik-docs:audit [align\|drift\|absorb] [docs-only] [fix] [path]` | Reports gaps (Align), contradictions (Drift) and duplication (Absorb). Read-only unless `fix`, which offers only safe fixes as one PR. |
 | `/cuevik-docs:update <document>` | Revises one document through a PR to `main`, using its owner and reviewers from `.cuevik/lineage.json`, and lists the downstream documents to review. |
 
-Documents come from `.cuevik/lineage.json`, written by `/cuevik-start:00-bootstrap`. `docs/BACKLOG.md` is frozen and cannot be updated.
+Documents come from `.cuevik/lineage.json`, written by `/cuevik-start:00-bootstrap`, `express` or `adopt`. `docs/BACKLOG.md` is frozen and cannot be updated.
 
 ## Install
 
