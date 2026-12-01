@@ -2,7 +2,7 @@
 
 **Plugins:** Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck  ·  **Author:** Viral Parikh
 
-Claude Code plugins that take a software project from an empty folder to delivered work, with every document and change reviewed and approved by a person before it counts.
+Claude Code plugins that take a software project, new or already running, from setup to delivered work. Claude drafts each document and change, and a person approves it before it counts.
 
 ---
 
@@ -10,11 +10,11 @@ Claude Code plugins that take a software project from an empty folder to deliver
 
 ### Cuevik Start
 
-Set a project up the governed way. Ten guided steps take an empty repository to an approved product concept, requirements, architecture, tech stack, test strategy, AI coding rules, README and backlog.
+Set a project up once. One command asks where your user stories and code live, then runs the right setup: ten guided steps or a lean version for a new project, or one step that takes an existing project on and documents it from its code.
 
 ### Cuevik Ship
 
-Deliver one piece of work at a time, from idea to reviewed code: brainstorm, requirements check, backlog, plan, design and build.
+Deliver one user story at a time, from idea or existing story to reviewed code: intent, design, plan and build, each approved before the next starts.
 
 ### Cuevik Docs
 
@@ -22,24 +22,34 @@ Keep the documents that define the project honest: audit them for gaps, contradi
 
 ### Cuevik Deck
 
-Turn a Statement of Work into a project kickoff deck. A discovery questionnaire captures the engagement, technical approach, agile ways of working, quality targets and governance, then Claude writes a reviewed brief and a client-ready deck you can present.
+Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.
 
-## How it works
+## Who it is for
 
-- **Reviewed, not trusted.** Every step ends in a change that a person approves. Nothing counts until it is approved.
-- **One step at a time.** Each command does one job and will not run until the step before it is approved.
-- **Clear ownership.** Each document has a named owner and reviewers, so the right person signs off. On a small team one person can hold both roles.
-- **Built on GitHub.** Works with your GitHub repository and, optionally, a project board.
+Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.
 
-## Who signs off
+## The three setups
 
-### Product Owner
+### All on GitHub
 
-Owns what gets built: the product concept, the requirements and the backlog.
+User stories in GitHub issues, with an optional project board. Code on GitHub.
 
-### Architect
+### Azure Boards and GitHub
 
-Owns how it gets built: the architecture, the technology choices, the test strategy, the AI coding rules, the README and the project's working rules.
+User stories in Azure DevOps Boards. Code on GitHub.
+
+### All on Azure DevOps
+
+User stories in Azure DevOps Boards. Code in Azure Repos.
+
+## How it works, in four steps
+
+1. **Init.** One command records where stories and code live and picks the setup. Each developer runs a second one to get ready.
+2. **Set up, once.** A new project runs the ten guided steps or the lean version. An existing project runs one step that drafts its product, architecture and tech stack documents from what is already there.
+3. **Ready (optional).** Wearing the Product Owner hat, check that stories are clear and testable before anyone builds them.
+4. **Ship.** A new idea starts with a brainstorm. A story that already exists starts at the intent step, with its number: `#123` on GitHub or `AB#123` on Azure DevOps.
+
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.
 
 ## Every command
 
@@ -49,6 +59,7 @@ Every command below is available. A command not yet built would be tagged **Plan
 
 | Command | What it does | Status |
 |---|---|---|
+| `/cuevik-start:init` | The one command to start a project, new or existing: asks where stories and code live, runs the right setup and suggests what to do next. | Available |
 | `/cuevik-start:00-bootstrap` | Connects your GitHub repo and sets working rules. | Available |
 | `/cuevik-start:01-product-concept` | Captures what the product is, who it is for and why. | Available |
 | `/cuevik-start:02-product-requirements` | Turns the concept into testable requirements. | Available |
@@ -59,18 +70,18 @@ Every command below is available. A command not yet built would be tagged **Plan
 | `/cuevik-start:07-readme` | Writes the project's front page, ready to share. | Available |
 | `/cuevik-start:08-backlog` | Breaks the requirements into a prioritised backlog. | Available |
 | `/cuevik-start:09-finalize` | Hands over permanent rules and closes out setup. | Available |
-| `/cuevik-start:init` | The one command to start a project, new or existing: asks what it needs, runs the right setup and suggests what to do next. | Available |
+| `/cuevik-start:express` | The lean setup for an MVP or spike: working rules, a lean concept and requirements, and a backlog in one session. | Available |
+| `/cuevik-start:adopt` | Takes an existing project on: records where its stories and code live, and drafts its product concept, architecture and tech stack from what is already there. | Available |
 | `/cuevik-start:status` | Shows how far project setup has got. | Available |
 | `/cuevik-start:cleanup` | Tidies up after setup is complete. | Available |
-| `/cuevik-start:express` | The lean path for an MVP or spike: working rules, a lean concept and requirements, and a backlog in one session. | Available |
-| `/cuevik-start:adopt` | Takes an existing project on: records where its stories and code live, and drafts its product concept, architecture and tech stack from what is already there. | Available |
-| `/cuevik-start:adopt` | Takes an existing project on: records where its stories and code live, and drafts its product concept, architecture and tech stack from what is already there. | Available |
 | `/cuevik-start:migrate` | Brings an older project up to date with the current plugin versions. | Available |
 
 ### Cuevik Ship
 
 | Command | What it does | Status |
 |---|---|---|
+| `/cuevik-ship:init` | Gets a developer ready and shows what to work on next. | Available |
+| `/cuevik-ship:ready` | Checks that user stories are clear and testable before development starts. | Available |
 | `/cuevik-ship:01-brainstorm` | Explores a new idea and decides if it goes ahead. | Available |
 | `/cuevik-ship:02-audit-prd` | Checks the idea against the requirements. | Available |
 | `/cuevik-ship:03-create-backlog` | Turns approved requirements into tracked work. | Available |
@@ -78,8 +89,6 @@ Every command below is available. A command not yet built would be tagged **Plan
 | `/cuevik-ship:05-design-spec` | Writes the design: behaviour, data and tests. | Available |
 | `/cuevik-ship:06-build-plan` | Turns the design into an ordered list of tasks. | Available |
 | `/cuevik-ship:07-execute-plan` | Builds the plan and delivers it for review. | Available |
-| `/cuevik-ship:init` | Gets a developer ready and shows what to work on next. | Available |
-| `/cuevik-ship:ready` | Checks that user stories are clear and testable before development starts. | Available |
 | `/cuevik-ship:cleanup` | Tidies up once the work is delivered. | Available |
 
 ### Cuevik Docs

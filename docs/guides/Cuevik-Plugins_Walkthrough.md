@@ -2,35 +2,71 @@
 
 **Plugins:** cuevik-start 0.10.0, cuevik-ship 0.13.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
-Claude drafts each step, you approve it. This guide covers all four plugins: how to install them, how every step works, and what each command does, from an empty repo to a merged code PR.
+Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.
 
 ---
 
-## 1. What you get
+## 1. Who this is for
 
-Three plugins with one rule: every document and change reaches `main` through a reviewed PR, and a step's PR cannot merge until the previous step's PR has merged.
+Small teams and solo developers. On a team this size, one person is usually the Product Owner, the Architect and the team lead, and switches between those hats during the day.
 
-| Plugin | Use it to | Commands |
-|---|---|---|
-| `cuevik-start` | Start a project the governed way | `init`, `00`–`09`, `express`, `adopt`, `migrate`, `status`, `cleanup` |
-| `cuevik-ship` | Deliver one issue at a time, from idea to code PR | `01`–`07`, `cleanup` |
-| `cuevik-docs` | Audit and update source-of-truth documents | `audit`, `update` |
-| `cuevik-deck` | Turn a Statement of Work into a project kickoff deck | `kickoff-meeting` |
-
-Each command carries a tag. **Available** means you can install and run it today. **Planned** means it is described here from the design and is not installable yet. The tags are generated from the plugins, so they change as commands are built.
+- **Roles, not people.** Every document has an owner role and reviewer roles: the Product Owner owns what gets built, and the Architect owns how. They are hats, not accounts. One person can hold all of them.
+- **Self-review is the approval.** GitHub does not let you approve your own PR, and on any host an approval from yourself proves little. When you hold every role, your own review is the gate: wait a few hours (ideally a day), read the PR against its reviewer checklist, then merge. Change hats on purpose.
+- **Nothing happens without a yes.** Before a command creates a branch, writes a file, files an issue or pushes, it shows what it checked and waits for your explicit `yes`.
+- **One step, one session, one PR.** Run each command in a new Claude Code session. Each step works on its own branch and opens one PR. Nothing is committed to `main` directly.
+- **Merged means final.** A document or a step counts only once its PR is merged.
 
 ---
 
-## 2. Install and prerequisites
+## 2. The whole picture
 
-Before you install:
+| Step | Hat | Command | How often |
+|---|---|---|---|
+| 1. Init | Whoever sets the project up, then each developer | `/cuevik-start:init`, then `/cuevik-ship:init` | Once per project, then once per developer machine |
+| 2. Set up | Architect and Product Owner | One lane: the ten steps, `express` or `adopt` | Once per project |
+| 3. Ready | Product Owner | `/cuevik-ship:ready` | Optional, before stories are picked up |
+| 4. Ship | Developer | `01-brainstorm` for a new idea, or `04-plan-intent` for an existing story | Once per story |
 
-- [GitHub CLI](https://cli.github.com) (`gh`), signed in: `gh auth login`. To use a project board, also add the `project` scope: `gh auth refresh -s project`.
-- A bash shell for the commands Claude Code runs. On Windows, [Git for Windows](https://gitforwindows.org) provides it. `cuevik-start` and `cuevik-ship` run bash scripts that ship with the plugins.
-- A local Claude Code session. Cloud sessions cannot reach GitHub Projects, so a cloud session sets up no board.
-- Read access to the marketplace repository, which is private for now.
-- Admin rights on the project's repo. `00-bootstrap` changes a repo setting, and links a board when there is one.
-- GitHub as your host. It is the only one supported.
+```text
+1. init  ->  2. set up  ->  3. ready (optional)  ->  4. ship
+
+2. set up, one lane
+   fresh project, all on GitHub:   00-bootstrap … 09-finalize, or express
+   existing project with code:     adopt
+   fresh project on Azure DevOps:  first commit, then adopt
+
+4. ship
+   no story yet:   01-brainstorm → 02 → 03 → 04 → 05 → 06 → 07
+   story exists:   04-plan-intent #123 or AB#123 → 05 → 06 → 07
+```
+
+Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init` (developer). Both read what is already there and name one next command.
+
+---
+
+## 3. The three setups
+
+`init` asks two questions: where do the user stories live, and where does the code live? The answers pick one of three setups. Every later command reads them, so the ship commands are the same in all three.
+
+| | A. All on GitHub | B. Azure Boards + GitHub | C. All on Azure DevOps |
+|---|---|---|---|
+| User stories | GitHub issues, with an optional board | Azure DevOps Boards | Azure DevOps Boards |
+| Code and PRs | GitHub | GitHub | Azure Repos |
+| Fresh project | The ten steps, or `express` | First commit, then `adopt` | First commit, then `adopt` |
+| Existing project | `adopt` | `adopt` | `adopt` |
+| Ship starts at | `04-plan-intent #123`, or `01-brainstorm` for a new idea | `04-plan-intent AB#123` | `04-plan-intent AB#123` |
+| Story closes by | `Closes #123` in the code PR | `Fixes AB#123` in the code PR, when the Azure Boards app for GitHub is connected to the repo | The code PR's linked work item, when the PR completes with *Complete associated work items* ticked |
+
+- **Azure Boards is read-only.** The plugins read stories and never write to them: no new work items, no state changes, no comments. Stories are written in Azure Boards by people. Each step lists what it would have written under `Not written to Azure Boards:`.
+- **Agile process.** Azure Boards support is built for the Agile process, including an inherited copy of it. Renamed work item types, states and fields go in the project's own settings (see [Step 1: init](#4-step-1-init)).
+- **Not supported:** GitHub issues with code on Azure Repos. `init` says so and asks again.
+- **Organisation, project and repository names** go only in the project's `.cuevik/config.json`, never in the plugins.
+
+---
+
+## 4. Step 1: init
+
+### Install and prerequisites
 
 Install, in Claude Code:
 
@@ -41,212 +77,205 @@ Install, in Claude Code:
 /plugin install cuevik-ship@cuevik-plugins
 ```
 
-`cuevik-docs` installs automatically: both other plugins depend on it. `cuevik-start` also installs `superpowers` from the official Claude marketplace (`claude-plugins-official`): `01-product-concept` uses its brainstorming skill for the interview, and refuses to run without it. Add the official marketplace first (the first line above): without it `superpowers` cannot install and `cuevik-start` does not load. Skip that line if `/plugin marketplace list` already shows `claude-plugins-official`.
+`cuevik-docs` installs with them, because both depend on it. `cuevik-start` also installs `superpowers` from the official Claude marketplace (the first line): `01-product-concept` uses its brainstorming skill. Skip that line if `/plugin marketplace list` already shows `claude-plugins-official`. The marketplace repository is private for now, so you need read access to it.
 
-Run commands in your project folder (the repo root), in a new Claude Code session. Steps run only when you type them; Claude never starts one on its own.
+What each setup needs on your machine:
+
+| Needed for | What |
+|---|---|
+| Every setup | A local Claude Code session, run in the project folder. `git`. A bash shell: on Windows, [Git for Windows](https://gitforwindows.org). |
+| GitHub, for stories or code | [GitHub CLI](https://cli.github.com) signed in: `gh auth login`. For a GitHub Projects board, add the scope: `gh auth refresh -s project`. Admin rights on the repo for `00-bootstrap` and `express`. |
+| Azure DevOps, for stories or code | The Azure CLI with the DevOps extension: `az extension add --name azure-devops`. Signed in with `az login`, or `AZURE_DEVOPS_EXT_PAT` set. And `jq`. |
+
+Cloud sessions cannot reach GitHub Projects, so set up a board from a local session.
+
+### Set up the project: /cuevik-start:init
+
+Run it in the project folder, whether the folder is empty or the project already has years of code. It works out where the project stands and runs only what is missing:
+
+1. **Validates** the folder, `origin` (GitHub or Azure Repos) and what is already on `main`: nothing yet, a setup PR still open, older settings, setup in progress, or a project already adopted.
+2. **Asks** the two questions for a new project: `Where will this project's user stories live?` (GitHub issues or Azure DevOps Boards) and `Where will the code live?` (GitHub or Azure Repos). When `origin` already names the code host, it asks you to confirm it instead.
+3. **Runs the lane** as if you had typed it, with the lane's own checks and approval (see [Step 2](#5-step-2-set-up-one-lane)).
+4. **Checks** sign-in to the code host and the tracker, and the settings on `main`.
+5. **Shows** setup progress, or, once set up, the documents present and the open stories and PRs, from GitHub or Azure DevOps.
+6. **Suggests** one next command, with up to two alternatives.
+
+`init` writes nothing itself: every change is the lane's, in the lane's PR. Run it again any time.
+
+**What it records.** The answers land in `.cuevik/config.json`, committed by the lane's PR. Setup A needs no extra keys. Setup B adds a `tracker`:
+
+```json
+"tracker": {
+  "kind": "azure-devops",
+  "organization": "https://dev.azure.com/contoso",
+  "project": "Fabrikam"
+}
+```
+
+Setup C adds a `codeHost` too:
+
+```json
+"codeHost": {
+  "kind": "azure-devops",
+  "organization": "https://dev.azure.com/contoso",
+  "project": "Fabrikam",
+  "repository": "fabrikam-web"
+}
+```
+
+**A customised Agile process.** If your organisation renamed a work item type, a state or a field, `adopt` asks and records it in the `tracker`. Anything left out uses the stock Agile name:
+
+```json
+"workItemTypes": { "epic": "Epic", "feature": "Feature", "story": "User Story", "bug": "Bug" },
+"states": { "done": ["Closed", "Resolved"], "removed": ["Removed"] },
+"fields": {
+  "acceptanceCriteria": "Microsoft.VSTS.Common.AcceptanceCriteria",
+  "storyPoints": "Microsoft.VSTS.Scheduling.StoryPoints"
+}
+```
+
+### Get each developer ready: /cuevik-ship:init
+
+Each developer runs it once on their machine, and again whenever they are unsure what to do next. It is read-only:
+
+- **Validates** the settings on `main`. Not set up yet: it names `/cuevik-start:init`. Older settings: it names `/cuevik-start:migrate`.
+- **Sets up this machine:** sign-in to the code host and, on Azure DevOps, to Azure Boards, and the folder where each story's worktree goes (saved in your git config if you say so).
+- **Shows** your stories in flight and where each stands, PRs waiting for review, and the open stories.
+- **Suggests** one command: merge a waiting PR, resume a story at its next step, check stories with `ready`, start the next story with `04-plan-intent`, or brainstorm a new idea.
 
 ---
 
-## 3. How it works
+## 5. Step 2: set up, one lane
 
-- **One step, one session.** Run one step per session. Ask for a second step in the same session and it tells you to start a new one. The one exception is `express`, which does the work of four steps in one session.
-- **One PR per step.** A step works on its own branch (`init/<name>` in `cuevik-start`), commits there, and opens a PR to `main` once you approve. It never commits to `main`.
-- **Merged means final.** A document counts only when its PR is merged. In `cuevik-start` the next step can start while the previous step's PR is still open, one step ahead at most: every earlier PR must be merged, and the next step's PR cannot merge until the previous one has.
-- **Nothing happens without a yes.** Before it creates a branch, writes files, files issues or pushes, a step shows a checklist of what it verified and waits for your explicit `yes`.
-- **One question at a time, fixed structure.** Claude interviews you for each section with pick-or-type questions, offers only drafts it can trace to an earlier document or answer, never assumes an answer, and fills a template, so every project gets the same sections in the same order, with no placeholders left.
-- **Owners and reviewers.** Every document has an owner role and reviewer roles. Claude acts as the owner while it drafts, and each reviewer applies their own checklist at PR review. These are roles, not GitHub accounts.
-- **Solo is fine.** GitHub does not let you approve your own PR, so when one person holds every role, the self-review checklist in `CONTRIBUTING.md` is the approval. Wait a few hours (ideally a day), check every required section is covered and no upstream document changed on `main`, then merge. Change hats on purpose.
-- **Finished means finished.** Re-running a finished step stops and sends you to `/cuevik-docs:update <document>`.
+Pick one lane. `init` picks it for you from what it finds; you can also run the lane's command directly.
 
-### What happens inside a step
+### Fresh project, all on GitHub: the ten steps
 
-1. You start the command in a fresh session, in the project folder.
-2. It checks the ground: clean working tree, `main` up to date, the previous step's PR open or merged and every earlier one merged, upstream documents on `main`, and this step's output not already final.
-3. It shows the checklist, waits for your `yes`, then creates the step's branch from `main`.
-4. It interviews you, drafts, and revises until you approve, then commits on the branch.
-5. On your approval it pushes and opens the PR, with a summary and the reviewer checklist.
-6. You review and merge on GitHub, then start the next step in a new session.
+Ten steps, run in order, one session and one PR each. Each step reads the approved documents before it, so the order matters. You can start the next step while the previous step's PR is still open, one step ahead at most.
 
----
+| Step | Hat | You get |
+|---|---|---|
+| `00-bootstrap` | Architect | The GitHub repo, an optional project board, `CONTRIBUTING.md` and the `.cuevik/` settings |
+| `01-product-concept` | Product Owner | `docs/PRODUCT.md`: what it is, who it is for, why |
+| `02-product-requirements` | Product Owner | `docs/PRD.md`: numbered, testable requirements |
+| `03-architecture` | Architect | `docs/ARCHITECTURE.md` |
+| `04-tech-stack` | Architect | `docs/TECH-STACK.md` and the build, test and lint commands |
+| `05-test-strategy` | Architect | `docs/TEST-STRATEGY.md` |
+| `06-ai-tool-guide` | Architect | `docs/AI-TOOL-GUIDE.md` and the files each AI assistant reads |
+| `07-readme` | Architect | The real `README.md` |
+| `08-backlog` | Product Owner | `docs/BACKLOG.md` and the epics and stories as GitHub issues |
+| `09-finalize` | Architect | The permanent rules in `CONTRIBUTING.md`; setup is done |
 
-## 4. The flow by actor
+Every command is `/cuevik-start:<step>`. Check progress any time with `/cuevik-start:status`, and tidy local branches at the end with `/cuevik-start:cleanup`. Details for each step are in the [cuevik-start reference](#9-reference-cuevik-start).
 
-Who acts at each step, one diagram per plugin. They are also the three pages of `Cuevik-Plugins_WalkthroughByActor.pdf`.
+**Express, for an MVP or spike.** `/cuevik-start:express` does the work of `00`, `01`, `02` and `08` in one session and one PR: working rules, a lean concept and requirements, and the backlog. It skips architecture, tech stack, test strategy, AI guide and README. Run `03-architecture` and the steps after it later to graduate.
 
-### cuevik-start
+### Existing project with code: adopt
 
-Lanes are the document owners from the project's lineage. Every command is `/cuevik-start:<name>`.
+`/cuevik-start:adopt` takes an existing project on in one session and one PR, without changing how the team already works. It works in all three setups.
 
-<!-- gen:flow-start -->
+- **Records where things live.** It reads the code host from `origin`, asks where the stories live and, on Azure DevOps, any renamed types, states or fields.
+- **Drafts three documents from what is there.** `PRODUCT.md` from the README, the docs and the open epics. `ARCHITECTURE.md` and `TECH-STACK.md` from the code, the manifests, the infrastructure files and the CI pipeline. Every statement cites its source, and what nobody knows becomes an open question, never a guess.
+- **Adds the tooling layer.** The install, run, test, lint and build commands it finds, confirmed and run once each, are appended to `CONTRIBUTING.md`.
+- **Leaves the rest alone.** No `PRD.md` (your stories are the requirements), no change to `README.md`, and no change to branch rules, workflows, settings, boards or work items.
 
-```mermaid
-flowchart TB
-  subgraph PO["Product Owner"]
-    M1["01 · Product Concept<br/>01-product-concept"]
-    M2["02 · Requirements<br/>02-product-requirements"]
-    S3_1["Product Owner co-reviews"]
-    S5_1["Product Owner co-reviews"]
-    M8["08 · Initial Backlog<br/>08-backlog"]
-  end
-  subgraph AR["Architect"]
-    M0["00 · Bootstrap<br/>00-bootstrap"]
-    M3["03 · Architecture<br/>03-architecture"]
-    M4["04 · Tech Stack<br/>04-tech-stack"]
-    M5["05 · Test Strategy<br/>05-test-strategy"]
-    M6["06 · AI Tool Guide<br/>06-ai-tool-guide"]
-    M7["07 · README<br/>07-readme"]
-    M9["09 · Finalize Governance<br/>09-finalize"]
-  end
-  subgraph GH["GitHub"]
-    S0_0["PR → main"]
-    S1_0["PR → main"]
-    S2_0["PR → main"]
-    S3_0["PR → main"]
-    S4_0["PR → main"]
-    S5_0["PR → main"]
-    S6_0["PR → main"]
-    S7_0["PR → main"]
-    S8_0["PR → main"]
-    S9_0["PR → main"]
-  end
-  M0 -.- S0_0
-  M0 --> M1
-  M1 -.- S1_0
-  M1 --> M2
-  M2 -.- S2_0
-  M2 --> M3
-  M3 -.- S3_0
-  M3 -.- S3_1
-  M3 --> M4
-  M4 -.- S4_0
-  M4 --> M5
-  M5 -.- S5_0
-  M5 -.- S5_1
-  M5 --> M6
-  M6 -.- S6_0
-  M6 --> M7
-  M7 -.- S7_0
-  M7 --> M8
-  M8 -.- S8_0
-  M8 --> M9
-  M9 -.- S9_0
-```
+Wear the Architect hat for the architecture and tech stack, and the Product Owner hat for the product concept. After the PR merges, revise any of the three with `/cuevik-docs:update`.
 
-<!-- /gen:flow-start -->
+### Fresh project on Azure DevOps
 
-### cuevik-ship
+The ten steps and `express` are GitHub only, and `adopt` needs code on `main`. So for a brand-new project in setup B or C:
 
-You approve and merge, Claude runs each command in its own session, and GitHub holds the issue, branches and PRs. Every command is `/cuevik-ship:<name>`.
+1. Create the repo (on GitHub for setup B, on Azure Repos for setup C) and clone it into the project folder.
+2. Push a first commit with the project skeleton to `main`: code, not only docs.
+3. Run `/cuevik-start:init` again. It now runs `adopt` and records Azure Boards as the tracker.
 
-<!-- gen:flow-ship -->
+### Older projects
 
-```mermaid
-flowchart TB
-  subgraph YOU["You"]
-    S0_0["Approve or reject, then merge"]
-    S1_0["Review and merge"]
-    S2_0["Approve the list"]
-    S3_0["Review and merge"]
-    S4_0["Review and merge"]
-    S5_0["Review and merge"]
-    S6_0["Review and merge the code PR"]
-    S7_0["Run the command it suggests"]
-    S8_0["Fix the stories it flags"]
-    S9_0["Confirm the list"]
-  end
-  subgraph CL["Claude"]
-    M0["01 · Brainstorm<br/>01-brainstorm"]
-    M1["02 · Audit PRD<br/>02-audit-prd"]
-    M2["03 · Create Backlog<br/>03-create-backlog"]
-    M3["04 · Plan Intent<br/>04-plan-intent"]
-    M4["05 · Design Spec<br/>05-design-spec"]
-    M5["06 · Build Plan<br/>06-build-plan"]
-    M6["07 · Execute Plan<br/>07-execute-plan"]
-    M7["Init<br/>init"]
-    M8["Ready<br/>ready"]
-    M9["Clean up<br/>cleanup"]
-  end
-  subgraph GH["GitHub"]
-    S0_1["PR → …/issue"]
-    S1_1["PR → main"]
-    S2_1["No PR"]
-    S3_1["PR → …/issue"]
-    S4_1["PR → …/issue"]
-    S5_1["PR → …/issue"]
-    S6_1["PR → main"]
-    S7_1["No PR"]
-    S8_1["No PR"]
-    S9_1["No PR"]
-  end
-  M0 -.- S0_0
-  M0 -.- S0_1
-  M0 --> M1
-  M1 -.- S1_0
-  M1 -.- S1_1
-  M1 --> M2
-  M2 -.- S2_0
-  M2 -.- S2_1
-  M2 --> M3
-  M3 -.- S3_0
-  M3 -.- S3_1
-  M3 --> M4
-  M4 -.- S4_0
-  M4 -.- S4_1
-  M4 --> M5
-  M5 -.- S5_0
-  M5 -.- S5_1
-  M5 --> M6
-  M6 -.- S6_0
-  M6 -.- S6_1
-  M6 --> M7
-  M7 -.- S7_0
-  M7 -.- S7_1
-  M7 --> M8
-  M8 -.- S8_0
-  M8 -.- S8_1
-  M8 --> M9
-  M9 -.- S9_0
-  M9 -.- S9_1
-```
-
-<!-- /gen:flow-ship -->
-
-### cuevik-docs
-
-Same lanes as `cuevik-ship`. Every command is `/cuevik-docs:<name>`.
-
-<!-- gen:flow-docs -->
-
-```mermaid
-flowchart TB
-  subgraph YOU["You"]
-    S0_0["Read the report"]
-    S1_0["Review and merge"]
-  end
-  subgraph CL["Claude"]
-    M0["Audit<br/>audit"]
-    M1["Update<br/>update"]
-  end
-  subgraph GH["GitHub"]
-    S0_1["No PR"]
-    S1_1["PR → main"]
-  end
-  M0 -.- S0_0
-  M0 -.- S0_1
-  M0 --> M1
-  M1 -.- S1_0
-  M1 -.- S1_1
-```
-
-<!-- /gen:flow-docs -->
+If a command stops with `.cuevik/config.json is schemaVersion <n>`, the settings are from an older plugin version. Run `/cuevik-start:migrate` and merge its PR. `init` spots this and suggests it.
 
 ---
 
-## 5. cuevik-start: set up a project
+## 6. Step 3: ready (Product Owner, optional)
 
-Ten steps, run in order, one session and one PR each. Each step reads the documents before it from `main`, so the order matters. Every command is `/cuevik-start:<NN>-<name>` and runs on branch `init/<name>`: `/cuevik-start:03-architecture` works on `init/architecture`. The number only shows the order; branches, and everything else a repo keeps about a step, use the name alone, so they stay valid if the steps are ever renumbered. The line under each heading is generated from the plugin's own step registry and lineage. For an MVP or spike, `express` does the work of four of them in one session and one PR; it is described last in this section.
+Before a developer picks a story up, put on the Product Owner hat and check it: can a developer build it, and can anyone tell when it is done, without asking the author?
 
-Two small files describe the project to the plugins; `00-bootstrap` writes and commits both. `.cuevik/config.json` records whether the project has a board and, if so, its ids, so steps can add issues and move cards. `.cuevik/lineage.json` holds who owns and reviews each document and what it is built from. Everything else is your documents: the plugins never copy their own files into your repo.
+```text
+/cuevik-ship:ready #41 #42                      GitHub issues
+/cuevik-ship:ready AB#123 AB#124                Azure Boards, by id
+/cuevik-ship:ready --iteration "Fabrikam\Sprint 12"
+/cuevik-ship:ready --area "Fabrikam\Web" --state New
+```
+
+Each story comes back **Ready**, **Needs work** or **Blocked**. It checks the description, the acceptance criteria, the size (Azure DevOps), the parent, the area and iteration and the state. It also flags criteria a tester cannot check, open questions such as `TBD`, a story too big for one piece of work (with a suggested split), dependencies named but not linked, and stories with no user or reason. It suggests rewrites of weak criteria, and asks for any number the story does not give instead of inventing one.
+
+It is read-only. Fix the stories in GitHub or Azure Boards yourself, then run it again.
+
+---
+
+## 7. Step 4: ship
+
+`cuevik-ship` takes one story from idea to a merged code PR. Each story gets its own worktree, so several can be in flight at once. Every command is `/cuevik-ship:<name>`, one session each.
+
+### Story already exists: start at plan intent
+
+This is the usual start in setups B and C, and for any GitHub issue that is already a clear story or a bug.
+
+| Step | What you do | What you get |
+|---|---|---|
+| `04-plan-intent AB#123` or `04-plan-intent #123` | Confirm the problem and the scope | `intent.md`: the problem before any solution |
+| `05-design-spec` | Review the design | `spec.md`: behaviour, data, rules and tests, following your test strategy when there is one |
+| `06-build-plan` | Review the plan | `plan.md`: an ordered task list a fresh session can build |
+| `07-execute-plan` | Review and merge the code PR | The code, after a mandatory code review, in one PR to `main` that closes the story |
+
+For an Azure Boards story, `04-plan-intent` reads its description and acceptance criteria as the first draft of the problem. A description typed straight into `04` stops on Azure Boards: `File it in Azure Boards first, then run /cuevik-ship:04-plan-intent AB#<id>.`
+
+### No story yet: start at brainstorm (setup A)
+
+For a new idea on GitHub issues, start earlier. These three steps write to GitHub, so on Azure Boards they stop and tell you to write the story in Azure Boards first.
+
+| Step | What you do | What you get |
+|---|---|---|
+| `01-brainstorm "<idea>"` | Explore the idea, then approve or reject it | A GitHub issue labelled `idea`, checked for duplicates first, and the brainstorm notes |
+| `02-audit-prd` | Review the requirement changes | The idea checked against `PRODUCT.md` and `PRD.md`, and ratified as new or changed requirements |
+| `03-create-backlog` | Approve the list | The idea becomes a story (or several) under the right epic |
+
+Then carry on at `04-plan-intent #123`, as above.
+
+### Where the work goes
+
+- **The story's own working files** (`intent.md`, `spec.md`, `plan.md`, the brainstorm notes) live under `docs/ship/<n>-<slug>/` on the story's own branch. They never reach `main`, so `main` holds only code and the project's documents.
+- **Steps 01, 04, 05 and 06** open their PRs into the story's branch. **Steps 02 and 07** open their PRs to `main`.
+- **Each step starts only when the previous step's PR is merged.** If you are unsure which step is next, run `/cuevik-ship:init`.
+
+### Finish
+
+Merge the code PR from `07-execute-plan`. On GitHub issues, `Closes #123` closes the story. On Azure Boards, see [the three setups](#3-the-three-setups) for how the story moves. Then run `/cuevik-ship:cleanup <n>` from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.
+
+### A day in setup B
+
+1. The Product Owner writes stories in Azure Boards and runs `/cuevik-ship:ready --iteration "Fabrikam\Sprint 12"`, then fixes what it flags.
+2. A developer runs `/cuevik-ship:init`. It suggests `/cuevik-ship:04-plan-intent AB#123`.
+3. The developer runs `04`, `05`, `06` and `07`, one session each, merging each PR before the next step.
+4. The code PR on GitHub ends with `Fixes AB#123`. Merging it closes the story, through the Azure Boards app for GitHub.
+5. The developer runs `/cuevik-ship:cleanup 123` and asks `/cuevik-ship:init` what is next.
+
+---
+
+## 8. Keep the documents true, and kickoff decks
+
+**cuevik-docs** installs with the other two. When reality drifts from a document, run `/cuevik-docs:audit` to find gaps, contradictions and repeats, and `/cuevik-docs:update <document>` to change one document through a reviewed PR. `update` also lists every document built from the one you changed, so you can review them. Never re-run a finished setup step to change its document.
+
+**cuevik-deck** is standalone. `/cuevik-deck:kickoff-meeting` turns a Statement of Work into a reviewed brief and a kickoff deck. It needs no repository.
+
+Both are described in full in the reference below.
+
+---
+
+## 9. Reference: cuevik-start
+
+Every command is `/cuevik-start:<name>`. The numbered steps run on branch `init/<name>`: `/cuevik-start:03-architecture` works on `init/architecture`. The number only shows the order; everything a repo keeps about a step uses the name alone. The line under each heading is generated from the plugin's own step registry and lineage.
+
+Two small files describe the project to the plugins, and the setup lane writes both. `.cuevik/config.json` records where stories and code live and, on GitHub, whether there is a project board. `.cuevik/lineage.json` holds who owns and reviews each document and what it is built from. The plugins never copy their own files into your repo.
 
 ### init
 
@@ -482,11 +511,11 @@ To revise a document after its step is merged, use `/cuevik-docs:update <documen
 
 ---
 
-## 6. cuevik-ship: deliver one issue at a time
+## 10. Reference: cuevik-ship
 
-Takes one idea, or one existing issue, from brainstorm to a merged code PR: seven steps and a cleanup, one session and one PR each. Run it in a project that has been through `00-bootstrap`, because it reads `.cuevik/config.json`, including the board's ids when the repo has a board. Every command is `/cuevik-ship:<name>`. `<n>` is the issue number and `<slug>` its short name. The line under each heading is generated from the branches-and-files table in section 9.
+Takes one story from idea to a merged code PR. Run it in a project set up by `init` (any lane), because it reads `.cuevik/config.json`. `<n>` is the story's number (the GitHub issue or the Azure Boards work item) and `<slug>` its short name. The line under each heading is generated from the branches-and-files table in section 13.
 
-### How it differs from cuevik-start
+### How a story moves
 
 - **One issue at a time.** Each issue gets its own git worktree, so several issues can be in flight at once. Where worktrees live is a setting on your machine, not committed to the project.
 - **One rule.** Files under `docs/ship/<n>-<slug>/` go to the issue's own branch, `ship/<n>-<slug>/issue`. Everything else goes to `main`. `docs/ship/` never reaches `main`.
@@ -495,6 +524,7 @@ Takes one idea, or one existing issue, from brainstorm to a merged code PR: seve
 - **Merged means final.** Each step checks that the previous step's PR is merged before it does anything. Unlike `cuevik-start`, an open PR does not count.
 - **References.** The issue description carries a `## References` section between `<!-- cuevik-ship:references -->` markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.
 - **Labels only.** `idea`, `epic`, `story` and `priority:*`. GitHub issue types are not used, because user-owned repos do not have them.
+- **Azure Boards stories.** With stories in Azure Boards, `01`, `02` and `03` stop, and work starts at `04-plan-intent AB#<n>`. Nothing is written back: labels, comments and the References block are shown in each step's report instead. PR text uses `AB#<n>` where GitHub uses `#<n>`.
 
 ### init
 
@@ -600,7 +630,7 @@ Turns the spec into `plan.md`: a dependency-ordered task list that a fresh sessi
 
 <!-- /gen:cmd-cuevik-ship-07-execute-plan -->
 
-Builds the plan on a code branch cut from `main`, reading `plan.md` from the issue branch, and opens the code PR to `main`. That PR carries only the code, so no `docs/ship/` file reaches `main`. Its `Closes #n` is what closes the issue, and the final References refresh happens here.
+Builds the plan on a code branch cut from `main`, reading `plan.md` from the issue branch. Before it pushes, it runs a mandatory code review: the PR goes up only when the review is clean or every finding is recorded as a deviation. It then opens the code PR to `main`, on GitHub or Azure Repos. That PR carries only the code, so no `docs/ship/` file reaches `main`. Its last line closes the story: `Closes #n` on GitHub issues, `Fixes AB#n` on Azure Boards. On Azure Repos the PR is also linked to the work item, which moves when the PR completes with *Complete associated work items* ticked. The final References refresh happens here.
 
 ### cleanup
 
@@ -636,7 +666,7 @@ It is read-only: no branch, no PR, and no change to any work item. The report is
 
 ---
 
-## 7. cuevik-docs: keep the documents true
+## 11. Reference: cuevik-docs
 
 Two commands for the source-of-truth documents named in `.cuevik/lineage.json`. `cuevik-start` and `cuevik-ship` both depend on this plugin, so it installs with them. Every command is `/cuevik-docs:<name>`.
 
@@ -696,9 +726,9 @@ What a change to each document flags, from the default lineage:
 
 ---
 
-## 8. cuevik-deck: a kickoff deck from a Statement of Work
+## 12. Reference: cuevik-deck
 
-One command, standalone. Unlike the other plugins it needs no repository and opens no PR: it reads a Statement of Work, interviews you, and writes two files — a reviewed brief and a slide deck — to a folder you choose. Every command is `/cuevik-deck:<name>`.
+One command, standalone. It needs no repository and opens no PR: it reads a Statement of Work, interviews you, and writes two files, a reviewed brief and a slide deck, to a folder you choose. Every command is `/cuevik-deck:<name>`.
 
 ### kickoff-meeting
 
@@ -712,7 +742,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 
 ---
 
-## 9. Command reference
+## 13. Command tables
 
 ### What each command does
 
@@ -750,7 +780,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 
 ### Branches and files (ship, docs and utility commands)
 
-The ten numbered `cuevik-start` steps are not repeated here: see section 5. In `cuevik-ship`, `<n>` is the issue number and `<slug>` its short name.
+The ten numbered `cuevik-start` steps are not repeated here: see section 9. In `cuevik-ship`, `<n>` is the story number and `<slug>` its short name.
 
 | Command | Branch | PR to | Writes | You |
 |---|---|---|---|---|
@@ -776,7 +806,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 5. In `
 
 ---
 
-## 10. Who owns which document
+## 14. Who owns which document
 
 From the default lineage: who owns each document, who reviews a change to it, and what it is built from.
 
@@ -798,51 +828,49 @@ From the default lineage: who owns each document, who reviews a change to it, an
 
 ---
 
-## 11. Troubleshooting
+## 15. Troubleshooting
 
-A step stops with a message rather than guessing. Fix the cause and re-run it. `00-bootstrap` skips what it already did, so a re-run does not create anything twice.
+A command stops with a message rather than guessing. Fix the cause and run it again. When in doubt, run `/cuevik-start:init` or `/cuevik-ship:init`: both say what is missing.
 
 | You see | Cause and fix |
 |---|---|
 | `gh is not signed in` | Run `gh auth login`, then re-run. |
-| `Error: <script> could not be run` | One of the plugin's scripts (`init-state.sh`, `cleanup.sh`, `ship-state.sh`, `ship-cleanup.sh`, `ship-refs.sh`) did not start, usually because there is no bash shell. On Windows, install Git for Windows, then re-run. The step does not go on without it. |
+| An Azure DevOps sign-in error | Install the extension (`az extension add --name azure-devops`), then `az login`, or set `AZURE_DEVOPS_EXT_PAT`. `/cuevik-ship:init` checks both. |
+| `jq` not found | The project's settings name a tracker or code host, which needs `jq`. Install it, then re-run. |
+| `Error: <script> could not be run` | One of the plugin's bash scripts did not start, usually because there is no bash shell. On Windows, install Git for Windows, then re-run. |
+| `cuevik supports GitHub and Azure Repos` | `origin` points at another host. Point it at GitHub or Azure Repos. |
+| `File it in Azure Boards first` | Stories live in Azure Boards, which the plugins only read. Write the story there, then run `/cuevik-ship:04-plan-intent AB#<id>`. |
+| Ship `01` to `03` stop on Azure Boards | Those steps write to GitHub issues. Start at `04-plan-intent AB#<id>`. |
+| `Fixes AB#123` did not close the story | The repo is not connected to Azure Boards. In Azure DevOps: Project settings, Boards, GitHub connections, and add the repo. |
+| Told to push a first commit | The fresh lanes are GitHub only and `adopt` needs code. Push a skeleton to `main`, then run `/cuevik-start:init` again. |
 | `Could not read pull requests for <branch> from GitHub` | A GitHub query failed, so there is no report: a guess would show merged steps as not started. Check the network and `gh auth status`, then re-run. |
-| `gh cannot read Projects for <owner>` | Bootstrap goes on without a board and says so. To use a board, add the `project` scope in a local session (`gh auth refresh -s project`), then add the board later (see below). Cloud sessions cannot reach Projects. |
+| `gh cannot read Projects for <owner>` | Bootstrap goes on without a board and says so. To use a board, add the `project` scope in a local session (`gh auth refresh -s project`). Cloud sessions cannot reach Projects. |
 | `Uncommitted changes detected` | A step starts from a clean working tree. Commit or stash, then re-run. |
 | `Could not fast-forward main` | Local `main` has diverged, or there is no network. Fix the pull error, then re-run. |
-| Run `/cuevik-start:00-bootstrap` and merge its PR first | `.cuevik/config.json` or `.cuevik/lineage.json` is not on `main` yet. |
 | The previous step's PR must be open or merged first | The message names the step. Run that step and open its PR, then re-run. |
-| You can be at most one step ahead | The previous step's PR is still open and an earlier step's PR is not merged. The message names it. Merge that PR, then re-run. |
-| A document is missing from `main` | An upstream document is not merged yet. Merge the step that writes it first. |
+| You can be at most one step ahead | The previous step's PR is still open and an earlier step's PR is not merged. Merge that PR, then re-run. |
 | The step is already complete | Its output is already final on `main`. Revise it with `/cuevik-docs:update`. |
-| The step's branch already exists | A closed, unmerged PR leaves its branch behind. The step asks you to reuse it or delete it (after a `yes`); it never picks another name. |
+| The step's branch already exists | A closed, unmerged PR leaves its branch behind. The step asks you to reuse it or delete it; it never picks another name. |
 | `This folder is inside the git repo at <path>` | Run from the project repo's root, or move the folder out of the parent repo. Never delete a `.git` folder yourself. |
 | `This folder has files but is not a git repo` | Commit the files to a repo yourself, then re-run. Bootstrap never commits your files. |
-| `origin points at <url>, which does not exist or you cannot access` | Fix or remove `origin`, then re-run. |
-| `origin` is not on github.com | GitHub is the only supported host. |
-| The default branch is not `main`, or you lack admin rights | Every step uses `main`. Bootstrap changes a repo setting (and links a board, if you use one), so it needs admin rights. |
-| `This repo is already bootstrapped` | `.cuevik/` is already on `main`. To add or repair the board, open a PR that edits `.cuevik/config.json`: add `project` and set `boardState` (and `missing` for a partial board). |
-| `.cuevik/config.json is schemaVersion <n>` | The file (or `.cuevik/lineage.json`, named the same way) is older than the current contract (before the optional board, before the steps were renumbered, before the backlog model was recorded, or before steps were stored by name). Run `/cuevik-start:migrate` and merge its PR. `cuevik-start` (from `01`), `cuevik-ship` and `/cuevik-docs:update` stop until then. |
-| A `00-bootstrap`, Express or migration PR is already open | Merge it, or close it and delete its branch, then re-run. |
+| The default branch is not `main`, or you lack admin rights | Every step uses `main`. Bootstrap changes a repo setting, so it needs admin rights. |
+| `.cuevik/config.json is schemaVersion <n>` | The settings are older than the current plugins. Run `/cuevik-start:migrate` and merge its PR. |
+| A setup PR is already open | Merge it, or close it and delete its branch, then re-run. |
 | The board needs a single-select field named `Status` | Add that field to the board, choose another board, or choose no board. |
-| The template board cannot be read | Name another template, choose an existing board, or a blank one. A blank board gets only `Todo`, `In Progress` and `Done`. |
-| Linking the board fails | Bootstrap shows GitHub's error and goes on, recording the board as `partial` (missing `link`). It does not retry with another owner. Fix the link yourself, then update `.cuevik/config.json`. |
 | You asked for a second step in the same session | One step per session. Start a new session for the next step. |
 
 ---
 
-## 12. Known limits
+## 16. Known limits
 
-- **GitHub only,** and a local Claude Code session for anything that touches Projects. Cloud sessions cannot reach GitHub Projects.
-- **Approval is process-enforced.** GitHub does not let you approve your own PR, so for solo work the self-review checklist is the gate. Nothing in GitHub enforces it.
-- **Built, not yet run live:** `cuevik-start` steps `03` to `09`, `cleanup`, `express`, `adopt` and `migrate`, and every `cuevik-ship`, `cuevik-docs` and `cuevik-deck` command. Only `00` to `02` and `status` have been run end to end on a real repo, so expect fixes after first use.
-- **Not yet tested:** linking a user-owned board to an organisation-owned repo, and copying another user's template board.
-- **Board copies:** bootstrap reports differences between a template board and its copy, but cannot see the settings inside each workflow (for example which Status "Item closed" sets).
-- **Not yet verified:** creating sub-issue and blocked-by links from a cloud session, which `/cuevik-ship:03-create-backlog` relies on.
-- **Plugin settings:** in one sandbox test a plugin setting reached a skill unsubstituted, cause unknown, so bootstrap asks for the template board instead. `cuevik-ship`'s worktree-folder setting uses the same mechanism and is untested.
-- **Labels, plus issue types in the Express lane.** The standard lane and `cuevik-ship` use labels only. The Express lane additionally gives its issues a native type (`Task` for `INIT-*`, `Feature` for `PRD-*`) when the repo's owner is an organisation that has issue types; a user-owned repo cannot, so it files them untyped.
-- **`docs/BACKLOG.md` is a snapshot.** After setup, GitHub is the backlog.
-- **Older repos need `/cuevik-start:migrate`.** A repo set up before 0.6.0 stores its steps by numbered id and has older config and lineage versions; `cuevik-start` (from `01`), `cuevik-ship` and `/cuevik-docs:update` stop on it until it is migrated. PRs on the old numbered step branches still count, through each step's aliases.
+- **Azure Boards is read-only.** Nothing is written back: no new work items, state changes, comments or links. The story moves only through the code PR.
+- **Agile only on Azure DevOps.** Scrum and CMMI are not supported yet.
+- **Not yet run against a real Azure DevOps organisation.** The Azure Boards and Azure Repos support is tested with a stand-in for the Azure CLI. Expect fixes after first use.
+- **Built, not yet run live:** `cuevik-start` steps `03` to `09`, `cleanup`, `express`, `adopt`, `init` and `migrate`, and every `cuevik-ship`, `cuevik-docs` and `cuevik-deck` command. Only `00` to `02` and `status` have run end to end on a real repo.
+- **Fresh projects on Azure DevOps** need a first commit with code before `adopt` can take them on.
+- **GitHub Projects boards** need a local session. Linking a user-owned board to an organisation-owned repo, and copying another user's template board, are not yet tested.
+- **Approval is process-enforced.** For solo work your own review is the gate. Nothing in GitHub enforces it.
+- **`docs/BACKLOG.md` is a snapshot.** After setup, the tracker is the backlog.
 
 ---
 
@@ -850,6 +878,7 @@ A step stops with a message rather than guessing. Fix the cause and re-run it. `
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.0 | 2026-12-01 | `cuevik-start` 0.10.0 and `cuevik-ship` 0.13.0: stories can live in Azure DevOps Boards (read-only) and code in Azure Repos, as well as on GitHub. New `init` in both plugins, `adopt` for existing projects and `ready` for the Product Owner. Config contract version 7: run `/cuevik-start:migrate` on older repos. The guides are rewritten as an overview and a walkthrough |
 | 0.8.0 | 2026-11-12 | `cuevik-start` 0.8.0 and `cuevik-ship` 0.7.0: more of the fixed rules run as bash scripts that ship with the plugins instead of being worked out command by command in the session. `cuevik-start`'s `cleanup` decides which branches are safe to delete and deletes only those. `cuevik-ship` checks every gate (previous step merged, work file approved, right folder, no open PR), refreshes the References block in the issue, and runs `cleanup`. The commands and the rules are unchanged except for one difference: `cuevik-ship`'s `cleanup` refuses the whole cleanup, not just the worktree, when the worktree has uncommitted work. Guides and CI: the committed HTML and PDFs are rebuilt and compared in CI, and plugin prose no longer states a contract's schema version (0.7.1, 0.6.2) |
 | 0.7.0 | 2026-11-12 | `cuevik-start` 0.7.0: `status` and the check that lets a step start are worked out by a bash script that ships with the plugin, in one run, instead of being worked out command by command in the session. The report and the rules are unchanged. It needs a bash shell: on Windows, Git for Windows. `cuevik-start` and `cuevik-ship` 0.6.1 (earlier): both read the board through one shared set of operations, and a `cuevik-start` step in a cloud session now skips the board instead of failing on it |
 | 0.6.0 | 2026-11-11 | `cuevik-start` 0.6.0: everything a repo keeps about a step is stored under the step's name instead of its number, so a later renumbering changes nothing in a repo. Branches are `init/<name>` (`init/tech-stack`), and the story keys in the config (contract version 6) and the `steps` in the lineage (contract version 2) drop the two-digit prefix. Commands keep their numbers. Run `/cuevik-start:migrate` on older repos: it renames the keys and replaces the merge-order workflow, and PRs on the old numbered branches still count. `cuevik-ship` and `cuevik-docs` move to 0.6.0 for the new contracts |
