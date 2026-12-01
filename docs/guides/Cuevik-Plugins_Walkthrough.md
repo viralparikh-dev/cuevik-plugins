@@ -1,6 +1,6 @@
 # Cuevik Plugins — Walkthrough
 
-**Plugins:** cuevik-start 0.9.0, cuevik-ship 0.12.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.10.0, cuevik-ship 0.13.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude drafts each step, you approve it. This guide covers all four plugins: how to install them, how every step works, and what each command does, from an empty repo to a merged code PR.
 
@@ -12,7 +12,7 @@ Three plugins with one rule: every document and change reaches `main` through a 
 
 | Plugin | Use it to | Commands |
 |---|---|---|
-| `cuevik-start` | Start a project the governed way | `00`–`09`, `express`, `adopt`, `migrate`, `status`, `cleanup` |
+| `cuevik-start` | Start a project the governed way | `init`, `00`–`09`, `express`, `adopt`, `migrate`, `status`, `cleanup` |
 | `cuevik-ship` | Deliver one issue at a time, from idea to code PR | `01`–`07`, `cleanup` |
 | `cuevik-docs` | Audit and update source-of-truth documents | `audit`, `update` |
 | `cuevik-deck` | Turn a Statement of Work into a project kickoff deck | `kickoff-meeting` |
@@ -150,8 +150,9 @@ flowchart TB
     S4_0["Review and merge"]
     S5_0["Review and merge"]
     S6_0["Review and merge the code PR"]
-    S7_0["Fix the stories it flags"]
-    S8_0["Confirm the list"]
+    S7_0["Run the command it suggests"]
+    S8_0["Fix the stories it flags"]
+    S9_0["Confirm the list"]
   end
   subgraph CL["Claude"]
     M0["01 · Brainstorm<br/>01-brainstorm"]
@@ -161,8 +162,9 @@ flowchart TB
     M4["05 · Design Spec<br/>05-design-spec"]
     M5["06 · Build Plan<br/>06-build-plan"]
     M6["07 · Execute Plan<br/>07-execute-plan"]
-    M7["Ready<br/>ready"]
-    M8["Clean up<br/>cleanup"]
+    M7["Init<br/>init"]
+    M8["Ready<br/>ready"]
+    M9["Clean up<br/>cleanup"]
   end
   subgraph GH["GitHub"]
     S0_1["PR → …/issue"]
@@ -174,6 +176,7 @@ flowchart TB
     S6_1["PR → main"]
     S7_1["No PR"]
     S8_1["No PR"]
+    S9_1["No PR"]
   end
   M0 -.- S0_0
   M0 -.- S0_1
@@ -201,6 +204,9 @@ flowchart TB
   M7 --> M8
   M8 -.- S8_0
   M8 -.- S8_1
+  M8 --> M9
+  M9 -.- S9_0
+  M9 -.- S9_1
 ```
 
 <!-- /gen:flow-ship -->
@@ -241,6 +247,22 @@ flowchart TB
 Ten steps, run in order, one session and one PR each. Each step reads the documents before it from `main`, so the order matters. Every command is `/cuevik-start:<NN>-<name>` and runs on branch `init/<name>`: `/cuevik-start:03-architecture` works on `init/architecture`. The number only shows the order; branches, and everything else a repo keeps about a step, use the name alone, so they stay valid if the steps are ever renumbered. The line under each heading is generated from the plugin's own step registry and lineage. For an MVP or spike, `express` does the work of four of them in one session and one PR; it is described last in this section.
 
 Two small files describe the project to the plugins; `00-bootstrap` writes and commits both. `.cuevik/config.json` records whether the project has a board and, if so, its ids, so steps can add issues and move cards. `.cuevik/lineage.json` holds who owns and reviews each document and what it is built from. Everything else is your documents: the plugins never copy their own files into your repo.
+
+### init
+
+<!-- gen:cmd-cuevik-start-init -->
+
+**Status:** Available  ·  **Branch:** The lane's  ·  **PR to:** `main`  ·  **Writes:** Nothing itself; the lane it runs writes its own files  ·  **You:** Answer its questions, then the lane's
+
+<!-- /gen:cmd-cuevik-start-init -->
+
+Start here, in the project folder, whether the project is new or already has code. `/cuevik-start:init` works out where the project stands and runs only what is missing:
+
+- **Validate.** It reads the folder, `origin` (GitHub or Azure Repos) and `main`: no settings yet, a setup PR still open, settings from an older version, initiation in progress, or an adopted repo.
+- **Set up.** A new project is asked where its stories will live (GitHub issues or Azure DevOps Boards) and where its code will live (GitHub or Azure Repos), then, on GitHub, full (`00-bootstrap`) or lean (`express`). A repo with code runs `adopt`; older settings run `migrate`. The lane runs as if you had typed it, with its own plan and approval. A brand-new project on Azure DevOps is told to push a first commit with its skeleton and run `init` again, which then adopts it.
+- **Check, show, suggest.** It checks sign-in and the settings on `main`, shows initiation progress (or, once set up, the documents present and the open stories and PRs), and ends with one recommended command and up to two alternatives.
+
+`init` writes nothing itself: every change is the lane's, in the lane's PR. Run it again any time.
 
 ### 00-bootstrap
 
@@ -474,6 +496,24 @@ Takes one idea, or one existing issue, from brainstorm to a merged code PR: seve
 - **References.** The issue description carries a `## References` section between `<!-- cuevik-ship:references -->` markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.
 - **Labels only.** `idea`, `epic`, `story` and `priority:*`. GitHub issue types are not used, because user-owned repos do not have them.
 
+### init
+
+<!-- gen:cmd-cuevik-ship-init -->
+
+**Status:** Available  ·  **Branch:** none  ·  **PR to:** none  ·  **Writes:** Nothing (report only; the worktree root in your git config on your yes)  ·  **You:** Run the command it suggests
+
+<!-- /gen:cmd-cuevik-ship-init -->
+
+The developer's first command on a project that is already set up, and the one to run whenever you are unsure what to do next. `/cuevik-ship:init`:
+
+- **Validates** the folder and the `.cuevik/` settings on `main`. Not set up: it names `/cuevik-start:init` (or the open setup PR). Older settings: it names `/cuevik-start:migrate`.
+- **Sets up this machine:** sign-in to the code host and, on Azure DevOps, to Azure Boards, and the worktree root (saved in your git config if you say so).
+- **Checks** the tracker and code host pair, a tracker read, the worktree root and `cuevik-docs`.
+- **Shows** your issues in flight (where each stands and any PR waiting), the open PRs and the open stories, from GitHub or Azure DevOps.
+- **Suggests** one command: merge the waiting PR, resume an issue at its next step, check stories with `ready`, start the next story with `04-plan-intent`, or brainstorm a new idea.
+
+It creates no branch, worktree, issue or PR, and changes nothing in the tracker.
+
 ### 01-brainstorm
 
 <!-- gen:cmd-cuevik-ship-01-brainstorm -->
@@ -688,6 +728,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 | `/cuevik-start:07-readme` | README | Replaces the boilerplate README with the project's real entry point. | Available |
 | `/cuevik-start:08-backlog` | Initial Backlog | Derives epics and stories from the product docs and files them as GitHub issues. | Available |
 | `/cuevik-start:09-finalize` | Finalize Governance | Removes the initiation-only rules from CONTRIBUTING.md and hands over the permanent ones. | Available |
+| `/cuevik-start:init` | Init | The one command to start: validates the folder, asks where stories and code live, runs the right setup lane, checks it and suggests the next command. | Available |
 | `/cuevik-start:status` | Status | Shows how far initiation has got, from what is merged on GitHub. Read-only. | Available |
 | `/cuevik-start:cleanup` | Clean up | Deletes local `init/*` branches whose PR is merged, after listing them for your confirmation. | Available |
 | `/cuevik-start:express` | Express | The lean path for an MVP or spike: governance, a lean product concept and PRD, and the backlog, in one session and one PR. | Available |
@@ -700,6 +741,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 | `/cuevik-ship:05-design-spec` | Design Spec | Writes the spec: behaviour, data, rules and tests. | Available |
 | `/cuevik-ship:06-build-plan` | Build Plan | Turns the spec into a dependency-ordered task list that a fresh session can execute. | Available |
 | `/cuevik-ship:07-execute-plan` | Execute Plan | Builds the plan on a code branch and opens the code PR to `main`. | Available |
+| `/cuevik-ship:init` | Init | The developer's entry: validates the project, sets up sign-in and the worktree root, shows work in flight and open stories, and suggests the next command. Read-only. | Available |
 | `/cuevik-ship:ready` | Ready | Checks user stories before development and reports Ready, Needs work or Blocked, with suggested rewrites of weak acceptance criteria. Read-only. | Available |
 | `/cuevik-ship:cleanup` | Clean up | Removes the issue's worktree and local branches and archives the remote branch as a tag, after listing them for your confirmation. | Available |
 | `/cuevik-docs:audit` | Audit | Reads your docs once and reports gaps (Align), contradictions (Drift) and duplication (Absorb). | Available |
@@ -712,6 +754,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 5. In `
 
 | Command | Branch | PR to | Writes | You |
 |---|---|---|---|---|
+| `/cuevik-start:init` | The lane's | `main` | Nothing itself; the lane it runs writes its own files | Answer its questions, then the lane's |
 | `/cuevik-start:status` | — | — | Nothing (report only) | Read the report |
 | `/cuevik-start:cleanup` | — | — | Deletes merged local `init/*` branches | Confirm the list |
 | `/cuevik-start:express` | `init/express` | `main` | Governance files, `PRODUCT.md`, `PRD.md`, `BACKLOG.md`, issues | Interviews, approve, review and merge |
@@ -724,6 +767,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 5. In `
 | `/cuevik-ship:05-design-spec` | `ship/<n>-<slug>/05-design-spec` | `ship/<n>-<slug>/issue` | `spec.md` in the work folder | Review and merge |
 | `/cuevik-ship:06-build-plan` | `ship/<n>-<slug>/06-build-plan` | `ship/<n>-<slug>/issue` | `plan.md` in the work folder | Review and merge |
 | `/cuevik-ship:07-execute-plan` | `ship/<n>-<slug>/07-execute-plan` (cut from `main`) | `main` | The code | Review and merge the code PR |
+| `/cuevik-ship:init` | — | — | Nothing (report only; the worktree root in your git config on your yes) | Run the command it suggests |
 | `/cuevik-ship:ready` | — | — | Nothing (report only) | Fix the stories it flags |
 | `/cuevik-ship:cleanup` | — | — | Worktree, local branches, archive tag | Confirm the list |
 | `/cuevik-docs:audit` | — | — | A findings report | Read the report |
