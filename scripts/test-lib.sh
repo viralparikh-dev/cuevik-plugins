@@ -98,6 +98,7 @@ chmod +x "$WORK/bin/gh"
 # ---- the stub az (an Azure Boards tracker) ---------------------------------------------------------
 #   az extension show / az account show    succeed unless $AZ_NO_LOGIN is set
 #   az boards work-item show --id <n>      $AZ_ITEM when it holds that id; fails otherwise
+#   az repos pr list                       no PRs
 cat > "$WORK/bin/az" <<'STUB'
 #!/usr/bin/env bash
 case "$1 $2 $3" in
@@ -106,6 +107,7 @@ case "$1 $2 $3" in
   "boards work-item show")
     { [ -f "$AZ_ITEM" ] && [ "$(jq -rb .id "$AZ_ITEM")" = "$5" ]; } || { echo "ERROR: TF401232: Work item $5 does not exist" >&2; exit 1; }
     cat "$AZ_ITEM"; exit 0 ;;
+  "repos pr list") echo '[]'; exit 0 ;;
 esac
 echo "stub az: unexpected call: $*" >&2
 exit 64
@@ -161,6 +163,11 @@ bootstrapped() {
 # bootstrapped_ado: as bootstrapped, with an Azure Boards tracker (contracts/tracker/tracker.md).
 bootstrapped_ado() {
   on_main .cuevik/config.json '{"schemaVersion": 7, "origin": "adopted", "boardState": "none", "backlogModel": "flat", "tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}}'
+  on_main .cuevik/lineage.json '{"schemaVersion": 2}'
+}
+# bootstrapped_ado_repos: Azure Boards and Azure Repos.
+bootstrapped_ado_repos() {
+  on_main .cuevik/config.json '{"schemaVersion": 7, "boardState": "none", "backlogModel": "flat", "tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}, "codeHost": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam", "repository": "fabrikam-web"}}'
   on_main .cuevik/lineage.json '{"schemaVersion": 2}'
 }
 # work_item <id> <type> <title> <state>: the Azure Boards item az returns.

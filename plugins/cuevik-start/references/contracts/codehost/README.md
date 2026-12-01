@@ -5,7 +5,7 @@ cannot drift apart on a command, and so a second code host can be added behind t
 
 | File | What it is |
 |---|---|
-| `codehost.md` | The operations (`auth.check`, `repo.name`, `file.permalink`, `pr.list`, `pr.view`, `pr.body`, `pr.create`, `branch.policy`) and their results. Skills load this file. |
+| `codehost.md` | The operations (`auth.check`, `repo.name`, `file.permalink`, `pr.list`, `pr.view`, `pr.body`, `pr.create`, `branch.policy`, `codehost.kind`), the code hosts (GitHub; Azure Repos) and their results. Skills load this file. |
 | `codehost.sh` | The operations as one script. Skills and plugin scripts run it; nothing else calls `gh pr` or `gh repo`. |
 
 Like the board and tracker cores it has no schema: it describes calls, not a file in the project

@@ -40,6 +40,9 @@ jobs:
       - name: Contracts match across plugins
         run: python scripts/check-contracts.py
 
+      - name: No real Azure DevOps names in the repo
+        run: python scripts/check-generic-names.py
+
       - name: SKILL.md frontmatter parses
         run: python scripts/check-frontmatter.py
 

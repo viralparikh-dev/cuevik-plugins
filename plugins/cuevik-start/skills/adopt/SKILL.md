@@ -59,7 +59,7 @@ project's `.cuevik/config.json`.
    | `origin` | Code host |
    | --- | --- |
    | on `github.com` | GitHub |
-   | `https://dev.azure.com/<org>/<project>/_git/<repo>`, `<org>@dev.azure.com/…`, `git@ssh.dev.azure.com:v3/<org>/<project>/<repo>` or `<org>.visualstudio.com/…` | Azure Repos: organisation `https://dev.azure.com/<org>`, project and repository from the URL (URL-decoded) |
+   | `https://dev.azure.com/<org>/<project>/_git/<repo>`, `https://<org>@dev.azure.com/<org>/<project>/_git/<repo>`, `git@ssh.dev.azure.com:v3/<org>/<project>/<repo>` or `<org>.visualstudio.com/…` | Azure Repos: organisation `https://dev.azure.com/<org>`, project and repository from the URL (URL-decoded) |
    | none, or any other host | **STOP** `adopt supports GitHub and Azure Repos. origin is <url>.` |
 
    Show the host and, for Azure Repos, the three values, and confirm them with `AskUserQuestion`

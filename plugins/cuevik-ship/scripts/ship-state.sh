@@ -60,7 +60,12 @@ CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
 # ---- common preconditions (gate.md) -------------------------------------------------------------
 PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" || stop "This folder is not a git repo."
 [ -z "$PREFIX" ] || stop "Run cuevik-ship from the repo or worktree root."
-bash "$CODEHOST" auth >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, then re-run."
+HOST="$(bash "$CODEHOST" kind 2>/dev/null)"
+if [ "$HOST" = "azure-devops" ]; then
+  msg="$(bash "$CODEHOST" auth 2>&1)" || stop "${msg#codehost.sh: }"
+else
+  bash "$CODEHOST" auth >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, then re-run."
+fi
 git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. cuevik-ship needs GitHub's current state."
 # Always <commit>:<path>, never origin/main:<path>: Git Bash on Windows rewrites an argument shaped like
 # origin/main:.cuevik/x into a Windows path list, and the read then fails on a file that exists.
@@ -72,6 +77,9 @@ KIND="$(bash "$TRACKER" kind 2>&1)" || stop "${KIND#tracker.sh: }"
 if [ "$KIND" != "github" ]; then
   msg="$(bash "$TRACKER" auth 2>&1)" || stop "${msg#tracker.sh: }"
 fi
+# The three supported pairs: GitHub + GitHub, Azure Boards + GitHub, Azure Boards + Azure Repos.
+[ "$KIND" = "azure-devops" ] || [ "$HOST" != "azure-devops" ] \
+  || stop "GitHub Issues with Azure Repos is not supported: set tracker.kind to azure-devops in .cuevik/config.json."
 REF="#$ISSUE"; [ "$KIND" != "azure-devops" ] || REF="AB#$ISSUE"   # how PRs and messages name the item
 if [ "$STEP" != "cleanup" ] && [ -n "$STEP" ] && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   stop "Uncommitted changes detected — commit or stash before continuing."
