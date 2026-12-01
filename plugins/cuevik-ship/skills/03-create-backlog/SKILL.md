@@ -82,10 +82,10 @@ ratification record's `prerequisites`, plus any named in its text or §10).
 
 Then GitHub (never `initiation` issues):
 
-- **Existing story** per ID: `gh issue list --label story --state all --search "PRD-NNN in:title"
-  --json number,title,state,body,url`, keeping only a title that starts exactly `PRD-NNN:`.
+- **Existing story** per ID: `tracker.sh list --label story --state all --search "PRD-NNN in:title"`
+  (`item.list`), keeping only a title that starts exactly `PRD-NNN:`.
 - **Epic** per ID (`epic-grouped` only — on a `flat` repo skip this, `config.md`), in this order (D6):
-  1. the parent (`gh api repos/<owner>/<repo>/issues/<story>/parent`) of existing stories in the
+  1. the parent (`tracker.sh parent <story>`) of existing stories in the
      **same section**: exactly one → that epic; several → ask;
   2. else an `epic`-labelled issue whose body has `Source: docs/PRD.md §6 "<section title>"`;
   3. else `docs/BACKLOG.md` on `origin/main`: the epic of stories citing IDs from that section;
@@ -135,19 +135,18 @@ Epics first, then prerequisites, then the rest, so every link has a target:
 
 ```sh
 gh label create <name> --color <hex> --description "<text>"     # each missing label (08-backlog colours)
-gh issue create --label epic --title "<title>" --body-file <tmp>/epic.md
-gh issue create --label story --label priority:<p> --title "<title>" --body-file <tmp>/story.md
-gh api repos/<owner>/<repo>/issues/<n> --jq .id                   # the REST id the links need
-gh api -X POST repos/<owner>/<repo>/issues/<epic>/sub_issues -F sub_issue_id=<id>
-gh api -X POST repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by -F issue_id=<prerequisite id>
-gh issue edit <n> --title "<title>" --body-file <tmp>/body.md
-gh issue comment <n> --body "Requirement changed in <docs PR url>."
+tracker.sh create --label epic --title "<title>" --body-file <tmp>/epic.md
+tracker.sh create --label story --label priority:<p> --title "<title>" --body-file <tmp>/story.md
+tracker.sh link <n> --parent <epic>
+tracker.sh link <n> --blocked-by <prerequisite>
+tracker.sh edit <n> --title "<title>" --body-file <tmp>/body.md
+tracker.sh comment <n> --body "Requirement changed in <docs PR url>."
 ```
 
 - **Convert** the issue: title as above; replace its body **above** the References block with the
-  story body (keep the block); `gh issue edit <n> --remove-label idea --add-label story --add-label
-  priority:<p>`; link it under its epic (moving a parent needs `-F replace_parent=true`, only on a
-  yes).
+  story body (keep the block); `tracker.sh edit <n> --remove-label idea --add-label story --add-label
+  priority:<p>`; link it under its epic (moving a parent needs `tracker.sh link <n> --parent <epic> --replace`, only on
+  a yes).
 - **Split extras:** each body ends with its own References block: `Split from: #<n>`, the
   `Brainstorm:` permalink copied from `#<n>`, `Docs PR: #<q>`, `Epic: #<e>`.
 - A story joining an existing epic: add its ID to the epic's `Requirements:` line.

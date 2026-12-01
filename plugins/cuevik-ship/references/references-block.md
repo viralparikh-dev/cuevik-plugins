@@ -53,8 +53,8 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/ship-refs.sh" <n> apply [--epic "#e"] [--spl
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/ship-refs.sh" <n> show    # the block it would write; changes nothing
 ```
 
-A script writes the block, not you: never edit the issue description by hand and never run `gh
-issue edit` on it. It derives every line a branch or a PR can prove (`Brainstorm:`, `Docs PR:`,
+A script writes the block, not you: never edit the issue description by hand and never run
+`tracker.sh edit` on it. It derives every line a branch or a PR can prove (`Brainstorm:`, `Docs PR:`,
 `Intent:`, `Spec:`, `Plan:`, `Code PR:`) from the permalink and PR rules above, keeps every line it
 cannot derive exactly as it is, and never removes one. `Epic:`, `Split from:` and `Split into:` are
 written by the step that knows them, through the three options (`03-create-backlog`); a new value

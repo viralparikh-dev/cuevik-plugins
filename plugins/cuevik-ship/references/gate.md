@@ -35,7 +35,7 @@ repo root or the issue's worktree root. Never work a gate out with `gh pr list`,
    (after `git fetch --prune origin`).
 3. **Signed in.** `gh auth status` succeeds.
 4. **Clean tree.** `git status --porcelain` is empty. Never stash for the operator.
-5. **Issue.** `gh issue view <n>` finds it.
+5. **Issue.** The tracker finds it (`item.field`, `config.md`).
 6. **Slug and worktree** (`branches.md`). The issue's `ship/<n>-<slug>/…` branches give one slug;
    more than one is a stop. A step that works in the issue's worktree (every step but `03` and
    `cleanup`) stops when one exists and this folder is not it.

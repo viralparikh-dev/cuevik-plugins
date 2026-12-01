@@ -63,9 +63,8 @@ issue body and §1 of the file, unedited.
 
 ## 3. Duplicates, then file the issue (before any interview)
 
-1. **Duplicates.** `gh issue list --label idea --state all --limit 500 --json
-   number,title,state,url` and `gh issue list --label story --state all --limit 500 --json
-   number,title,state,url`. Compare titles and, for close matches, bodies with the description.
+1. **Duplicates.** `tracker.sh list --label idea --state all --limit 500` and `tracker.sh list
+   --label story --state all --limit 500` (`item.list`). Compare titles and, for close matches, bodies with the description.
    Report every overlap with its number and state. A likely duplicate: ask `Continue with a new
    idea anyway?` (`Yes` / `No`); on `No`, **STOP** and name the existing issue. A duplicate
    never gets a number.
@@ -80,7 +79,7 @@ issue body and §1 of the file, unedited.
 
    ```sh
    gh label create idea --color C5DEF5 --description "cuevik-ship idea, not yet a story"   # if missing
-   gh issue create --label idea --title "<title>" --body-file <tmp>/issue.md               # prints the URL; <n> is its last segment
+   tracker.sh create --label idea --title "<title>" --body-file <tmp>/issue.md            # item.create: prints the URL; <n> is its last segment
    # board.addItem for the new issue (config.md): only with a board, in a local session
    git branch ship/<n>-<slug>/issue origin/main
    git push -u origin ship/<n>-<slug>/issue
@@ -118,7 +117,7 @@ issue body and §1 of the file, unedited.
 
 **Abandoned.** If the operator drops the idea partway: ask `Close #<n> as not planned?` (`Yes` /
 `No`). On `Yes`, commit and push what exists (as for `Not yet`, below), comment why and close it
-(`gh issue close <n> --reason "not planned" --comment "<why>"`), then name
+(`tracker.sh close <n> --reason "not planned" --comment "<why>"`), then name
 `/cuevik-ship:cleanup <n>`. Never close a pre-existing story.
 
 ## 5. The gate

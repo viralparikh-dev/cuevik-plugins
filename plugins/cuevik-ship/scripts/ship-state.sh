@@ -66,15 +66,19 @@ TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create 
 trap 'rm -rf "$TMP"' EXIT
 
 # ---- the issue ----------------------------------------------------------------------------------
-HEADLINE="$(gh issue view "$ISSUE" --json number,title,state,stateReason,url \
-  --jq '[(.number | tostring), .title, .state, (.stateReason // "-"), .url] | join("\u001f")' 2>/dev/null)" \
-  || stop "Issue #$ISSUE was not found (gh issue view failed)."
+# Every issue read goes through the tracker core (references/contracts/tracker/tracker.md).
+SELF="${BASH_SOURCE[0]//\\//}"
+case "$SELF" in */*) DIR="${SELF%/*}" ;; *) DIR="." ;; esac
+TRACKER="$DIR/../references/contracts/tracker/tracker.sh"
+[ -r "$TRACKER" ] || stop "Error: tracker.sh could not be loaded."
+HEADLINE="$(bash "$TRACKER" field "$ISSUE" headline 2>/dev/null)" \
+  || stop "Issue #$ISSUE was not found (tracker.sh field failed)."
 IFS=$'\037' read -r I_NUMBER I_TITLE I_STATE I_REASON I_URL <<EOF
 ${HEADLINE%$'\r'}
 EOF
 I_STATE="$(printf '%s' "$I_STATE" | tr 'A-Z' 'a-z')"
-I_LABELS="$(gh issue view "$ISSUE" --json labels --jq '[.labels[].name] | join(",")' 2>/dev/null | tr -d '\r')"
-gh issue view "$ISSUE" --json body --jq '.body' 2>/dev/null | tr -d '\r' > "$TMP/body.md" \
+I_LABELS="$(bash "$TRACKER" field "$ISSUE" labels 2>/dev/null | tr -d '\r')"
+bash "$TRACKER" field "$ISSUE" body 2>/dev/null | tr -d '\r' > "$TMP/body.md" \
   || stop "Could not read issue #$ISSUE from GitHub."
 has_label() { case ",$I_LABELS," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
 

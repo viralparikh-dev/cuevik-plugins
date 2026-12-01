@@ -8,6 +8,7 @@ Never hardcode an owner, repo, board number, field id or folder. Read them:
 | Whether there is a board | `git show origin/main:.cuevik/config.json` `boardState` (contract: `references/contracts/config/`) |
 | Board owner, number, node id, Status field and option ids | the same file's `project`, present unless `boardState` is `none` |
 | How to call the board | the board core (`references/contracts/board/board.md`) |
+| How to read and write issues | the tracker core (`references/contracts/tracker/tracker.md`) |
 | Backlog model (epics or flat) | the same file's `backlogModel` (contract: `references/contracts/config/`) |
 | Source-of-truth documents, owners, reviewers, upstream links | `git show origin/main:.cuevik/lineage.json` (contract: `references/contracts/lineage/`) |
 | Worktree root | the plugin's `worktree_root` option (`references/branches.md`) |
@@ -16,6 +17,13 @@ Read the two `.cuevik/` files from `origin/main`, never from a work branch. If o
 contract's schema, **STOP** and say which rule fails. A file whose `schemaVersion` is below the
 `const` in its contract's schema (`references/contracts/<name>/<name>.schema.json`) fails it: say
 `<file> is schemaVersion <n>. Run /cuevik-start:migrate, merge its PR, then re-run.`
+
+## The tracker
+
+Every read or write of an issue is an operation in the tracker core,
+`references/contracts/tracker/tracker.md`: load it with this file. In the steps, `tracker.sh`
+stands for `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.sh"`. cuevik-ship runs
+no `gh issue` command, and no `gh api` call on an issue, of its own.
 
 ## Board state
 
@@ -52,8 +60,8 @@ that has it. Probe once, after the owner is known
 
 `gh api orgs/<owner>/issue-types --jq '[.[] | select(.is_enabled) | .name]'`
 
-- `Feature` present → create with `gh issue create … --type Feature`; a reused or converted issue
-  missing its type → `gh issue edit <n> --type Feature`.
+- `Feature` present → create with `tracker.sh create … --type Feature`; a reused or converted
+  issue missing its type → `tracker.sh edit <n> --type Feature`.
 - Owner is an organisation but `Feature` is absent → ask once with `AskUserQuestion`: `This
   organisation has no Feature issue type. Add it?` (`Yes, add it` · `No, file untyped`). This is an
   org-wide, persistent change, so the question is the approval. `Yes` → create it

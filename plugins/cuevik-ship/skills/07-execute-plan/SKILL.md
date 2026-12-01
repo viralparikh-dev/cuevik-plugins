@@ -100,7 +100,7 @@ Follow the plan's Execution contract. These rules hold on top of it:
      `/cuevik-docs:update <document>`, or `None`.
    - Last line: `Closes #<n>`. The board moves the card to `Reviewing` when the PR links, and to
      `Done` when it merges and closes the issue. Do not set either yourself.
-5. **Deviations** also go on the issue as one comment (`gh issue comment <n>`): the plan lives on
+5. **Deviations** also go on the issue as one comment (`tracker.sh comment <n>`): the plan lives on
    the issue branch, which this branch must not touch.
 6. **Final References refresh:** `ship-refs.sh <n> apply`. It writes `Code PR: #<c>` and re-points every
    file line at the latest commit on `.../issue` that touched it.

@@ -52,7 +52,7 @@ Run the gate (`gate.md`): `ship-state.sh <n> 04-plan-intent` for an issue number
   04 is done; next is 05. A `.../04-plan-intent` branch with no PR: resume (refine that file; do
   not start a second one).
 
-Read the issue: `gh issue view <n> --json number,title,body,labels,url`.
+Read the issue: `tracker.sh view <n>` (`item.view`).
 
 ## 2. Pick the mode
 

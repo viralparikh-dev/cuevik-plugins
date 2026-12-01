@@ -57,6 +57,7 @@ jobs:
           bash scripts/test-ship-state.sh
           bash scripts/test-ship-cleanup.sh
           bash scripts/test-ship-refs.sh
+          bash scripts/test-tracker.sh
 
       # Claude Code detects a plugin update by its version: a change merged without a bump never
       # reaches installed users. Pull requests only: a push to main has no base to compare with.

@@ -2,7 +2,7 @@
 # cuevik-ship: refresh the References block in an issue's description (references-block.md).
 #
 # Usage:  bash ship-refs.sh <issue> show  [<options>]   print the block it would write, change nothing
-#         bash ship-refs.sh <issue> apply [<options>]   write it into the issue (gh issue edit), if changed
+#         bash ship-refs.sh <issue> apply [<options>]   write it into the issue (tracker.sh edit), if changed
 #           --epic "#12"             set the Epic: line (written by 03-create-backlog)
 #           --split-from "#30"       set the Split from: line
 #           --split-into "#20, #21"  set the Split into: line
@@ -41,6 +41,8 @@ done
 SELF="${BASH_SOURCE[0]//\\//}"
 case "$SELF" in */*) DIR="${SELF%/*}" ;; *) DIR="." ;; esac
 [ -r "$DIR/ship-state.sh" ] || stop "Error: ship-state.sh could not be loaded."
+TRACKER="$DIR/../references/contracts/tracker/tracker.sh"
+[ -r "$TRACKER" ] || stop "Error: tracker.sh could not be loaded."
 
 STATE="$(bash "$DIR/ship-state.sh" "$ISSUE")" || { printf '%s\n' "$STATE" | tail -n 1; exit 1; }
 field() { printf '%s\n' "$STATE" | sed -n "s/^$1: //p" | head -n 1 | tr -d '\r'; }
@@ -55,7 +57,7 @@ REPO_NAME="$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null |
 [ -n "$REPO_NAME" ] || stop "Could not read the repository name from GitHub."
 # gh --jq prints the string and then one newline of its own: drop exactly that one, or the body would
 # gain a blank line at its end on every refresh.
-gh issue view "$ISSUE" --json body --jq '.body' > "$TMP/raw.md" 2>/dev/null || stop "Could not read issue #$ISSUE from GitHub."
+bash "$TRACKER" field "$ISSUE" body > "$TMP/raw.md" 2>/dev/null || stop "Could not read issue #$ISSUE from GitHub."
 size="$(wc -c < "$TMP/raw.md" | tr -d ' ')"
 if [ "$size" -gt 0 ]; then head -c "$((size - 1))" "$TMP/raw.md" > "$TMP/body.md"; else : > "$TMP/body.md"; fi
 
@@ -137,7 +139,7 @@ if cmp -s "$TMP/body.md" "$TMP/out.md"; then ACTION="unchanged"; fi
 printf '== references\naction: %s\n' "$ACTION"
 cat "$TMP/new.txt"
 if [ "$MODE" = "apply" ] && [ "$ACTION" != "unchanged" ]; then
-  gh issue edit "$ISSUE" --body-file "$TMP/out.md" >/dev/null 2>"$TMP/edit.err" \
+  bash "$TRACKER" edit "$ISSUE" --body-file "$TMP/out.md" >/dev/null 2>"$TMP/edit.err" \
     || stop "Could not update #$ISSUE: $(head -n 1 "$TMP/edit.err")"
 fi
 exit 0
