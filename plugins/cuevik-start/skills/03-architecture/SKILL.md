@@ -125,6 +125,41 @@ written without it and listed in the PR body under **Open numbers**.
   thing it is (a relational store, a message queue), and keep the product for the PR body under
   **Deferred to Tech Stack**.
 
+## Adopt profile
+
+When `/cuevik-start:adopt` runs this step, the following applies and nothing else in this file
+changes. The document describes the system **as built**: the code is the evidence, the operator
+confirms it and supplies the reasons.
+
+- **Sources.** No `PRD.md`. Read `docs/PRODUCT.md` from the branch, the **Deferred to the
+  Architect** list from the PRODUCT part, and, with the operator's yes, the code on `main`: the
+  folder layout, project and package manifests, entry points, configuration files, database
+  migrations or schema files, API definitions, CI pipelines, container and infrastructure files,
+  and any existing design notes. Read; never build or run anything for this part.
+- **Evidence first.** For each part, draft from the code, then play it back. Every statement
+  cites the file or folder it comes from (`src/orders/`, `infra/main.bicep`). A statement no file
+  supports is not written: ask the operator, or list it under **Open questions for the
+  Architect**.
+- **Requirement links.** Where the template asks for `PRD-NNN`, cite the `docs/PRODUCT.md`
+  feature (§3) the component serves, or `—` for infrastructure that serves them all.
+  "Every structural choice traces to a requirement" becomes "to a PRODUCT.md feature or to the
+  code"; a component that serves no feature is recorded as built, not removed, and flagged in the
+  PR body under **Open questions for the Architect**.
+- **Decisions are already made.** No **Possibilities** round. For each §4 decision, ask the
+  operator why it was made and what else was considered; an unknown reason is written
+  `Rationale not recorded; as built.` A design the operator thinks is wrong stays as built in the
+  document and goes to **Open questions for the Architect**: this document describes, it does not
+  redesign.
+- **Attack round and Numbers:** unchanged, asked against the current system. A number the code
+  holds (a timeout, a retention period) is cited from its file.
+- **Unchanged:** template, section order, the review of each part, no technology inventory
+  (products go to **Deferred to Tech Stack**), no code in the document.
+- **PR body:** the lane's (adopt §G). **Deferred items answered**, **Scope conflicts** and
+  **Open numbers** fold into **Open questions for the Architect**.
+- **Checklist.** Read `PRD-NNN` and "requirement in `PRD.md`" as "`docs/PRODUCT.md` feature or
+  the code". The two Product Owner lines read: the architecture describes nothing `PRODUCT.md`
+  rules out of scope without listing it as an open question.
+
 ## PR body
 
 Follow runner §6. Besides the `prSummary` and the reviewer checklist below, add four lists, one

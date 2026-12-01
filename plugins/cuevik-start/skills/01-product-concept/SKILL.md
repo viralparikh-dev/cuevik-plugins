@@ -170,6 +170,34 @@ changes. The lane asks for the optional pitch itself, before anything else; do n
   only the line above. The Key Assumptions and Anti-Patterns lines do not apply. Every other line
   applies as written.
 
+## Adopt profile
+
+When `/cuevik-start:adopt` runs this step, the following applies and nothing else in this file
+changes.
+
+- **The pitch is the existing material.** Do not ask for a pitch. With the operator's yes, read
+  `README.md` and any product or overview document under `docs/` on `main`, and the titles and
+  descriptions of up to ten open epics or features from the tracker (`tracker.sh`; on an Azure
+  DevOps tracker the epic and feature types from `.cuevik/config.json`). Draft the strawman from
+  them under **Optional pitch** rules, with a file path or work item id as each statement's
+  source. A tracker that cannot list them (exit 3): draft from the files and say so.
+- **Code is not a source for this document.** What the code does tells you features exist, not
+  who they are for or why: a statement drawn only from code is a gap until the operator confirms
+  it.
+- **Interview the gaps only.** Run the interview over the strawman, in the same section order,
+  but ask only where a section is a gap or the operator rejects the strawman. Every rule below
+  the pitch still applies: no guessed numbers, no technology, the Product Owner challenge
+  sequence.
+- **Written sections:** all seven. A section the operator chooses to leave open holds exactly
+  `Gap: <what is missing>. Fill it with /cuevik-docs:update docs/PRODUCT.md.` and is listed in the
+  PR body under **Gaps in PRODUCT.md**.
+- **Board metadata:** not applicable (adopt records `boardState` `none`).
+- **PR body:** the lane's (adopt §G); the **Deferred to the Architect** list becomes input to the
+  `03-architecture` part.
+- **Checklist.** Every line applies, with a section holding only its `Gap:` line counting as
+  filled for the skeleton line. The board line does not apply. The pitch line reads: every
+  statement traces to a cited file or work item, or to the operator's confirmed answers.
+
 ## Board metadata
 
 After the draft is approved and committed (runner §5), carry the product concept onto the board's

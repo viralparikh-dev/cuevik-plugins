@@ -417,6 +417,29 @@ because the Express variant of the block keeps them; like any `09` run it still 
 documents, so it follows `04`. Standard `00`, `01`, `02` and `08` stop at their existing "already
 bootstrapped" and "already final" checks.
 
+## 9. Adopt Lane
+
+`/cuevik-start:adopt` takes an existing repo under the plugins. It writes the `.cuevik/` files and,
+under each skill's **Adopt profile**, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md` and
+`docs/TECH-STACK.md` with the tooling layer, in one session, on one branch, as one PR. Like the
+Express lane it has no `steps.yml` entry. The table lists what the lane replaces; every runner rule
+it does not mention applies as written.
+
+| Runner part | In the Adopt lane |
+| --- | --- |
+| §0 | One session for the three documents. No status call: the repo has no `.cuevik/` yet, and after adopt `init-state.sh` reports that the numbered steps do not apply. |
+| Inputs §3, §4 | The lane writes both `.cuevik/` files first, on the branch; owners and reviewers come from the lineage it writes. Upstream documents are read from the branch. |
+| §1 | Checks 1 and 2 once, at the start. Checks 3, 4 and 5 do not apply. Check 6 runs for the three documents. Check 7: the lane's own checks (adopt §B). |
+| §2 | One checks table, one plan, one approval. The plan says what the lane does not change. |
+| §3 | One branch, `init/adopt`; the reuse-or-delete rule applies. |
+| §4 | The three parts in order; each follows its step's `SKILL.md`, Adopt profile included. The code is a source, cited by path; nothing is guessed. |
+| §5 | One commit for the settings, then one per document, with the lane's messages. |
+| §6 | One push on approval and one PR through `codehost.sh` (GitHub or Azure Repos), with no `Closes` line. |
+| §7 | Not applicable: the lane writes `boardState` `none` and makes no board call. |
+
+An adopted repo (`origin` `adopted`) never runs the numbered steps or the Express lane: their
+documents are revised with `/cuevik-docs:update`.
+
 ## Rules
 
 - This runner owns workflow rules. Do not duplicate them in step skills.

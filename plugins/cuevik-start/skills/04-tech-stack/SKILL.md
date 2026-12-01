@@ -133,6 +133,36 @@ After `TECH-STACK.md` is approved, run the `steps.yml` special action: append th
 The `TOOLING-LAYER` markers let `09-finalize` and `/cuevik-docs:update` find the layer; never
 remove them.
 
+## Adopt profile
+
+When `/cuevik-start:adopt` runs this step, the following applies and nothing else in this file
+changes. The document lists the technologies **as built**.
+
+- **Sources.** No `PRD.md`. `docs/ARCHITECTURE.md` and its **Deferred to Tech Stack** list from the
+  branch, and the repo's manifests and lock files (`package.json` and its lock file,
+  `*.csproj`, `Directory.Packages.props`, `global.json`, `pyproject.toml`, `go.mod`, `pom.xml`,
+  and the like), runtime pins (`.nvmrc`, `.tool-versions`), container base images, infrastructure
+  files and CI pipelines on `main`.
+- **Versions** come from those files, cited by path. Never from memory and never from a registry:
+  the document records what the repo uses, not what is latest. A technology the files show
+  without a version is written `unpinned (<file>)` and listed in the PR body under **Open
+  questions for the Architect**.
+- **Choosing a technology** does not apply: everything listed is already in use. §5 Selection
+  Trade-offs comes from the operator's answers, one open question per major choice; an unknown
+  reason is written `Rationale not recorded; as built.`
+- **Mapping.** "Maps to a `PRD.md` requirement or `ARCHITECTURE.md` component" reads "maps to an
+  `ARCHITECTURE.md` component". A dependency that maps to none is recorded with `Used for:
+  unclear` and flagged as an open question, not dropped.
+- **Tooling layer.** `CONTRIBUTING.md` may not exist or may be the team's own. Absent: create it
+  holding `# Contributing`, a blank line, then the layer. Present: keep every line and append the
+  layer, as written above. The commands come from the repo, never from a question alone: package
+  scripts, `Makefile` targets, solution files and the CI pipeline's steps. Confirm each with the
+  operator, then, on their yes, run each command once that does not deploy, publish or write
+  outside the repo. A command that fails is written `Not set yet: fails on main (<first error
+  line>)` and listed under **Commands not set yet**. Every tool named is in `TECH-STACK.md`.
+- **Checklist.** The `PRD.md` mapping line reads as above. "The rest of `CONTRIBUTING.md` …
+  unchanged" reads "every line that was on `main` is unchanged; only the layer was added".
+
 ## PR body
 
 Follow runner §6. Besides the `prSummary` and the reviewer checklist below, add three lists, one

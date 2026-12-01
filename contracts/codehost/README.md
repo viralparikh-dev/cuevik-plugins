@@ -15,6 +15,7 @@ repo.
 
 | Plugin | Uses it to |
 |---|---|
+| `cuevik-start` | `adopt`: check sign-in, report the branch policy and open the adopt PR, on GitHub or Azure Repos |
 | `cuevik-ship` | read the state of each step's PR for the gates and cleanup, write permalinks, and open PRs |
 
 Each consumer keeps a copy of this folder at `plugins/<plugin>/references/contracts/codehost/`,
