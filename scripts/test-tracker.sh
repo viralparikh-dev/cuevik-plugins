@@ -119,6 +119,8 @@ ta "ado auth: no extension"; AZ_NO_EXT=1 run auth; code 1; has "az extension add
 ta "ado auth: not signed in"; AZ_NO_LOGIN=1 run auth; code 1; has "az login"
 ta "ado auth: a PAT is enough"; AZ_NO_LOGIN=1 AZURE_DEVOPS_EXT_PAT=x run auth; code 0
 ta "ado without organization"; repo_with '{"tracker": {"kind": "azure-devops"}}'; run view 1; code 1; has "organization and tracker.project are required"
+ta "CUEVIK_CONFIG wins over main"; repo_with ""; printf '%s' "$ADO" > "$WORK/cfg.json"; CUEVIK_CONFIG="$WORK/cfg.json" run kind; has "azure-devops"
+ta "CUEVIK_CONFIG unreadable"; CUEVIK_CONFIG="$WORK/none.json" run kind; code 1; has "could not be read"
 ta "unknown kind"; repo_with '{"tracker": {"kind": "jira"}}'; run view 1; code 1; has "not supported"
 ta "github: query is not supported (exit 3)"; repo_with ""; run query; code 3
 
