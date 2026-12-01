@@ -1,5 +1,6 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
+  "origin": "initiated",
   "boardState": "configured",
   "backlogModel": "epic-grouped",
   "project": {

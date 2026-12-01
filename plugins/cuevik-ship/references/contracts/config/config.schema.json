@@ -3,13 +3,95 @@
   "title": ".cuevik/config.json",
   "description": "Project facts for the cuevik plugins, committed in the project repo. Owner/repo come from the git remote; the worktree root is plugin userConfig. Neither belongs here.",
   "type": "object",
-  "required": ["schemaVersion", "boardState", "backlogModel", "initiation"],
+  "required": ["schemaVersion", "origin", "boardState", "backlogModel"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
     "schemaVersion": {
       "description": "Version of this contract. Increase it when a key is added, removed or renamed.",
-      "const": 6
+      "const": 7
+    },
+    "origin": {
+      "description": "How the repo came under the cuevik plugins. `initiated`: cuevik-start's numbered steps or the Express lane set it up, and `initiation` tracks those steps. `adopted`: an existing repo taken on by /cuevik-start:adopt; it ran no initiation steps, so `initiation` is absent.",
+      "enum": ["initiated", "adopted"]
+    },
+    "tracker": {
+      "description": "Where the work items (epics, features, stories, bugs) live. Absent = GitHub issues on the repo. Organisation and project names belong here, in the project repo, never in the plugins.",
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "`github`: GitHub issues, plus the board in `project` when there is one. `azure-devops`: Azure DevOps Boards work items.",
+          "enum": ["github", "azure-devops"]
+        },
+        "organization": {
+          "description": "Azure DevOps organisation URL (https://dev.azure.com/<org>). Required with `azure-devops`, forbidden with `github`.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "project": {
+          "description": "Azure DevOps project name. Required with `azure-devops`, forbidden with `github`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "workItemTypes": {
+          "description": "The process's work item type names, by role. Defaults are the stock Agile names (Epic, Feature, User Story, Bug); an inherited process overrides any of them. Only with `azure-devops`.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "epic": { "type": "string", "minLength": 1 },
+            "feature": { "type": "string", "minLength": 1 },
+            "story": { "type": "string", "minLength": 1 },
+            "bug": { "type": "string", "minLength": 1 }
+          }
+        },
+        "states": {
+          "description": "State names that mean finished (`done`, default Closed and Resolved) or dropped (`removed`, default Removed). Only with `azure-devops`.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "done": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+            "removed": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "fields": {
+          "description": "Where a story keeps its acceptance criteria and size. `azure-devops`: field reference names (defaults Microsoft.VSTS.Common.AcceptanceCriteria and Microsoft.VSTS.Scheduling.StoryPoints). `github`: the issue body heading for `acceptanceCriteria` (default `Acceptance criteria`) and the board field name for `storyPoints` (default `Estimate`).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "acceptanceCriteria": { "type": "string", "minLength": 1 },
+            "storyPoints": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "codeHost": {
+      "description": "Where the code and its pull requests live. Absent = GitHub, with owner and repo read from the git remote.",
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "`github`, or `azure-devops` (Azure Repos). Azure Repos needs `tracker` `azure-devops`: GitHub issues with code on Azure Repos is not supported.",
+          "enum": ["github", "azure-devops"]
+        },
+        "organization": {
+          "description": "Azure DevOps organisation URL. Required with `azure-devops`, forbidden with `github`.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "project": {
+          "description": "Azure DevOps project name. Required with `azure-devops`, forbidden with `github`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "description": "Azure Repos repository name. Required with `azure-devops`, forbidden with `github`.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "backlogModel": {
       "description": "How this repo's issues are organised. `epic-grouped`: epics are filed as GitHub issues and stories are their sub-issues (the standard lane). `flat`: no epic issues are filed; stories are distinguished by native GitHub issue type and carry no epic parent (the Express lane). Set once at bootstrap: the standard lane writes `epic-grouped`, Express writes `flat`.",
@@ -69,7 +151,7 @@
       }
     },
     "initiation": {
-      "description": "The issues that track cuevik-start's steps, written by 00-bootstrap and added to the board when there is one. Required in every `boardState`: the issues are filed without a board. All carry the `initiation` label and never `epic` or `story`, so backlog tooling never reads them. The runner puts `Closes #<story>` in each step's PR body; status cross-checks their state against the merged PRs.",
+      "description": "The issues that track cuevik-start's steps, written by 00-bootstrap and added to the board when there is one. Required when `origin` is `initiated`, in every `boardState` (the issues are filed without a board); absent when it is `adopted`. All carry the `initiation` label and never `epic` or `story`, so backlog tooling never reads them. The runner puts `Closes #<story>` in each step's PR body; status cross-checks their state against the merged PRs.",
       "type": "object",
       "required": ["stories"],
       "additionalProperties": false,
@@ -109,6 +191,30 @@
     {
       "if": { "properties": { "backlogModel": { "const": "flat" } }, "required": ["backlogModel"] },
       "then": { "properties": { "initiation": { "not": { "required": ["epic"] } } } }
+    },
+    {
+      "if": { "properties": { "origin": { "const": "initiated" } }, "required": ["origin"] },
+      "then": { "required": ["initiation"] }
+    },
+    {
+      "if": { "properties": { "origin": { "const": "adopted" } }, "required": ["origin"] },
+      "then": { "not": { "required": ["initiation"] } }
+    },
+    {
+      "if": { "properties": { "tracker": { "properties": { "kind": { "const": "azure-devops" } } } }, "required": ["tracker"] },
+      "then": { "properties": { "tracker": { "required": ["organization", "project"] } } },
+      "else": { "properties": { "tracker": { "not": { "anyOf": [{ "required": ["organization"] }, { "required": ["project"] }, { "required": ["workItemTypes"] }, { "required": ["states"] }] } } } }
+    },
+    {
+      "if": { "properties": { "codeHost": { "properties": { "kind": { "const": "azure-devops" } } } }, "required": ["codeHost"] },
+      "then": {
+        "required": ["tracker"],
+        "properties": {
+          "codeHost": { "required": ["organization", "project", "repository"] },
+          "tracker": { "properties": { "kind": { "const": "azure-devops" } } }
+        }
+      },
+      "else": { "properties": { "codeHost": { "not": { "anyOf": [{ "required": ["organization"] }, { "required": ["project"] }, { "required": ["repository"] }] } } } }
     }
   ]
 }

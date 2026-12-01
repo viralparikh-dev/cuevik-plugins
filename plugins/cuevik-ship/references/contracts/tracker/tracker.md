@@ -13,7 +13,37 @@ Scripts beside the contract call it by path from their own folder
 
 ## The tracker
 
-GitHub Issues, in the repo of the current folder's `origin`, through `gh` (signed in).
+`tracker.kind` in `.cuevik/config.json` on `origin/main` (config contract) picks it:
+
+| `tracker.kind` | Tracker | Needs |
+| --- | --- | --- |
+| absent, or `github` | GitHub Issues, in the repo of the current folder's `origin` | `gh` signed in |
+| `azure-devops` | Azure Boards, **read-only**: every write operation exits 3 | `az` with the `azure-devops` extension, signed in (`az login`) or `AZURE_DEVOPS_EXT_PAT` set; `jq` |
+
+A step that writes the config before it reaches `main` (cuevik-start's bootstrap or adopt) sets
+`CUEVIK_CONFIG=<path to the file>` for the call; the file is read as it is, and an unreadable one
+is an error, never a fallback to `main`.
+
+`jq` is needed whenever the config has a `tracker` key, to read it; a repo without the key never
+needs it.
+
+### Azure Boards settings
+
+All from `tracker` in the project's config, never from a plugin: `organization`
+(`https://dev.azure.com/<org>`) and `project` are required. The rest default to the stock Agile
+process and are overridden for an inherited one:
+
+| Key | Default | Used for |
+| --- | --- | --- |
+| `workItemTypes` | `epic` Epic, `feature` Feature, `story` User Story, `bug` Bug | the role label `item.view` adds; `--type` / `--label` in `item.list` and `item.query` |
+| `states.done` | Closed, Resolved | `state` `closed`, `stateReason` `COMPLETED` |
+| `states.removed` | Removed | `state` `closed`, `stateReason` `NOT_PLANNED` |
+| `fields.acceptanceCriteria` | `Microsoft.VSTS.Common.AcceptanceCriteria` | `acceptanceCriteria` |
+| `fields.storyPoints` | `Microsoft.VSTS.Scheduling.StoryPoints` | `storyPoints` |
+
+Any other state is `open`. On GitHub, `fields.acceptanceCriteria` is the body heading whose section
+is the acceptance criteria (default `Acceptance criteria`); `storyPoints` is `null` (a board field:
+read it with the board core).
 
 ## Results
 
@@ -28,7 +58,7 @@ GitHub Issues, in the repo of the current folder's `origin`, through `gh` (signe
 
 | Operation | `tracker.sh` | Output |
 | --- | --- | --- |
-| `item.view` | `view <id>` | JSON: `id`, `title`, `state` (`open`/`closed`), `stateReason`, `url`, `labels[]`, `body` |
+| `item.view` | `view <id>` | JSON, the same keys on every tracker: `id`, `type`, `title`, `state` (`open`/`closed`), `stateReason`, `rawState` (the tracker's own state name), `url`, `labels[]`, `body`, `description`, `acceptanceCriteria`, `storyPoints`, `areaPath`, `iterationPath`, `parent` (`{id, type}` or `null`). On Azure Boards `labels` is the role of the item's type (`story`, `epic`, `feature`, `bug`) followed by its tags, and `body` / `description` / `acceptanceCriteria` are HTML. On GitHub `type` is the first role label, and `areaPath`, `iterationPath` and `parent` are `null` (use `item.parent`) |
 | `item.field` | `field <id> headline\|labels\|body` | plain text, for scripts: `headline` is id, title, state, stateReason (`-` when none) and url joined by `\037`; `labels` comma-separated; `body` as stored |
 | `item.list` | `list --label <l> [--search <q>] [--state open\|closed\|all] [--limit <n>]` | JSON array: `id`, `title`, `state`, `url`, `body` |
 | `item.create` | `create --title <t> --body-file <f> [--label <l>]… [--type <t>]` | the new item's URL; its id is the last segment |
@@ -37,7 +67,11 @@ GitHub Issues, in the repo of the current folder's `origin`, through `gh` (signe
 | `item.close` | `close <id> --reason "not planned"\|completed [--comment <text>]` | — |
 | `item.parent` | `parent <id>` | the parent's id, or nothing |
 | `item.link` | `link <id> --parent <p> [--replace]` · `link <id> --blocked-by <p>` | — |
+| `item.query` | `query [--type <role or type name>] [--state open\|closed\|<state name>] [--area <path>] [--iteration <path>] [--limit <n>]` | JSON array of ids. Azure Boards only (WIQL; `--area` and `--iteration` match the path and everything under it); GitHub exits 3 |
+| `tracker.kind` | `kind` | `github` or `azure-devops` |
+| `tracker.auth` | `auth` | exit 0 when signed in; otherwise stderr says how to sign in |
 
-`<id>` is `41`, `#41` or the item's URL. `--replace` moves an item that already has a parent; use
+`<id>` is `41`, `#41`, `AB#41` or the item's URL. On Azure Boards `item.list` takes `--label` as
+a role (`story`) and ignores `--search` (GitHub search syntax). `--replace` moves an item that already has a parent; use
 it only on the operator's yes. Labels and issue types are created by the caller before first use
 (`gh label create`, the caller's own rules); `tracker.sh` never creates them.

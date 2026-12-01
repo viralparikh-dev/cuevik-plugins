@@ -135,7 +135,7 @@ on_main() {
 
 # bootstrapped [<backlogModel>]: the project is set up, as 00-bootstrap leaves it on main.
 bootstrapped() {
-  on_main .cuevik/config.json "{\"schemaVersion\": 6, \"boardState\": \"none\", \"backlogModel\": \"${1:-epic-grouped}\"}"
+  on_main .cuevik/config.json "{\"schemaVersion\": 7, \"origin\": \"initiated\", \"boardState\": \"none\", \"backlogModel\": \"${1:-epic-grouped}\"}"
   on_main .cuevik/lineage.json '{"schemaVersion": 2}'
   on_main CONTRIBUTING.md '<!-- BEGIN INITIATION-ONLY --> rules <!-- END INITIATION-ONLY -->'
 }
