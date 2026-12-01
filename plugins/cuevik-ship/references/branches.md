@@ -43,8 +43,7 @@ auto-delete head branches setting, turned on by `00-bootstrap`). The issue branc
   3. Ask the operator in chat for an absolute folder (typed value), then ask `Save it for next
      time?` (`Yes` / `No`); on `Yes`, `git config --global cuevik-ship.worktreeRoot <folder>`.
   Never pick a folder for them. The folder is created if missing (`mkdir -p`).
-- **Path.** `<root>/<repo name>/<n>-<slug>`, the repo name from `gh repo view --json name --jq
-  .name`.
+- **Path.** `<root>/<repo name>/<n>-<slug>`, the repo name from `codehost.sh repo name` (`config.md`).
 - **Create** (from the main checkout, clean working tree):
 
   ```sh
@@ -74,8 +73,8 @@ auto-delete head branches setting, turned on by `00-bootstrap`). The issue branc
 
 ## PRs
 
-- Step PRs into `.../issue` (01, 04, 05, 06): `gh pr create --base ship/<n>-<slug>/issue --head
-  ship/<n>-<slug>/<NN-step>`; body ends `Refs #<n>`.
+- Step PRs into `.../issue` (01, 04, 05, 06): `codehost.sh pr create --base ship/<n>-<slug>/issue
+  --head ship/<n>-<slug>/<NN-step> --title <t> --body-file <f>`; body ends `Refs #<n>`.
 - PRs to `main` (02, 07): `--base main`; 02 says `Refs #<n>`, 07 says `Closes #<n>`.
 - Title: `<type>(ship): <what> (#<n>)`, e.g. `docs(ship): intent for #41`.
 - Push only after the operator says yes: `git push -u origin <branch>`.

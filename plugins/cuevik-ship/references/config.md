@@ -4,11 +4,12 @@ Never hardcode an owner, repo, board number, field id or folder. Read them:
 
 | Fact | Source |
 | --- | --- |
-| Repo owner and name | the git remote: `gh repo view --json nameWithOwner --jq .nameWithOwner` |
+| Repo owner and name | the git remote: `codehost.sh repo full` |
 | Whether there is a board | `git show origin/main:.cuevik/config.json` `boardState` (contract: `references/contracts/config/`) |
 | Board owner, number, node id, Status field and option ids | the same file's `project`, present unless `boardState` is `none` |
 | How to call the board | the board core (`references/contracts/board/board.md`) |
 | How to read and write issues | the tracker core (`references/contracts/tracker/tracker.md`) |
+| How to read and open PRs | the code host core (`references/contracts/codehost/codehost.md`) |
 | Backlog model (epics or flat) | the same file's `backlogModel` (contract: `references/contracts/config/`) |
 | Source-of-truth documents, owners, reviewers, upstream links | `git show origin/main:.cuevik/lineage.json` (contract: `references/contracts/lineage/`) |
 | Worktree root | the plugin's `worktree_root` option (`references/branches.md`) |
@@ -18,12 +19,17 @@ contract's schema, **STOP** and say which rule fails. A file whose `schemaVersio
 `const` in its contract's schema (`references/contracts/<name>/<name>.schema.json`) fails it: say
 `<file> is schemaVersion <n>. Run /cuevik-start:migrate, merge its PR, then re-run.`
 
-## The tracker
+## The tracker and the code host
 
 Every read or write of an issue is an operation in the tracker core,
 `references/contracts/tracker/tracker.md`: load it with this file. In the steps, `tracker.sh`
 stands for `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.sh"`. cuevik-ship runs
 no `gh issue` command, and no `gh api` call on an issue, of its own.
+
+Every read or opening of a PR, and the repo's name, is an operation in the code host core,
+`references/contracts/codehost/codehost.md`: load it with this file. `codehost.sh` stands for
+`bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"`. Plain `git` is not
+behind it.
 
 ## Board state
 

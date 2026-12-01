@@ -42,7 +42,9 @@ SELF="${BASH_SOURCE[0]//\\//}"
 case "$SELF" in */*) DIR="${SELF%/*}" ;; *) DIR="." ;; esac
 [ -r "$DIR/ship-state.sh" ] || stop "Error: ship-state.sh could not be loaded."
 TRACKER="$DIR/../references/contracts/tracker/tracker.sh"
+CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
 [ -r "$TRACKER" ] || stop "Error: tracker.sh could not be loaded."
+[ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
 
 STATE="$(bash "$DIR/ship-state.sh" "$ISSUE")" || { printf '%s\n' "$STATE" | tail -n 1; exit 1; }
 field() { printf '%s\n' "$STATE" | sed -n "s/^$1: //p" | head -n 1 | tr -d '\r'; }
@@ -53,7 +55,7 @@ WORK="ship/$ISSUE-$SLUG"; ISSUE_BRANCH="$WORK/issue"
 
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create a temporary folder."
 trap 'rm -rf "$TMP"' EXIT
-REPO_NAME="$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null | tr -d '\r')"
+REPO_NAME="$(bash "$CODEHOST" repo full 2>/dev/null | tr -d '\r')"
 [ -n "$REPO_NAME" ] || stop "Could not read the repository name from GitHub."
 # gh --jq prints the string and then one newline of its own: drop exactly that one, or the body would
 # gain a blank line at its end on every refresh.
@@ -87,7 +89,9 @@ file_link() {  # file_link <label> <path under docs/ship/<n>-<slug>/> <step>: th
   fi
   [ -n "$sha" ] || return 0
   name="${2##*/}"; pr="$(step_pr "$step")"
-  printf -- '- %s: [%s](https://github.com/%s/blob/%s/%s)' "$label" "$name" "$REPO_NAME" "$sha" "$path"
+  url="$(bash "$CODEHOST" permalink "$sha" "$path" 2>/dev/null | tr -d '\r')"
+  [ -n "$url" ] || return 0
+  printf -- '- %s: [%s](%s)' "$label" "$name" "$url"
   [ -z "$pr" ] || printf ' · PR #%s' "$pr"
   printf '\n'
 }

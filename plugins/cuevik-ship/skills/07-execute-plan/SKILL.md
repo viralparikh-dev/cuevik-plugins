@@ -90,7 +90,7 @@ Follow the plan's Execution contract. These rules hold on top of it:
 3. **Leak check.** `git diff --name-only origin/main...HEAD` lists nothing under `docs/ship/`;
    otherwise **STOP** and remove it from the branch before pushing.
 4. `git push -u origin ship/<n>-<slug>/07-execute-plan`, then
-   `gh pr create --base main --head ship/<n>-<slug>/07-execute-plan` (`--draft` when §3 or the
+   `codehost.sh pr create --base main --head ship/<n>-<slug>/07-execute-plan` (`--draft` when §3 or the
    gate says so). Title `<type>: <issue title without its PRD prefix> (#<n>)`. Body:
    - **What** — one paragraph from the plan.
    - **Tasks** — each task with its proof command and result.
