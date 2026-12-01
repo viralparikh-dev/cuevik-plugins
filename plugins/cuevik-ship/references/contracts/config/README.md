@@ -12,12 +12,50 @@ repo, so every clone and every session sees the same values.
 
 | Fact | Home |
 |---|---|
+| How the repo came under the plugins: initiated or adopted | **here** (`origin`) |
+| Where work items live: GitHub issues or Azure DevOps Boards | **here** (`tracker`; absent = GitHub) |
+| Where code and PRs live: GitHub or Azure Repos | **here** (`codeHost`; absent = GitHub) |
 | Whether the repo has a board, and how complete it is | **here** (`boardState`, `missing`) |
 | How issues are organised: epics-as-issues, or flat/typed | **here** (`backlogModel`) |
 | Project board: owner, number, node id, Status field id and option ids | **here** (`project`) |
 | Initiation tracking issues: one story per step (plus an epic when `epic-grouped`) | **here** (`initiation`) |
 | Repo owner/name | the git remote (`gh repo view --json nameWithOwner`) |
 | Worktree root folder | `cuevik-ship` plugin `userConfig` (machine fact, not project fact) |
+
+## Origin
+
+`origin` says how the repo came under the plugins, and so whether it has initiation steps:
+
+| `origin` | Meaning | `initiation` |
+|---|---|---|
+| `initiated` | Set up by `cuevik-start`'s `00-bootstrap` or the Express lane: an empty repo taken through the initiation steps. | required |
+| `adopted` | An existing repo taken on by `/cuevik-start:adopt`. It runs no initiation steps and files no initiation issues. | forbidden |
+
+## Tracker and code host
+
+Three combinations are supported. Organisation, project and repository names live only in the
+project's own `.cuevik/config.json`, never in the plugins.
+
+| Work items | Code and PRs | `tracker` | `codeHost` |
+|---|---|---|---|
+| GitHub issues (and board) | GitHub | absent, or `{ "kind": "github" }` | absent, or `{ "kind": "github" }` |
+| Azure DevOps Boards | GitHub | `{ "kind": "azure-devops", "organization", "project" }` | absent, or `{ "kind": "github" }` |
+| Azure DevOps Boards | Azure Repos | `{ "kind": "azure-devops", "organization", "project" }` | `{ "kind": "azure-devops", "organization", "project", "repository" }` |
+
+GitHub issues with code on Azure Repos is not supported; the schema rejects it.
+
+`tracker` keys:
+
+| Key | With `azure-devops` | With `github` |
+|---|---|---|
+| `organization`, `project` | required: `https://dev.azure.com/<org>` and the project name | forbidden |
+| `workItemTypes` | optional `epic`, `feature`, `story`, `bug` type names; defaults are the stock Agile names (Epic, Feature, User Story, Bug) | forbidden |
+| `states` | optional `done` (default Closed, Resolved) and `removed` (default Removed) state names | forbidden |
+| `fields` | optional field reference names: `acceptanceCriteria` (default `Microsoft.VSTS.Common.AcceptanceCriteria`), `storyPoints` (default `Microsoft.VSTS.Scheduling.StoryPoints`) | optional: `acceptanceCriteria` is the issue body heading (default `Acceptance criteria`), `storyPoints` the board field name (default `Estimate`) |
+
+Set a key only when the project differs from its default: an inherited process with renamed
+types, states or fields. `codeHost` with `github` takes no other key: owner and repo come from the
+git remote.
 
 ## Board state
 
@@ -95,21 +133,24 @@ Version 3 added `boardState`. Version 4 renamed four step ids, which were the ke
 `initiation.stories`, when the test strategy step was inserted. Version 5 added `backlogModel`.
 Version 6 keys `initiation.stories` by step slug, the id without its number, so a later renumbering
 changes nothing a repo keeps; the lineage contract's version 2 does the same to its `steps`.
+Version 7 added `origin`, `tracker` and `codeHost`, and made `initiation` depend on `origin`.
 Older configs are not accepted: `cuevik-start` and `cuevik-ship` stop on one and say so.
 
 Bring a repo current with `/cuevik-start:migrate`. It opens one PR that edits both
 `.cuevik/config.json` and `.cuevik/lineage.json`. By hand, open a PR that does this to
 `.cuevik/config.json`:
 
-1. set `"schemaVersion": 6`;
-2. for a version 2 config, add `"boardState": "configured"` (every version 2 config has a
+1. set `"schemaVersion"` to the schema's current `const`;
+2. add `"origin": "initiated"` right after it (every existing repo was bootstrapped), and no
+   `tracker` or `codeHost` key (the repo keeps GitHub for both);
+3. for a version 2 config, add `"boardState": "configured"` (every version 2 config has a
    `project`, so the value is the same for all of them);
-3. add `"backlogModel": "epic-grouped"` (every existing repo files epics, so the value is the same
-   for all of them);
-4. rename every key in `initiation.stories` to its step slug by dropping the two-digit prefix:
+4. add `"backlogModel": "epic-grouped"` when it is missing (every existing repo files epics, so
+   the value is the same for all of them);
+5. rename every key in `initiation.stories` to its step slug by dropping the two-digit prefix:
    `01-product-concept` to `product-concept`, `06-ai-tool-guide` (or the older `05-ai-tool-guide`)
    to `ai-tool-guide`, and so on;
-5. leave everything else as it is;
+6. leave everything else as it is;
 
 and this to `.cuevik/lineage.json`, in the same PR:
 
