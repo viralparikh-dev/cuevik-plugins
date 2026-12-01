@@ -41,8 +41,8 @@ https://github.com/<owner>/<repo>/blob/<sha>/docs/ship/<n>-<slug>/<file>
 
 - File merged into `.../issue`: `<sha>` = `git log -1 --format=%H origin/ship/<n>-<slug>/issue --
   docs/ship/<n>-<slug>/<file>`, the latest commit on the issue branch that touched it.
-- File only in an open PR: the PR's head commit (`gh pr view <p> --json headRefOid --jq
-  .headRefOid`), re-pointed at the issue branch by the next refresh after the merge.
+- File only in an open PR: the PR's head commit (the third field of `codehost.sh pr view
+  <p>`), re-pointed at the issue branch by the next refresh after the merge.
 - When a later step changes an earlier file (e.g. `intent.md` edited during the spec), the
   refresh re-points that line too.
 

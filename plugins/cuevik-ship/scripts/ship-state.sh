@@ -47,10 +47,19 @@ else
   esac
 fi
 
+# Every issue read goes through the tracker core, every PR read through the code host core
+# (references/contracts/tracker/tracker.md, references/contracts/codehost/codehost.md).
+SELF="${BASH_SOURCE[0]//\\//}"
+case "$SELF" in */*) DIR="${SELF%/*}" ;; *) DIR="." ;; esac
+TRACKER="$DIR/../references/contracts/tracker/tracker.sh"
+CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
+[ -r "$TRACKER" ] || stop "Error: tracker.sh could not be loaded."
+[ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
+
 # ---- common preconditions (gate.md) -------------------------------------------------------------
 PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" || stop "This folder is not a git repo."
 [ -z "$PREFIX" ] || stop "Run cuevik-ship from the repo or worktree root."
-gh auth status >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, then re-run."
+bash "$CODEHOST" auth >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, then re-run."
 git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. cuevik-ship needs GitHub's current state."
 # Always <commit>:<path>, never origin/main:<path>: Git Bash on Windows rewrites an argument shaped like
 # origin/main:.cuevik/x into a Windows path list, and the read then fails on a file that exists.
@@ -66,11 +75,6 @@ TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create 
 trap 'rm -rf "$TMP"' EXIT
 
 # ---- the issue ----------------------------------------------------------------------------------
-# Every issue read goes through the tracker core (references/contracts/tracker/tracker.md).
-SELF="${BASH_SOURCE[0]//\\//}"
-case "$SELF" in */*) DIR="${SELF%/*}" ;; *) DIR="." ;; esac
-TRACKER="$DIR/../references/contracts/tracker/tracker.sh"
-[ -r "$TRACKER" ] || stop "Error: tracker.sh could not be loaded."
 HEADLINE="$(bash "$TRACKER" field "$ISSUE" headline 2>/dev/null)" \
   || stop "Issue #$ISSUE was not found (tracker.sh field failed)."
 IFS=$'\037' read -r I_NUMBER I_TITLE I_STATE I_REASON I_URL <<EOF
@@ -143,8 +147,7 @@ N=0
 if [ "$SLUG" != "-" ]; then
   while IFS='|' read -r id branch base; do
     S_ID[$N]="$id"; S_BRANCH[$N]="$branch"; S_BASE[$N]="$base"
-    ( gh pr list --head "$branch" --base "$base" --state all --limit 30 --json number,state,title,mergedAt,createdAt \
-        --jq '.[] | [.state, (.number | tostring), (.mergedAt // .createdAt), .title] | @tsv' \
+    ( bash "$CODEHOST" pr list --head "$branch" --base "$base" --state all --limit 30 \
         > "$TMP/pr$N.out" 2> "$TMP/pr$N.err" || : > "$TMP/pr$N.failed" ) &
     N=$((N + 1))
   done <<EOF
@@ -170,7 +173,7 @@ branch_where() {  # none, local, remote or both
 i=0
 while [ "$i" -lt "$N" ]; do
   best=0; best_date=""; st="none"; num="-"; at="-"; ttl="-"
-  while IFS=$'\t' read -r state number date title || [ -n "$state" ]; do
+  while IFS=$'\t' read -r state number date _oid _head _base title || [ -n "$state" ]; do
     state="${state%$'\r'}"; title="${title%$'\r'}"
     case "$state" in MERGED) rank=3 ;; OPEN) rank=2 ;; CLOSED) rank=1 ;; *) continue ;; esac
     if [ "$rank" -gt "$best" ] || { [ "$rank" -eq "$best" ] && [[ "$date" > "$best_date" ]]; }; then
@@ -291,9 +294,9 @@ if [ "$STEP" = "cleanup" ]; then
     fi
   fi
   if [ "$RESULT" = "pass" ]; then
-    open="$(gh pr list --state open --limit 100 --json number,headRefName \
-      --jq ".[] | select(.headRefName | startswith(\"ship/$ISSUE-\")) | \"#\\(.number) \\(.headRefName)\"" 2>/dev/null | tr -d '\r' | tr '\n' ' ')" \
+    open="$(bash "$CODEHOST" pr list --state open --limit 100 2>/dev/null)" \
       || stop "Could not list open pull requests from GitHub."
+    open="$(printf '%s\n' "$open" | tr -d '\r' | awk -F'\t' -v p="ship/$ISSUE-" 'index($5, p) == 1 { printf "#%s %s ", $2, $5 }')"
     open="${open% }"
     [ -z "$open" ] || fail_gate "Open PRs from ship/$ISSUE-* branches: $open. Merge or close them first."
   fi
@@ -329,10 +332,10 @@ if [ "$RESULT" = "pass" ]; then
       if [ "$pr" = "-" ]; then
         fail_gate "02-audit-prd has no merged PR: run /cuevik-ship:02-audit-prd $ISSUE first."
       else
-        info="$(gh pr view "$pr" --json state,baseRefName --jq '.state + " " + .baseRefName' 2>/dev/null | tr -d '\r')"
+        info="$(bash "$CODEHOST" pr view "$pr" 2>/dev/null | tr -d '\r' | cut -f1,2 | tr '\t' ' ')"
         case "$info" in
           "MERGED main")
-            gh pr view "$pr" --json body --jq '.body' 2>/dev/null | grep -q '<!-- cuevik-ship:ratified -->' \
+            bash "$CODEHOST" pr body "$pr" 2>/dev/null | grep -q '<!-- cuevik-ship:ratified -->' \
               || fail_gate "PR #$pr (02-audit-prd) has no ratified block in its body: re-run /cuevik-ship:02-audit-prd $ISSUE." ;;
           "OPEN "*) fail_gate "02-audit-prd's PR #$pr is still open: merge it into main first. An open PR does not count." ;;
           "") fail_gate "02-audit-prd has no merged PR: PR #$pr was not found. Run /cuevik-ship:02-audit-prd $ISSUE." ;;

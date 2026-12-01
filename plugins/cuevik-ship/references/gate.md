@@ -33,7 +33,7 @@ repo root or the issue's worktree root. Never work a gate out with `gh pr list`,
 1. **Repo root.** The folder is the main checkout or a worktree root, not a subfolder.
 2. **Project set up.** `.cuevik/config.json` and `.cuevik/lineage.json` are on `origin/main`
    (after `git fetch --prune origin`).
-3. **Signed in.** `gh auth status` succeeds.
+3. **Signed in.** `codehost.sh auth` succeeds (`auth.check`).
 4. **Clean tree.** `git status --porcelain` is empty. Never stash for the operator.
 5. **Issue.** The tracker finds it (`item.field`, `config.md`).
 6. **Slug and worktree** (`branches.md`). The issue's `ship/<n>-<slug>/…` branches give one slug;

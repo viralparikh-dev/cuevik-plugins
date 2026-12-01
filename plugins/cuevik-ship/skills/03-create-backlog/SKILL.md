@@ -69,7 +69,7 @@ The gate (`gate.md`): `ship-state.sh <n> 03-create-backlog` for an issue number 
 and needs no worktree), or `ship-state.sh --preflight` for IDs. Read only from `origin/main`.
 
 - **Issue number:** the script stops unless the `Docs PR: #<q>` PR is `MERGED` into `main` with a
-  `<!-- cuevik-ship:ratified -->` block in its body (`gh pr view <q> --json body`). Parse that YAML
+  `<!-- cuevik-ship:ratified -->` block in its body (`codehost.sh pr body <q>`). Parse that YAML
   block; unreadable: **STOP**. IDs to file: `new`, `changed`, `retired`. Only `covered` (or nothing): **STOP** — nothing to file.
 - **Every ID** is in `origin/main:docs/PRD.md` — a §6 or §7 item, or struck through as retired.
   Any missing: **STOP** and name it.

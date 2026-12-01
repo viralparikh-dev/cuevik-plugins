@@ -37,6 +37,8 @@ case "$MODE" in plan | apply) ;; *) usage ;; esac
 SELF="${BASH_SOURCE[0]//\\//}"
 case "$SELF" in */*) DIR="${SELF%/*}" ;; *) DIR="." ;; esac
 [ -r "$DIR/ship-state.sh" ] || stop "Error: ship-state.sh could not be loaded."
+CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
+[ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
 
 # The gate: preconditions, the code PR merged (or not planned), no open ship PR, the main checkout.
 STATE="$(bash "$DIR/ship-state.sh" "$ISSUE" cleanup)" || { printf '%s\n' "$STATE" | tail -n 1; exit 1; }
@@ -64,10 +66,9 @@ while read -r branch tip; do
     continue
   fi
   # A squash merge leaves merged work unreachable from any remote: the PR's last commit proves it.
-  oids="$(gh pr list --head "$branch" --state all --limit 30 --json state,headRefOid \
-    --jq '.[] | select(.state == "MERGED" or .state == "CLOSED") | .headRefOid' 2>&1)" \
+  oids="$(bash "$CODEHOST" pr list --head "$branch" --state all --limit 30 2>&1)" \
     || stop "Could not read pull requests for $branch from GitHub: $(printf '%s' "$oids" | head -n 1)"
-  case "$(printf '%s\n' "$oids" | tr -d '\r')" in
+  case "$(printf '%s\n' "$oids" | tr -d '\r' | awk -F'\t' '$1 == "MERGED" || $1 == "CLOSED" { print $4 }')" in
     *"$tip"*) LOCAL_PLAN="$LOCAL_PLAN""delete|$branch|pr"$'\n' ;;
     *) LOCAL_PLAN="$LOCAL_PLAN""refuse|$branch|unpushed commits"$'\n'; UNPUSHED="$UNPUSHED $branch" ;;
   esac

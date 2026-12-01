@@ -3,5 +3,6 @@
   "board": ["cuevik-start", "cuevik-ship"],
   "config": ["cuevik-start", "cuevik-ship"],
   "lineage": ["cuevik-start", "cuevik-docs", "cuevik-ship"],
-  "tracker": ["cuevik-ship"]
+  "tracker": ["cuevik-ship"],
+  "codehost": ["cuevik-ship"]
 }
