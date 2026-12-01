@@ -31,6 +31,25 @@ Every read or opening of a PR, and the repo's name, is an operation in the code 
 `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"`. Plain `git` is not
 behind it.
 
+### An Azure Boards tracker
+
+`tracker.kind` `azure-devops` in the config (the gate prints it as `tracker:`) makes the tracker
+read-only. What changes:
+
+- **Entry:** `04-plan-intent AB#<n>` on a story or bug the team already wrote. 01, 02 and 03 stop;
+  a free description in 04 stops too: `File it in Azure Boards first, then run
+  /cuevik-ship:04-plan-intent AB#<id>.`
+- **PR text:** `AB#<n>` for `#<n>`, and `Fixes AB#<n>` on the code PR (`process.md`). It links and
+  closes the story only when the repo is connected to Azure Boards (the Azure Boards app for
+  GitHub); without the connection it is plain text. Say so once in 07's report.
+- **Writes:** every `tracker.sh` write exits 3. Skip it and list it in the step's report under
+  `Not written to Azure Boards:` (the `shaping` and `decision-needed` labels, 07's deviation
+  comment). Never stop for it.
+- **References block:** shown, never written (`references-block.md`).
+- **The board:** GitHub Projects holds GitHub issues, not work items: make no board call.
+- **The story's text** (`tracker.sh view`): `description` and `acceptanceCriteria` are HTML. Read
+  them as text; never paste the HTML into a file.
+
 ## Board state
 
 `boardState` decides whether the board rules in this file apply:

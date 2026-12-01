@@ -136,4 +136,10 @@ bootstrapped
 run; code 2; run 41; code 2; run 41 frobnicate; code 2; run abc apply; code 1; has 'The issue must be a number'
 rm -f "$GH_ISSUE"; run 41 apply; code 1; has 'Issue #41 was not found'
 
+NAME="Azure Boards: the block is shown, never written"
+new_repo; bootstrapped_ado; work_item 123 "User Story" "Pay by card" "New"
+git -C "$REPO" branch "ship/123-pay/issue" main && git -C "$REPO" push -q origin "ship/123-pay/issue"
+pr "ship/123-pay/04-plan-intent" OPEN 9 2026-11-05 "docs(ship): intent for AB#123" abc "ship/123-pay/issue"
+run AB#123 apply; code 0; has 'action: skipped (read-only tracker)'; edited && fail "the tracker was written"
+
 finish "ship-refs"
