@@ -14,6 +14,7 @@ Like the board core it has no schema: it describes calls, not a file in the proj
 
 | Plugin | Uses it to |
 |---|---|
+| `cuevik-start` | `adopt`: read a sample story and the open epics, to check the settings and draft `PRODUCT.md` |
 | `cuevik-ship` | read the issue a step works on, file ideas and stories, link them, and write the References block |
 
 Each consumer keeps a copy of this folder at `plugins/<plugin>/references/contracts/tracker/`,

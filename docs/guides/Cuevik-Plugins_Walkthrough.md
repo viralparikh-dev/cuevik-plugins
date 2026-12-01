@@ -1,6 +1,6 @@
 # Cuevik Plugins — Walkthrough
 
-**Plugins:** cuevik-start 0.8.0, cuevik-ship 0.11.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.9.0, cuevik-ship 0.12.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude drafts each step, you approve it. This guide covers all four plugins: how to install them, how every step works, and what each command does, from an empty repo to a merged code PR.
 
@@ -12,7 +12,7 @@ Three plugins with one rule: every document and change reaches `main` through a 
 
 | Plugin | Use it to | Commands |
 |---|---|---|
-| `cuevik-start` | Start a project the governed way | `00`–`09`, `express`, `migrate`, `status`, `cleanup` |
+| `cuevik-start` | Start a project the governed way | `00`–`09`, `express`, `adopt`, `migrate`, `status`, `cleanup` |
 | `cuevik-ship` | Deliver one issue at a time, from idea to code PR | `01`–`07`, `cleanup` |
 | `cuevik-docs` | Audit and update source-of-truth documents | `audit`, `update` |
 | `cuevik-deck` | Turn a Statement of Work into a project kickoff deck | `kickoff-meeting` |
@@ -150,7 +150,8 @@ flowchart TB
     S4_0["Review and merge"]
     S5_0["Review and merge"]
     S6_0["Review and merge the code PR"]
-    S7_0["Confirm the list"]
+    S7_0["Fix the stories it flags"]
+    S8_0["Confirm the list"]
   end
   subgraph CL["Claude"]
     M0["01 · Brainstorm<br/>01-brainstorm"]
@@ -160,7 +161,8 @@ flowchart TB
     M4["05 · Design Spec<br/>05-design-spec"]
     M5["06 · Build Plan<br/>06-build-plan"]
     M6["07 · Execute Plan<br/>07-execute-plan"]
-    M7["Clean up<br/>cleanup"]
+    M7["Ready<br/>ready"]
+    M8["Clean up<br/>cleanup"]
   end
   subgraph GH["GitHub"]
     S0_1["PR → …/issue"]
@@ -171,6 +173,7 @@ flowchart TB
     S5_1["PR → …/issue"]
     S6_1["PR → main"]
     S7_1["No PR"]
+    S8_1["No PR"]
   end
   M0 -.- S0_0
   M0 -.- S0_1
@@ -195,6 +198,9 @@ flowchart TB
   M6 --> M7
   M7 -.- S7_0
   M7 -.- S7_1
+  M7 --> M8
+  M8 -.- S8_0
+  M8 -.- S8_1
 ```
 
 <!-- /gen:flow-ship -->
@@ -420,6 +426,24 @@ The PR has four commits (bootstrap, `PRODUCT.md`, `PRD.md`, `BACKLOG.md`) and bo
 
 To graduate later, run `/cuevik-start:03-architecture` and the steps after it as usual. The merged Express PR counts as the PR of the steps it covered, and `/cuevik-docs:update` deepens the lean documents.
 
+### adopt
+
+<!-- gen:cmd-cuevik-start-adopt -->
+
+**Status:** Available  ·  **Branch:** `init/adopt`  ·  **PR to:** `main`  ·  **Writes:** `.cuevik/`, `PRODUCT.md`, `ARCHITECTURE.md`, `TECH-STACK.md`, tooling layer in `CONTRIBUTING.md`  ·  **You:** Interviews, approve, review and merge
+
+<!-- /gen:cmd-cuevik-start-adopt -->
+
+For a repo that already has code. Run it instead of the ten steps, in the project folder. In one session and one PR, from branch `init/adopt`, it takes the repo under the plugins without changing how the team already works:
+
+- **Where things live.** It reads the code host from `origin` (GitHub or Azure Repos) and asks where the user stories live (GitHub issues, or Azure DevOps Boards, with any renamed types, states or fields of a customised process). It records both in `.cuevik/config.json`, with `origin` `adopted`, and writes a lineage of the four documents it adopts. Organisation and project names go only there.
+- **`PRODUCT.md` from what exists.** It drafts a strawman from the README, the docs and the open epics, with a source beside every statement, then interviews you only where there are gaps. The code alone is never a source for who the product is for or why.
+- **`ARCHITECTURE.md` and `TECH-STACK.md` as built.** Drafted from the code, the manifests and lock files, the infrastructure files and the CI pipeline, each statement citing its file. You confirm each part and give the reasons behind the decisions; what nobody knows is listed as an open question, never guessed. Versions come from the repo's own files.
+- **The tooling layer.** The install, run, test, lint and build commands found in the repo, confirmed and run once each, appended to `CONTRIBUTING.md` (created if missing). Nothing else in it changes.
+- **What it leaves alone.** No `PRD.md` (the stories are the requirements), no change to `README.md` or any other file, no branch ruleset, workflow, setting, board or work item. It reads the branch policy on `main` and reports it in the PR.
+
+The PR has four commits (settings, `PRODUCT.md`, `ARCHITECTURE.md`, `TECH-STACK.md`) and opens on GitHub or Azure Repos. After it merges, revise the documents with `/cuevik-docs:update`; the numbered steps and `status` say they do not apply to an adopted repo.
+
 ### migrate
 
 <!-- gen:cmd-cuevik-start-migrate -->
@@ -428,7 +452,7 @@ To graduate later, run `/cuevik-start:03-architecture` and the steps after it as
 
 <!-- /gen:cmd-cuevik-start-migrate -->
 
-Brings an older repo up to date. Run it when a step, `cuevik-ship` or `cuevik-docs` stops with `.cuevik/config.json is schemaVersion <n>` (or the same for `.cuevik/lineage.json`). It reads `.cuevik/config.json` and `.cuevik/lineage.json` from `main` and, after showing the exact edits and getting your yes, opens one PR from `init/migrate` that sets the config to version 6 and the lineage to version 2: it renames the stories' keys and the lineage's steps from numbered ids to step names (`04-tech-stack` becomes `tech-stack`), and adds whatever an older file lacks (`boardState`, `backlogModel`, the `docs/TEST-STRATEGY.md` entry with its upstream links). If the repo has the merge-order workflow, it replaces it with the current one.
+Brings an older repo up to date. Run it when a step, `cuevik-ship` or `cuevik-docs` stops with `.cuevik/config.json is schemaVersion <n>` (or the same for `.cuevik/lineage.json`). It reads `.cuevik/config.json` and `.cuevik/lineage.json` from `main` and, after showing the exact edits and getting your yes, opens one PR from `init/migrate` that sets the config to version 7 and the lineage to version 2: it renames the stories' keys and the lineage's steps from numbered ids to step names (`04-tech-stack` becomes `tech-stack`), and adds whatever an older file lacks (`origin`, `boardState`, `backlogModel`, the `docs/TEST-STRATEGY.md` entry with its upstream links). If the repo has the merge-order workflow, it replaces it with the current one.
 
 Nothing else changes: no issue is filed, `CONTRIBUTING.md` is not touched (its initiation-only table keeps the old branch names until `09-finalize`), and it never merges. PRs already merged or open on the old numbered branches still count; the steps still to run use `init/<name>`. A repo that is already current gets `Nothing to migrate.` Merge the PR, then re-run the step you wanted. A repo migrated from before the test strategy step has no initiation story for `05-test-strategy`, so `status` lists that step as not started until you run it.
 
@@ -554,6 +578,22 @@ Builds the plan on a code branch cut from `main`, reading `plan.md` from the iss
 - **Does not close the issue.** The code PR does. A split story is cleaned up on its own, per issue.
 - **Lists everything** it will delete and asks first. Run it from the main checkout, never from inside the worktree it removes.
 
+### ready
+
+<!-- gen:cmd-cuevik-ship-ready -->
+
+**Status:** Available  ·  **Branch:** none  ·  **PR to:** none  ·  **Writes:** Nothing (report only)  ·  **You:** Fix the stories it flags
+
+<!-- /gen:cmd-cuevik-ship-ready -->
+
+`/cuevik-ship:ready [<id>…]` is the Product Owner's check before a story enters development: can a developer build it, and can anyone tell when it is done, without asking the author? It reads stories from GitHub issues or Azure DevOps Boards (with `--iteration`, `--area` or `--state` on Azure DevOps) and reports each as **Ready**, **Needs work** or **Blocked**:
+
+- **From the fields:** description, acceptance criteria, size (Azure DevOps), parent, area and iteration, state. Field and type names come from the project's own config.
+- **From reading it:** criteria a tester cannot check (adjectives, `etc.`, `should work`), open questions (`TBD`), a story too big for one piece of work (with a suggested split), dependencies named but not linked, and no user or reason.
+- **Suggested rewrites** of weak criteria. A number the story does not give is asked for, never invented.
+
+It is read-only: no branch, no PR, and no change to any work item. The report is in the chat.
+
 ---
 
 ## 7. cuevik-docs: keep the documents true
@@ -651,6 +691,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 | `/cuevik-start:status` | Status | Shows how far initiation has got, from what is merged on GitHub. Read-only. | Available |
 | `/cuevik-start:cleanup` | Clean up | Deletes local `init/*` branches whose PR is merged, after listing them for your confirmation. | Available |
 | `/cuevik-start:express` | Express | The lean path for an MVP or spike: governance, a lean product concept and PRD, and the backlog, in one session and one PR. | Available |
+| `/cuevik-start:adopt` | Adopt | Takes an existing repo under the plugins: records the tracker and code host, and drafts the product concept, architecture and tech stack from what is already there. | Available |
 | `/cuevik-start:migrate` | Migrate | Brings an older repo's `.cuevik/` files up to the current contract versions in one reviewed PR. | Available |
 | `/cuevik-ship:01-brainstorm` | Brainstorm | Takes an idea or an existing issue, checks it is not a duplicate, and explores it until you can approve or reject it. | Available |
 | `/cuevik-ship:02-audit-prd` | Audit PRD | Checks the approved idea against the product docs and ratifies it into new or changed requirements. | Available |
@@ -659,6 +700,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 | `/cuevik-ship:05-design-spec` | Design Spec | Writes the spec: behaviour, data, rules and tests. | Available |
 | `/cuevik-ship:06-build-plan` | Build Plan | Turns the spec into a dependency-ordered task list that a fresh session can execute. | Available |
 | `/cuevik-ship:07-execute-plan` | Execute Plan | Builds the plan on a code branch and opens the code PR to `main`. | Available |
+| `/cuevik-ship:ready` | Ready | Checks user stories before development and reports Ready, Needs work or Blocked, with suggested rewrites of weak acceptance criteria. Read-only. | Available |
 | `/cuevik-ship:cleanup` | Clean up | Removes the issue's worktree and local branches and archives the remote branch as a tag, after listing them for your confirmation. | Available |
 | `/cuevik-docs:audit` | Audit | Reads your docs once and reports gaps (Align), contradictions (Drift) and duplication (Absorb). | Available |
 | `/cuevik-docs:update` | Update | Updates one source-of-truth document through a reviewed PR, using its owner and reviewers from the lineage, and flags downstream documents. | Available |
@@ -673,6 +715,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 5. In `
 | `/cuevik-start:status` | — | — | Nothing (report only) | Read the report |
 | `/cuevik-start:cleanup` | — | — | Deletes merged local `init/*` branches | Confirm the list |
 | `/cuevik-start:express` | `init/express` | `main` | Governance files, `PRODUCT.md`, `PRD.md`, `BACKLOG.md`, issues | Interviews, approve, review and merge |
+| `/cuevik-start:adopt` | `init/adopt` | `main` | `.cuevik/`, `PRODUCT.md`, `ARCHITECTURE.md`, `TECH-STACK.md`, tooling layer in `CONTRIBUTING.md` | Interviews, approve, review and merge |
 | `/cuevik-start:migrate` | `init/migrate` | `main` | The two `.cuevik/` files, and the merge-order workflow if the repo has one | Approve, review and merge |
 | `/cuevik-ship:01-brainstorm` | `ship/<n>-<slug>/01-brainstorm` | `ship/<n>-<slug>/issue` | GitHub issue and brainstorming folder | Approve or reject, then merge |
 | `/cuevik-ship:02-audit-prd` | `ship/<n>-<slug>/02-audit-prd` (cut from `main`) | `main` | `PRODUCT.md` and `PRD.md` changes | Review and merge |
@@ -681,6 +724,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 5. In `
 | `/cuevik-ship:05-design-spec` | `ship/<n>-<slug>/05-design-spec` | `ship/<n>-<slug>/issue` | `spec.md` in the work folder | Review and merge |
 | `/cuevik-ship:06-build-plan` | `ship/<n>-<slug>/06-build-plan` | `ship/<n>-<slug>/issue` | `plan.md` in the work folder | Review and merge |
 | `/cuevik-ship:07-execute-plan` | `ship/<n>-<slug>/07-execute-plan` (cut from `main`) | `main` | The code | Review and merge the code PR |
+| `/cuevik-ship:ready` | — | — | Nothing (report only) | Fix the stories it flags |
 | `/cuevik-ship:cleanup` | — | — | Worktree, local branches, archive tag | Confirm the list |
 | `/cuevik-docs:audit` | — | — | A findings report | Read the report |
 | `/cuevik-docs:update` | `docs/update/<doc>` | `main` | The document, via PR | Review and merge |
@@ -747,7 +791,7 @@ A step stops with a message rather than guessing. Fix the cause and re-run it. `
 
 - **GitHub only,** and a local Claude Code session for anything that touches Projects. Cloud sessions cannot reach GitHub Projects.
 - **Approval is process-enforced.** GitHub does not let you approve your own PR, so for solo work the self-review checklist is the gate. Nothing in GitHub enforces it.
-- **Built, not yet run live:** `cuevik-start` steps `03` to `09`, `cleanup`, `express` and `migrate`, and every `cuevik-ship`, `cuevik-docs` and `cuevik-deck` command. Only `00` to `02` and `status` have been run end to end on a real repo, so expect fixes after first use.
+- **Built, not yet run live:** `cuevik-start` steps `03` to `09`, `cleanup`, `express`, `adopt` and `migrate`, and every `cuevik-ship`, `cuevik-docs` and `cuevik-deck` command. Only `00` to `02` and `status` have been run end to end on a real repo, so expect fixes after first use.
 - **Not yet tested:** linking a user-owned board to an organisation-owned repo, and copying another user's template board.
 - **Board copies:** bootstrap reports differences between a template board and its copy, but cannot see the settings inside each workflow (for example which Status "Item closed" sets).
 - **Not yet verified:** creating sub-issue and blocked-by links from a cloud session, which `/cuevik-ship:03-create-backlog` relies on.

@@ -67,6 +67,17 @@ fi
 PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" \
   || stop "This folder is not a git repo. Run /cuevik-start:00-bootstrap first."
 [ -z "$PREFIX" ] || stop "Run status from the repo root."
+# An adopted repo (origin "adopted" in .cuevik/config.json) has no initiation steps. Checked on the
+# refs at hand first (its origin may be Azure Repos, which the checks below reject), then after the fetch.
+adopted() {
+  local ref
+  for ref in origin/main main; do
+    if git show "$ref:.cuevik/config.json" 2>/dev/null | grep -q '"origin"[[:space:]]*:[[:space:]]*"adopted"'; then
+      stop "This repo was adopted with /cuevik-start:adopt: the initiation steps do not apply. Revise its documents with /cuevik-docs:update."
+    fi
+  done
+}
+adopted
 ORIGIN="$(git config --get remote.origin.url 2>/dev/null)"
 case "$ORIGIN" in
   *github.com[:/]*) ;;
@@ -76,6 +87,7 @@ gh auth status >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, 
 git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. Status needs GitHub's current state."
 SHA="$(git rev-parse --verify -q origin/main 2>/dev/null)" \
   || stop "origin has no main branch. Run /cuevik-start:00-bootstrap first."
+adopted
 
 # ---- one PR query per branch, a few at a time ---------------------------------------------------
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create a temporary folder."

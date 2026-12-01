@@ -30,6 +30,14 @@ has 'result: stop'
 has "message: 02-product-requirements's PR must be open or merged before 03-architecture can start. Run /cuevik-start:02-product-requirements first."
 run; code 0; hasnt '== gate'
 
+NAME="adopted repo: no initiation steps, status and the gate stop"
+new_repo
+on_main .cuevik/config.json '{"schemaVersion": 7, "origin": "adopted", "boardState": "none", "backlogModel": "flat"}'
+run; code 1
+has 'This repo was adopted with /cuevik-start:adopt: the initiation steps do not apply.'
+run 03-architecture; code 1
+has 'This repo was adopted with /cuevik-start:adopt'
+
 NAME="two steps open: the third is more than one step ahead"
 new_repo; bootstrapped
 pr init/bootstrap MERGED 1 2026-11-01T10:00:00Z "bootstrap"

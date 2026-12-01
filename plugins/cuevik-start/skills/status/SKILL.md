@@ -27,7 +27,7 @@ also has the `== gate` section runner §1 check 4 reads. Run it once, silently.
 | The script | Do |
 | --- | --- |
 | exits 0 | Go on to §2 with its output. |
-| exits 1 | Its one line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, no GitHub origin, `gh` not signed in, no `main` on GitHub) or a GitHub query that failed. |
+| exits 1 | Its one line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, an adopted repo, no GitHub origin, `gh` not signed in, no `main` on GitHub) or a GitHub query that failed. |
 | cannot be run, or exits with anything else | Output `Error: init-state.sh could not be run: <what the shell said>` and stop. There is no other way to produce the report. |
 
 What it does, so its output can be read: it fetches `origin` (remote-tracking refs only; it never
