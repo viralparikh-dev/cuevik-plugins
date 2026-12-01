@@ -140,7 +140,7 @@ h2.pb{break-before:page;margin-top:0}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}
   figure.sw{overflow-x:auto}.sw svg{min-width:680px}}
-</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.9.0, cuevik-ship 0.12.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts each step, you approve it. This guide covers all four plugins: how to install them, how every step works, and what each command does, from an empty repo to a merged code PR.</p></header>
+</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.10.0, cuevik-ship 0.13.0, cuevik-docs 0.6.2, cuevik-deck 0.5.0</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts each step, you approve it. This guide covers all four plugins: how to install them, how every step works, and what each command does, from an empty repo to a merged code PR.</p></header>
 
 
 <nav class="toc"><div class="ttl">Contents</div><ul>
@@ -157,6 +157,7 @@ h2.pb{break-before:page;margin-top:0}
 </ul>
 </li>
 <li><a href="#5-cuevik-start-set-up-a-project">5. cuevik-start: set up a project</a><ul>
+<li><a href="#init">init</a></li>
 <li><a href="#00-bootstrap">00-bootstrap</a></li>
 <li><a href="#01-product-concept">01-product-concept</a></li>
 <li><a href="#02-product-requirements">02-product-requirements</a></li>
@@ -176,6 +177,7 @@ h2.pb{break-before:page;margin-top:0}
 </li>
 <li><a href="#6-cuevik-ship-deliver-one-issue-at-a-time">6. cuevik-ship: deliver one issue at a time</a><ul>
 <li><a href="#how-it-differs-from-cuevik-start">How it differs from cuevik-start</a></li>
+<li><a href="#init_1">init</a></li>
 <li><a href="#01-brainstorm">01-brainstorm</a></li>
 <li><a href="#02-audit-prd">02-audit-prd</a></li>
 <li><a href="#03-create-backlog">03-create-backlog</a></li>
@@ -220,7 +222,7 @@ h2.pb{break-before:page;margin-top:0}
 <tr>
 <td class="nw"><code>cuevik-start</code></td>
 <td>Start a project the governed way</td>
-<td><code>00</code>–<code>09</code>, <code>express</code>, <code>adopt</code>, <code>migrate</code>, <code>status</code>, <code>cleanup</code></td>
+<td><code>init</code>, <code>00</code>–<code>09</code>, <code>express</code>, <code>adopt</code>, <code>migrate</code>, <code>status</code>, <code>cleanup</code></td>
 </tr>
 <tr>
 <td class="nw"><code>cuevik-ship</code></td>
@@ -434,15 +436,15 @@ h2.pb{break-before:page;margin-top:0}
 </svg></figure>
 <div class="keep k3"><h3 class="pg" id="cuevik-ship">cuevik-ship</h3><p>You approve and merge, Claude runs each command in its own session, and GitHub holds the issue, branches and PRs. Every command is <code>/cuevik-ship:&lt;name&gt;</code>.</p></div>
 
-<figure class="sw"><svg aria-label="flow-ship by actor" role="img" viewbox="0 0 780 850" xmlns="http://www.w3.org/2000/svg">
+<figure class="sw"><svg aria-label="flow-ship by actor" role="img" viewbox="0 0 780 936" xmlns="http://www.w3.org/2000/svg">
 <defs><marker id="ah1" markerheight="7" markerwidth="7" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path class="arrow" d="M0 0 L8 4 L0 8 z"></path></marker></defs>
-<rect class="lane warm" height="826" rx="14" width="244" x="12" y="12"></rect>
+<rect class="lane warm" height="912" rx="14" width="244" x="12" y="12"></rect>
 <text class="lane-h" x="28" y="34">You</text>
 <text class="lane-s" x="28" y="50">approve, review, merge</text>
-<rect class="lane claude" height="826" rx="14" width="244" x="266" y="12"></rect>
+<rect class="lane claude" height="912" rx="14" width="244" x="266" y="12"></rect>
 <text class="lane-h" x="282" y="34">Claude</text>
 <text class="lane-s" x="282" y="50">runs each command in its own session</text>
-<rect class="lane gh" height="826" rx="14" width="244" x="520" y="12"></rect>
+<rect class="lane gh" height="912" rx="14" width="244" x="520" y="12"></rect>
 <text class="lane-h" x="536" y="34">GitHub</text>
 <text class="lane-s" x="536" y="50">issue, branches, PRs</text>
 <path class="link" d="M388 144 V164" marker-end="url(#ah1)"></path>
@@ -453,6 +455,7 @@ h2.pb{break-before:page;margin-top:0}
 <path class="link" d="M388 574 V594" marker-end="url(#ah1)"></path>
 <path class="link" d="M388 660 V680" marker-end="url(#ah1)"></path>
 <path class="link" d="M388 746 V766" marker-end="url(#ah1)"></path>
+<path class="link" d="M388 832 V852" marker-end="url(#ah1)"></path>
 <path class="link side" d="M280 111 H242" marker-end="url(#ah1)"></path>
 <path class="link side" d="M496 111 H534" marker-end="url(#ah1)"></path>
 <path class="link side" d="M280 197 H242" marker-end="url(#ah1)"></path>
@@ -471,6 +474,8 @@ h2.pb{break-before:page;margin-top:0}
 <path class="link side" d="M496 713 H534" marker-end="url(#ah1)"></path>
 <path class="link side" d="M280 799 H242" marker-end="url(#ah1)"></path>
 <path class="link side" d="M496 799 H534" marker-end="url(#ah1)"></path>
+<path class="link side" d="M280 885 H242" marker-end="url(#ah1)"></path>
+<path class="link side" d="M496 885 H534" marker-end="url(#ah1)"></path>
 <rect class="card claude" height="66" rx="10" width="216" x="280" y="78"></rect>
 <rect class="pill" height="16" rx="8" width="59" x="292" y="70"></rect>
 <text class="pill-t" text-anchor="middle" x="321.5" y="81">STEP 01</text>
@@ -563,31 +568,44 @@ h2.pb{break-before:page;margin-top:0}
 <text class="ttl" x="548" y="623">PR → main</text>
 <text class="note" x="548" y="640">…/07-execute-plan</text>
 <rect class="card claude" height="66" rx="10" width="216" x="280" y="680"></rect>
-<rect class="pill" height="16" rx="8" width="46" x="292" y="672"></rect>
-<text class="pill-t" text-anchor="middle" x="315.0" y="683">READY</text>
-<text class="ttl" x="294" y="710">Ready</text>
-<text class="mono" x="294" y="725">ready</text>
-<text class="note" x="294" y="739">Nothing (report only)</text>
+<rect class="pill" height="16" rx="8" width="40" x="292" y="672"></rect>
+<text class="pill-t" text-anchor="middle" x="312.0" y="683">INIT</text>
+<text class="ttl" x="294" y="710">Init</text>
+<text class="mono" x="294" y="725">init</text>
+<text class="note" x="294" y="739">Nothing (report only; the worktree ro…</text>
 <rect class="tg tg-a" height="16" rx="8" width="57" x="427" y="672"></rect>
 <text class="tg-t a" text-anchor="middle" x="455.5" y="683">Available</text>
 <rect class="dash" height="28" rx="14" width="216" x="26" y="699"></rect>
-<text class="note" x="40" y="717">Fix the stories it flags</text>
+<text class="note" x="40" y="717">Run the command it suggests</text>
 <rect class="dash" height="50" rx="10" width="216" x="534" y="688"></rect>
 <text class="ttl" x="548" y="709">No PR</text>
-<text class="note" x="548" y="726">Nothing (report only)</text>
+<text class="note" x="548" y="726">Nothing (report only; the worktree ro…</text>
 <rect class="card claude" height="66" rx="10" width="216" x="280" y="766"></rect>
-<rect class="pill" height="16" rx="8" width="59" x="292" y="758"></rect>
-<text class="pill-t" text-anchor="middle" x="321.5" y="769">CLEANUP</text>
-<text class="ttl" x="294" y="796">Clean up</text>
-<text class="mono" x="294" y="811">cleanup</text>
-<text class="note" x="294" y="825">Worktree, local branches, archive tag</text>
+<rect class="pill" height="16" rx="8" width="46" x="292" y="758"></rect>
+<text class="pill-t" text-anchor="middle" x="315.0" y="769">READY</text>
+<text class="ttl" x="294" y="796">Ready</text>
+<text class="mono" x="294" y="811">ready</text>
+<text class="note" x="294" y="825">Nothing (report only)</text>
 <rect class="tg tg-a" height="16" rx="8" width="57" x="427" y="758"></rect>
 <text class="tg-t a" text-anchor="middle" x="455.5" y="769">Available</text>
 <rect class="dash" height="28" rx="14" width="216" x="26" y="785"></rect>
-<text class="note" x="40" y="803">Confirm the list</text>
+<text class="note" x="40" y="803">Fix the stories it flags</text>
 <rect class="dash" height="50" rx="10" width="216" x="534" y="774"></rect>
 <text class="ttl" x="548" y="795">No PR</text>
-<text class="note" x="548" y="812">Worktree, local branches, archive tag</text>
+<text class="note" x="548" y="812">Nothing (report only)</text>
+<rect class="card claude" height="66" rx="10" width="216" x="280" y="852"></rect>
+<rect class="pill" height="16" rx="8" width="59" x="292" y="844"></rect>
+<text class="pill-t" text-anchor="middle" x="321.5" y="855">CLEANUP</text>
+<text class="ttl" x="294" y="882">Clean up</text>
+<text class="mono" x="294" y="897">cleanup</text>
+<text class="note" x="294" y="911">Worktree, local branches, archive tag</text>
+<rect class="tg tg-a" height="16" rx="8" width="57" x="427" y="844"></rect>
+<text class="tg-t a" text-anchor="middle" x="455.5" y="855">Available</text>
+<rect class="dash" height="28" rx="14" width="216" x="26" y="871"></rect>
+<text class="note" x="40" y="889">Confirm the list</text>
+<rect class="dash" height="50" rx="10" width="216" x="534" y="860"></rect>
+<text class="ttl" x="548" y="881">No PR</text>
+<text class="note" x="548" y="898">Worktree, local branches, archive tag</text>
 </svg></figure>
 <div class="keep k3"><h3 class="pg" id="cuevik-docs">cuevik-docs</h3><p>Same lanes as <code>cuevik-ship</code>. Every command is <code>/cuevik-docs:&lt;name&gt;</code>.</p></div>
 
@@ -638,6 +656,15 @@ h2.pb{break-before:page;margin-top:0}
 <div class="keep k2"><h2 id="5-cuevik-start-set-up-a-project"><span class="num">5</span>cuevik-start: set up a project</h2><p>Ten steps, run in order, one session and one PR each. Each step reads the documents before it from <code>main</code>, so the order matters. Every command is <code>/cuevik-start:&lt;NN&gt;-&lt;name&gt;</code> and runs on branch <code>init/&lt;name&gt;</code>: <code>/cuevik-start:03-architecture</code> works on <code>init/architecture</code>. The number only shows the order; branches, and everything else a repo keeps about a step, use the name alone, so they stay valid if the steps are ever renumbered. The line under each heading is generated from the plugin's own step registry and lineage. For an MVP or spike, <code>express</code> does the work of four of them in one session and one PR; it is described last in this section.</p></div>
 
 <p>Two small files describe the project to the plugins; <code>00-bootstrap</code> writes and commits both. <code>.cuevik/config.json</code> records whether the project has a board and, if so, its ids, so steps can add issues and move cards. <code>.cuevik/lineage.json</code> holds who owns and reviews each document and what it is built from. Everything else is your documents: the plugins never copy their own files into your repo.</p>
+<div class="keep k3"><h3 id="init">init</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> The lane's  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> Nothing itself; the lane it runs writes its own files  ·  <strong>You:</strong> Answer its questions, then the lane's</p></div>
+
+<p>Start here, in the project folder, whether the project is new or already has code. <code>/cuevik-start:init</code> works out where the project stands and runs only what is missing:</p>
+<ul>
+<li><strong>Validate.</strong> It reads the folder, <code>origin</code> (GitHub or Azure Repos) and <code>main</code>: no settings yet, a setup PR still open, settings from an older version, initiation in progress, or an adopted repo.</li>
+<li><strong>Set up.</strong> A new project is asked where its stories will live (GitHub issues or Azure DevOps Boards) and where its code will live (GitHub or Azure Repos), then, on GitHub, full (<code>00-bootstrap</code>) or lean (<code>express</code>). A repo with code runs <code>adopt</code>; older settings run <code>migrate</code>. The lane runs as if you had typed it, with its own plan and approval. A brand-new project on Azure DevOps is told to push a first commit with its skeleton and run <code>init</code> again, which then adopts it.</li>
+<li><strong>Check, show, suggest.</strong> It checks sign-in and the settings on <code>main</code>, shows initiation progress (or, once set up, the documents present and the open stories and PRs), and ends with one recommended command and up to two alternatives.</li>
+</ul>
+<p><code>init</code> writes nothing itself: every change is the lane's, in the lane's PR. Run it again any time.</p>
 <div class="keep k3"><h3 id="00-bootstrap">00-bootstrap</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> —  ·  <strong>Writes:</strong> <code>CONTRIBUTING.md</code>, <code>.cuevik/config.json</code>, <code>.cuevik/lineage.json</code>, <code>.markdownlint.json</code>, <code>.github/workflows/cuevik-init-order.yml</code>  ·  <strong>Then:</strong> <code>/cuevik-start:01-product-concept</code></p></div>
 
 <p>Connects or creates the GitHub repo and, if you want one, a project board, then lands the governance baseline. Run it first, in the project folder. It is the only step that creates things outside your repo, so it shows its checks, lists every change with its commands, and asks once to make them all.</p>
@@ -751,6 +778,17 @@ h2.pb{break-before:page;margin-top:0}
 <li><strong>References.</strong> The issue description carries a <code>## References</code> section between <code>&lt;!-- cuevik-ship:references --&gt;</code> markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.</li>
 <li><strong>Labels only.</strong> <code>idea</code>, <code>epic</code>, <code>story</code> and <code>priority:*</code>. GitHub issue types are not used, because user-owned repos do not have them.</li>
 </ul>
+<div class="keep k3"><h3 id="init_1">init</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only; the worktree root in your git config on your yes)  ·  <strong>You:</strong> Run the command it suggests</p></div>
+
+<p>The developer's first command on a project that is already set up, and the one to run whenever you are unsure what to do next. <code>/cuevik-ship:init</code>:</p>
+<ul>
+<li><strong>Validates</strong> the folder and the <code>.cuevik/</code> settings on <code>main</code>. Not set up: it names <code>/cuevik-start:init</code> (or the open setup PR). Older settings: it names <code>/cuevik-start:migrate</code>.</li>
+<li><strong>Sets up this machine:</strong> sign-in to the code host and, on Azure DevOps, to Azure Boards, and the worktree root (saved in your git config if you say so).</li>
+<li><strong>Checks</strong> the tracker and code host pair, a tracker read, the worktree root and <code>cuevik-docs</code>.</li>
+<li><strong>Shows</strong> your issues in flight (where each stands and any PR waiting), the open PRs and the open stories, from GitHub or Azure DevOps.</li>
+<li><strong>Suggests</strong> one command: merge the waiting PR, resume an issue at its next step, check stories with <code>ready</code>, start the next story with <code>04-plan-intent</code>, or brainstorm a new idea.</li>
+</ul>
+<p>It creates no branch, worktree, issue or PR, and changes nothing in the tracker.</p>
 <div class="keep k3"><h3 id="01-brainstorm">01-brainstorm</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/01-brainstorm</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> GitHub issue and brainstorming folder  ·  <strong>You:</strong> Approve or reject, then merge</p></div>
 
 <p>Takes an idea or an existing issue number.</p>
@@ -965,6 +1003,12 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
+<td><code>/cuevik-start:init</code></td>
+<td class="nw">Init</td>
+<td>The one command to start: validates the folder, asks where stories and code live, runs the right setup lane, checks it and suggests the next command.</td>
+<td class="nw"><span class="tag available">Available</span></td>
+</tr>
+<tr>
 <td><code>/cuevik-start:status</code></td>
 <td class="nw">Status</td>
 <td>Shows how far initiation has got, from what is merged on GitHub. Read-only.</td>
@@ -1037,6 +1081,12 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
+<td><code>/cuevik-ship:init</code></td>
+<td class="nw">Init</td>
+<td>The developer's entry: validates the project, sets up sign-in and the worktree root, shows work in flight and open stories, and suggests the next command. Read-only.</td>
+<td class="nw"><span class="tag available">Available</span></td>
+</tr>
+<tr>
 <td><code>/cuevik-ship:ready</code></td>
 <td class="nw">Ready</td>
 <td>Checks user stories before development and reports Ready, Needs work or Blocked, with suggested rewrites of weak acceptance criteria. Read-only.</td>
@@ -1081,6 +1131,13 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>/cuevik-start:init</code></td>
+<td class="nw">The lane's</td>
+<td class="nw"><code>main</code></td>
+<td>Nothing itself; the lane it runs writes its own files</td>
+<td>Answer its questions, then the lane's</td>
+</tr>
 <tr>
 <td><code>/cuevik-start:status</code></td>
 <td class="nw">—</td>
@@ -1164,6 +1221,13 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <td class="nw"><code>main</code></td>
 <td class="nw">The code</td>
 <td>Review and merge the code PR</td>
+</tr>
+<tr>
+<td><code>/cuevik-ship:init</code></td>
+<td class="nw">—</td>
+<td class="nw">—</td>
+<td>Nothing (report only; the worktree root in your git config on your yes)</td>
+<td>Run the command it suggests</td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:ready</code></td>

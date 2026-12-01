@@ -59,6 +59,7 @@ Every command below is available. A command not yet built would be tagged **Plan
 | `/cuevik-start:07-readme` | Writes the project's front page, ready to share. | Available |
 | `/cuevik-start:08-backlog` | Breaks the requirements into a prioritised backlog. | Available |
 | `/cuevik-start:09-finalize` | Hands over permanent rules and closes out setup. | Available |
+| `/cuevik-start:init` | The one command to start a project, new or existing: asks what it needs, runs the right setup and suggests what to do next. | Available |
 | `/cuevik-start:status` | Shows how far project setup has got. | Available |
 | `/cuevik-start:cleanup` | Tidies up after setup is complete. | Available |
 | `/cuevik-start:express` | The lean path for an MVP or spike: working rules, a lean concept and requirements, and a backlog in one session. | Available |
@@ -77,6 +78,7 @@ Every command below is available. A command not yet built would be tagged **Plan
 | `/cuevik-ship:05-design-spec` | Writes the design: behaviour, data and tests. | Available |
 | `/cuevik-ship:06-build-plan` | Turns the design into an ordered list of tasks. | Available |
 | `/cuevik-ship:07-execute-plan` | Builds the plan and delivers it for review. | Available |
+| `/cuevik-ship:init` | Gets a developer ready and shows what to work on next. | Available |
 | `/cuevik-ship:ready` | Checks that user stories are clear and testable before development starts. | Available |
 | `/cuevik-ship:cleanup` | Tidies up once the work is delivered. | Available |
 
