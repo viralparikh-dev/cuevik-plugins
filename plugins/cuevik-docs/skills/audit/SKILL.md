@@ -46,7 +46,7 @@ source. Where code exists, it outranks prose about it.
 
 Preflight: run from the repo root (`git rev-parse --show-prefix` empty). Read
 `.cuevik/lineage.json` from the checkout; missing: stop — `No .cuevik/lineage.json. This audit
-needs a project set up with /cuevik-start:00-bootstrap.`
+needs a project set up with /cuevik-start:init.`
 
 Read every file below once, before reporting anything. Do not read source code except where Pass
 B probes it.

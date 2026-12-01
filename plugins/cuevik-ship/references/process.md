@@ -5,7 +5,7 @@ then the other references it names; on conflict, precedence is this file > the r
 step's `SKILL.md`, except where this file defers to the step.
 
 cuevik-ship takes one idea, or one existing issue, from brainstorm to a merged code PR. It runs in
-a project set up with `/cuevik-start:00-bootstrap`: it reads `.cuevik/config.json` and
+a project set up with `/cuevik-start:init`: it reads `.cuevik/config.json` and
 `.cuevik/lineage.json` (`references/config.md`). Code on GitHub or Azure Repos; the work items in
 GitHub Issues or, read-only, in Azure Boards (`config.md`, The tracker and the code host). Run every command
 through the Bash tool.
