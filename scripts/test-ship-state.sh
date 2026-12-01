@@ -248,4 +248,14 @@ new_repo; bootstrapped_ado; work_item 123 "User Story" "Pay by card" "New"
 export AZ_NO_LOGIN=1; run AB#123 04-plan-intent; code 1; has 'az is not signed in'; unset AZ_NO_LOGIN
 run AB#999 04-plan-intent; code 1; has 'Issue AB#999 was not found'
 
+NAME="Azure Repos: the gate reads PRs from Azure Repos; GitHub Issues with Azure Repos is refused"
+new_repo; bootstrapped_ado_repos; work_item 123 "User Story" "Pay by card" "New"
+run AB#123 04-plan-intent; code 0; has 'ref: AB#123'; has 'result: pass'
+issue_branch 123 pay
+run AB#123 05-design-spec; code 0; has 'result: stop'; has '04-plan-intent has no merged PR'
+export AZ_NO_LOGIN=1; run AB#123 04-plan-intent; code 1; has 'az is not signed in'; unset AZ_NO_LOGIN
+new_repo; on_main .cuevik/config.json '{"schemaVersion": 7, "boardState": "none", "backlogModel": "flat", "codeHost": {"kind": "azure-devops", "organization": "o", "project": "p", "repository": "r"}}'
+on_main .cuevik/lineage.json '{"schemaVersion": 2}'; issue 41 "Add widget" OPEN "" "story" "$(refs)"
+run 41 04-plan-intent; code 1; has 'GitHub Issues with Azure Repos is not supported'
+
 finish "ship-state"

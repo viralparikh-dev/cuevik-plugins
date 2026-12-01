@@ -47,6 +47,10 @@ read-only. What changes:
   comment). Never stop for it.
 - **References block:** shown, never written (`references-block.md`).
 - **The board:** GitHub Projects holds GitHub issues, not work items: make no board call.
+- **Code on Azure Repos** (`codeHost.kind` `azure-devops`, only with an Azure Boards tracker): 07
+  opens the code PR with `codehost.sh pr create … --work-item <n>`, which links the story; it moves
+  when the PR completes with *Complete associated work items* ticked (the merger's choice). Every
+  other step is the same: branches, worktrees and tags are plain `git`.
 - **The story's text** (`tracker.sh view`): `description` and `acceptanceCriteria` are HTML. Read
   them as text; never paste the HTML into a file.
 
