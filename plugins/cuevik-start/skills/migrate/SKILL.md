@@ -1,6 +1,6 @@
 ---
 name: migrate
-description: Brings an older repo's .cuevik/ files up to the current contracts, in one PR. Any older config or lineage comes up to the current version (story keys and lineage steps renamed from numbered step ids to step slugs; boardState, backlogModel, the docs/TEST-STRATEGY.md entry and its upstream links added where an older file lacks them). Replaces the repo's merge-order workflow with the current one when the repo has one. Run in the project folder. A repo that is already current gets "Nothing to migrate." Changes nothing until you say yes, and never merges.
+description: Brings an older repo's .cuevik/ files up to the current contracts, in one PR. Any older config or lineage comes up to the current version (story keys and lineage steps renamed from numbered step ids to step slugs; origin, boardState, backlogModel, the docs/TEST-STRATEGY.md entry and its upstream links added where an older file lacks them). Replaces the repo's merge-order workflow with the current one when the repo has one. Run in the project folder. A repo that is already current gets "Nothing to migrate." Changes nothing until you say yes, and never merges.
 disable-model-invocation: true
 ---
 
@@ -50,12 +50,15 @@ same place.
 **`.cuevik/config.json`**
 
 1. `schemaVersion` becomes the `const` in the config schema.
-2. No `boardState` key: add `"boardState": "configured"` right after `schemaVersion`. Every config
+2. No `origin` key: add `"origin": "initiated"` right after `schemaVersion`. Every repo of that
+   age was set up by `00-bootstrap` or the Express lane. Add no `tracker` or `codeHost` key: the
+   repo keeps GitHub for both.
+3. No `boardState` key: add `"boardState": "configured"` right after `schemaVersion`. Every config
    of that age has a `project`; if `project` is missing, **STOP** —
    `config.json has no project, so it cannot be migrated safely. Fix it by hand.`
-3. No `backlogModel` key: add `"backlogModel": "epic-grouped"` right after `boardState`. Every
+4. No `backlogModel` key: add `"backlogModel": "epic-grouped"` right after `boardState`. Every
    existing repo files epics, so the value is the same for all of them.
-4. In `initiation.stories`, rename each key that is a legacy key (an `aliases` entry) to the
+5. In `initiation.stories`, rename each key that is a legacy key (an `aliases` entry) to the
    `slug` of the step it belongs to: `04-tech-stack` becomes `tech-stack`. A key that is already
    a slug stays. A key that is neither stays, and is listed in the PR body. A legacy key and its
    slug both present, or two legacy keys of the same step: **STOP** and name them.
@@ -80,9 +83,9 @@ same place.
 2. Not on `main`: leave it absent. The repo was bootstrapped before the check existed and has no
    ruleset that needs it; setting one up is not a migration.
 
-**Already current.** Each file's `schemaVersion` equals the `const` in its schema, `backlogModel` is
-present, no legacy key is left in either file, the lineage has the `docs/TEST-STRATEGY.md` entry
-and the upstream links of step 4, and the workflow is absent or matches the plugin's: output
+**Already current.** Each file's `schemaVersion` equals the `const` in its schema, `origin` and
+`backlogModel` are present, no legacy key is left in either file, the lineage has the
+`docs/TEST-STRATEGY.md` entry and the upstream links of step 4, and the workflow is absent or matches the plugin's: output
 `Nothing to migrate.` and stop.
 
 ## 3. Show and approve

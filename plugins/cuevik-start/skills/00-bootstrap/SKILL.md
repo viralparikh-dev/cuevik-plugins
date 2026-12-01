@@ -276,6 +276,7 @@ Write exactly these files (`steps.yml` `outputs`), nothing else:
   ```json
   {
     "schemaVersion": <the config schema's current schemaVersion>,
+    "origin": "initiated",
     "boardState": "<configured | partial | none>",
     "backlogModel": "epic-grouped",
     "missing": ["<link | items | fields | workflows>"],
@@ -301,6 +302,9 @@ Write exactly these files (`steps.yml` `outputs`), nothing else:
   - a board recorded and no `degraded` result: `configured`. Write `project`, not `missing`.
   - a board recorded and at least one `degraded` result: `partial`. Write `project`, and `missing`
     with each degraded part once (`link`, `items`, `fields`, `workflows`).
+
+  `origin` is `initiated`: this repo runs the initiation steps (`adopt` writes `adopted`). No
+  `tracker` or `codeHost` key: a bootstrapped repo uses GitHub for both.
 
   `backlogModel` is `epic-grouped` in the standard lane: `00-bootstrap` files the initiation epic
   (§E.4) and `08-backlog` the backlog epics. The Express lane writes `flat` and files no epic (its
@@ -376,8 +380,8 @@ Follow runner §5–§6. The PR body covers the `prSummary`:
 - [ ] `CONTRIBUTING.md` holds the governance layer verbatim, with both `INITIATION-ONLY` markers.
       In insert mode, the existing text is unchanged.
 - [ ] No stack-specific commands in `CONTRIBUTING.md`.
-- [ ] `.cuevik/config.json` has the config schema's current `schemaVersion`, `backlogModel`
-      `epic-grouped`, and a `boardState` that matches what happened: `none` has neither `project`
+- [ ] `.cuevik/config.json` has the config schema's current `schemaVersion`, `origin`
+      `initiated`, `backlogModel` `epic-grouped`, and a `boardState` that matches what happened: `none` has neither `project`
       nor `missing`; `configured` has `project` and no `missing`; `partial` has `project` and a
       non-empty `missing`. The PR body says why for `none` and `partial`.
 - [ ] With a board recorded, `project` names the board that is linked to this repo (unless
