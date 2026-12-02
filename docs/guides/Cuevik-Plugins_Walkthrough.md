@@ -451,11 +451,13 @@ It starts with a progress line, one cell per step, such as `██░░░░�
 
 <!-- gen:cmd-cuevik-start-cleanup -->
 
-**Status:** Available  ·  **Branch:** none  ·  **PR to:** none  ·  **Writes:** Deletes merged local `init/*` branches  ·  **You:** Confirm the list
+**Status:** Available  ·  **Branch:** none  ·  **PR to:** none  ·  **Writes:** Deletes merged local `init/*` branches; after `09`, can relax the `main` ruleset  ·  **You:** Confirm the list; keep or relax the ruleset
 
 <!-- /gen:cmd-cuevik-start-cleanup -->
 
 Deletes the local `init/*` branches whose PR is merged. It skips and reports any that are not merged, or that have local commits the PR never got, and lists what it will delete and asks first. Once `09-finalize` is merged it also records the End date of the last story and of the initiation epic on the board, if the repo has one. Run it any time, typically after `09-finalize` merges. GitHub has already deleted the remote branches.
+
+Once `09-finalize` is merged it also offers to relax the `main` ruleset that `00-bootstrap` set up. The ruleset's `init-order` check has nothing left to gate, but its up-to-date rule still makes every PR catch up with `main` before it merges, which costs a CI re-run each time another PR merges first. `Keep` (recommended) changes nothing; `Relax` drops the check and the up-to-date rule, and keeps the PR requirement and the bans on direct push, deletion and force-push.
 
 ### express
 
@@ -786,7 +788,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 9. In `
 |---|---|---|---|---|
 | `/cuevik-start:init` | The lane's | `main` | Nothing itself; the lane it runs writes its own files | Answer its questions, then the lane's |
 | `/cuevik-start:status` | — | — | Nothing (report only) | Read the report |
-| `/cuevik-start:cleanup` | — | — | Deletes merged local `init/*` branches | Confirm the list |
+| `/cuevik-start:cleanup` | — | — | Deletes merged local `init/*` branches; after `09`, can relax the `main` ruleset | Confirm the list; keep or relax the ruleset |
 | `/cuevik-start:express` | `init/express` | `main` | Governance files, `PRODUCT.md`, `PRD.md`, `BACKLOG.md`, issues | Interviews, approve, review and merge |
 | `/cuevik-start:adopt` | `init/adopt` | `main` | `.cuevik/`, `PRODUCT.md`, `ARCHITECTURE.md`, `TECH-STACK.md`, tooling layer in `CONTRIBUTING.md` | Interviews, approve, review and merge |
 | `/cuevik-start:migrate` | `init/migrate` | `main` | The two `.cuevik/` files, and the merge-order workflow if the repo has one | Approve, review and merge |

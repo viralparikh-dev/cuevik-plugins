@@ -24,6 +24,10 @@ Layers written later, never here:
   up-to-date `main`.
 - A change is final only when its PR is merged to `main`. Branch content is a draft.
 - GitHub deletes a PR's branch when the PR merges (the repo's auto-delete head branches setting).
+- `main` is protected by the `cuevik-init-main` ruleset: no direct push, deletion or force-push,
+  and a PR merges only when it is up to date with `main` and its `init-order` check passes. That
+  check gates `init/*` branches only; every other PR passes it. Once initiation is complete,
+  `/cuevik-start:cleanup` offers to drop the check and the up-to-date rule.
 
 ## Commit convention
 
