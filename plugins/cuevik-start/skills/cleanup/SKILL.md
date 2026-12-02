@@ -67,7 +67,9 @@ not complete yet.
 ## 3. The initiation ruleset
 
 Only when `merged:` in `== last_step` is a date: initiation is complete, so no `init/*` PR is left
-for the `init-order` check to gate. Otherwise skip this section silently.
+for the `init-order` check to gate. Otherwise skip this section silently. Skip it silently too when
+`.cuevik/config.json` has `codeHost.kind` `azure-devops`: the ruleset is a GitHub one, and only
+`00-bootstrap` and `express` set it up (`adopt` adds none).
 
 `00-bootstrap` set up the `cuevik-init-main` ruleset on `main` (`references/ruleset-main.json`). It
 requires the `init-order` check and a branch that is up to date with `main` (`strict`). After
@@ -75,7 +77,8 @@ initiation the check passes every PR, but the up-to-date rule still applies to e
 several issues in flight, each merge makes the others update their branch and re-run CI. That is
 also a safety property: each PR is checked against the latest `main`.
 
-1. Find it: `gh api repos/<owner>/<repo>/rulesets --jq '.[] | select(.name=="cuevik-init-main") |
+1. `<owner>/<repo>` is `gh repo view --json nameWithOwner --jq .nameWithOwner`. Find the ruleset:
+   `gh api repos/<owner>/<repo>/rulesets --jq '.[] | select(.name=="cuevik-init-main") |
    .id'`. No line: skip this section, saying the ruleset is not there. Then read it:
    `gh api repos/<owner>/<repo>/rulesets/<id>`. Its `required_status_checks` rule no longer lists
    `init-order`: it was relaxed before; skip silently.

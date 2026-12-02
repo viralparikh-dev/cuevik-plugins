@@ -479,6 +479,42 @@ score cites it.
    files (`02-review.md`, `design-*.md`). Should this plan be split the same way before it is
    merged?
 
+## Implementation notes (found while building)
+
+Decided while building, where the plan left a choice open or the build showed it was needed:
+
+- **Delivery.** One branch and one PR, one commit per proposal, as the user chose. The bumps
+  collapse to `cuevik-start` 0.9.0, `cuevik-ship` 0.9.0, `cuevik-docs` 0.7.0 and `cuevik-deck`
+  0.5.1.
+- **P1.** Ship-only, the plan's recommendation; open question 3 was not answered. Ship uses its
+  own checklist whenever the team has not filled in `CONTRIBUTING.md`'s development-phase section,
+  including before `09` and on Express repos, not only after `09`.
+- **P3.** The built-in `code-review` skill, the plan's suggestion; open question 6 was not
+  answered.
+  - **This may break a workflow:** a session that has only the `code-review` plugin, or a Claude
+    Code release without the built-in skill, now stops at 07 §1 before building.
+  - The version history says so.
+- **P5.** `Keep` is the default, the plan's recommendation; open question 4 was not answered.
+  - The ruleset change is written in the `cleanup` skill's text, not in `cleanup.sh` as the plan
+    listed, so no script or test changed.
+  - The `--jq` transform was run only on synthetic JSON, through `gh`'s built-in jq, never on a
+    real ruleset.
+  - Moving it into the script, as the last releases did with fixed rules, is a follow-up if
+    wanted.
+  - The permanent `CONTRIBUTING.md` bullet is worded so that it stays true after `Relax`.
+- **P6.**
+  - In 05, the §8 sign-offs are now asked before the combined approval, and asked again for any
+    item a revision changes.
+  - `cuevik-docs:update` has three options, not four: it has no `Draft` state.
+- **P7.** The repo-release history has no row for `cuevik-ship` 0.8.0 (#83), so the change is
+  noted at the start of the 0.9.0 row.
+- **Checks.**
+  - All Python checks and `claude plugin validate` pass.
+  - `build_docs.py --verify-built` passed, but on Windows against a Windows build. Its library
+    versions match the CI pins (Python 3.14 here, 3.12 in CI), so the Linux `guides` job is
+    unverified until CI runs it.
+  - No shell script changed. The `jq` tests first run in CI.
+
 ## 8. Proposed order
 
 One PR each, in this order. P1 and P3 can share one `cuevik-ship` PR and one bump.
