@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Tidies up after cuevik-start. Deletes the local init/* branches whose step PR is merged (GitHub already deleted the remote ones), skipping and reporting any that are not, and once 09-finalize is merged records the End date of the last initiation story and of the initiation epic on the board. Lists everything and asks first. Run it in the project folder, any time, typically after 09-finalize merges.
+description: Tidies up after cuevik-start. Deletes the local init/* branches whose step PR is merged (GitHub already deleted the remote ones), skipping and reporting any that are not, and once 09-finalize is merged records the End date of the last initiation story and of the initiation epic on the board and offers to relax the initiation ruleset on main. Lists everything and asks first. Run it in the project folder, any time, typically after 09-finalize merges.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,8 @@ disable-model-invocation: true
 
 Tidies the operator's machine and the board after initiation. It deletes only **local**
 branches, never a remote branch, a file, a commit or an issue, and changes nothing until the
-operator says yes. The current folder is the project repo. It takes no arguments. Run every
+operator says yes. The one change it can make to the repo's settings, relaxing the initiation
+ruleset (§3), needs its own choice. The current folder is the project repo. It takes no arguments. Run every
 command through the Bash tool.
 
 Load `${CLAUDE_PLUGIN_ROOT}/references/steps.yml` (which step is last) and, for the board update,
@@ -63,14 +64,52 @@ not complete yet.
 3. Look them up as runner §7 says. An item already showing that End date needs no change. A missing
    field or item: skip and report.
 
-## 3. Confirm, then act
+## 3. The initiation ruleset
+
+Only when `merged:` in `== last_step` is a date: initiation is complete, so no `init/*` PR is left
+for the `init-order` check to gate. Otherwise skip this section silently. Skip it silently too when
+`.cuevik/config.json` has `codeHost.kind` `azure-devops`: the ruleset is a GitHub one, and only
+`00-bootstrap` and `express` set it up (`adopt` adds none).
+
+`00-bootstrap` set up the `cuevik-init-main` ruleset on `main` (`references/ruleset-main.json`). It
+requires the `init-order` check and a branch that is up to date with `main` (`strict`). After
+initiation the check passes every PR, but the up-to-date rule still applies to every PR: with
+several issues in flight, each merge makes the others update their branch and re-run CI. That is
+also a safety property: each PR is checked against the latest `main`.
+
+1. `<owner>/<repo>` is `gh repo view --json nameWithOwner --jq .nameWithOwner`. Find the ruleset:
+   `gh api repos/<owner>/<repo>/rulesets --jq '.[] | select(.name=="cuevik-init-main") |
+   .id'`. No line: skip this section, saying the ruleset is not there. Then read it:
+   `gh api repos/<owner>/<repo>/rulesets/<id>`. Its `required_status_checks` rule no longer lists
+   `init-order`: it was relaxed before; skip silently.
+2. Print what the rule does, then ask `Keep the up-to-date rule on main?` with `Keep (Recommended)`
+   (nothing changes) and `Relax` (drop the `init-order` check; when no other check is left in that
+   rule, drop the rule and its up-to-date policy with it). A required check the team added keeps
+   its rule and its `strict` setting: they are the team's, so say which were kept.
+3. `Relax` adds one change to the §4 plan, with its commands:
+
+   ```sh
+   gh api repos/<owner>/<repo>/rulesets/<id> --jq '{name, target, enforcement, conditions, bypass_actors,
+     rules: [.rules[] | if .type == "required_status_checks"
+       then .parameters.required_status_checks |= map(select(.context != "init-order")) else . end
+       | select(.type != "required_status_checks" or (.parameters.required_status_checks | length) > 0)]}' > <tmp>/ruleset.json
+   gh api -X PUT repos/<owner>/<repo>/rulesets/<id> --input <tmp>/ruleset.json
+   ```
+
+   Pull requests, and the bans on direct push, deletion and force-push, stay. The
+   `.github/workflows/cuevik-init-order.yml` file stays too: it passes every non-`init/*` PR.
+   Removing it is an ordinary PR the operator may open. A failed call never stops cleanup: report
+   GitHub's error (admin rights are needed) and carry on.
+
+## 4. Confirm, then act
 
 Print one plan: the branches to delete (with their PR numbers), any `git checkout main`, the End
-date updates with their commands in a fenced `sh` block, and every skipped item with its reason.
-Nothing to do: say so and stop.
+date updates and, after `Relax`, the ruleset change, with their commands in a fenced `sh` block,
+and every skipped item with its reason. Nothing to do: say so and stop.
 
 Ask once: `Delete <N> local branches and set <M> End dates? For more details, review my Plan that
-I articulated above.` (`Yes` / `No, stop`). Only `Yes` acts.
+I articulated above.` (`Yes` / `No, stop`), naming the ruleset change too when there is one. Only
+`Yes` acts.
 
 Then, in plan order, delete the branches with one call:
 
@@ -83,7 +122,7 @@ It deletes each branch only if it is still safe at that moment, and stops at the
 anything by another command. Never run `git branch -D` yourself. Then the board updates: a failed
 board update never stops cleanup; report it and carry on.
 
-## 4. Report
+## 5. Report
 
 One short summary: branches deleted, branches skipped with why, End dates set or skipped, remote
 `init/*` branches left on GitHub. End with: `Revise a document any time with /cuevik-docs:update

@@ -1,6 +1,6 @@
 # Cuevik Plugins — Walkthrough
 
-**Plugins:** cuevik-start 0.10.1, cuevik-ship 0.13.1, cuevik-docs 0.6.3, cuevik-deck 0.5.0  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.11.0, cuevik-ship 0.14.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.
 
@@ -13,7 +13,7 @@ Small teams and solo developers. On a team this size, one person is usually the 
 - **Roles, not people.** Every document has an owner role and reviewer roles: the Product Owner owns what gets built, and the Architect owns how. They are hats, not accounts. One person can hold all of them.
 - **Self-review is the approval.** GitHub does not let you approve your own PR, and on any host an approval from yourself proves little. When you hold every role, your own review is the gate: wait a few hours (ideally a day), read the PR against its reviewer checklist, then merge. Change hats on purpose.
 - **Nothing happens without a yes.** Before a command creates a branch, writes a file, files an issue or pushes, it shows what it checked and waits for your explicit `yes`.
-- **One step, one session, one PR.** Run each command in a new Claude Code session. Each step works on its own branch and opens one PR. Nothing is committed to `main` directly.
+- **One step, one session, one PR.** Run each command in a new Claude Code session. The exceptions: `04-tech-stack` may run in the same session as `03-architecture` (still two PRs), and `express` and `adopt` do several steps' work in one session. Each step works on its own branch and opens one PR. Nothing is committed to `main` directly.
 - **Merged means final.** A document or a step counts only once its PR is merged.
 
 ---
@@ -75,9 +75,10 @@ Install, in Claude Code:
 /plugin marketplace add viralparikh-dev/cuevik-plugins
 /plugin install cuevik-start@cuevik-plugins
 /plugin install cuevik-ship@cuevik-plugins
+/plugin install cuevik-deck@cuevik-plugins
 ```
 
-`cuevik-docs` installs with them, because both depend on it. `cuevik-start` also installs `superpowers` from the official Claude marketplace (the first line): `01-product-concept` uses its brainstorming skill. Skip that line if `/plugin marketplace list` already shows `claude-plugins-official`. The marketplace repository is private for now, so you need read access to it.
+`cuevik-deck` stands alone: install it only for kickoff decks. `cuevik-docs` installs with the first two, because both depend on it. `cuevik-start` also installs `superpowers` from the official Claude marketplace (the first line): `01-product-concept` uses its brainstorming skill. Skip that line if `/plugin marketplace list` already shows `claude-plugins-official`. The marketplace repository is private for now, so you need read access to it.
 
 What each setup needs on your machine:
 
@@ -451,11 +452,13 @@ It starts with a progress line, one cell per step, such as `██░░░░�
 
 <!-- gen:cmd-cuevik-start-cleanup -->
 
-**Status:** Available  ·  **Branch:** none  ·  **PR to:** none  ·  **Writes:** Deletes merged local `init/*` branches  ·  **You:** Confirm the list
+**Status:** Available  ·  **Branch:** none  ·  **PR to:** none  ·  **Writes:** Deletes merged local `init/*` branches; after `09`, can relax the `main` ruleset  ·  **You:** Confirm the list; keep or relax the ruleset
 
 <!-- /gen:cmd-cuevik-start-cleanup -->
 
 Deletes the local `init/*` branches whose PR is merged. It skips and reports any that are not merged, or that have local commits the PR never got, and lists what it will delete and asks first. Once `09-finalize` is merged it also records the End date of the last story and of the initiation epic on the board, if the repo has one. Run it any time, typically after `09-finalize` merges. GitHub has already deleted the remote branches.
+
+Once `09-finalize` is merged it also offers to relax the `main` ruleset that `00-bootstrap` set up. The ruleset's `init-order` check has nothing left to gate, but its up-to-date rule still makes every PR catch up with `main` before it merges, which costs a CI re-run each time another PR merges first. `Keep` (recommended) changes nothing; `Relax` drops the check and the up-to-date rule, and keeps the PR requirement and the bans on direct push, deletion and force-push.
 
 ### express
 
@@ -630,7 +633,7 @@ Turns the spec into `plan.md`: a dependency-ordered task list that a fresh sessi
 
 <!-- /gen:cmd-cuevik-ship-07-execute-plan -->
 
-Builds the plan on a code branch cut from `main`, reading `plan.md` from the issue branch. Before it pushes, it runs a mandatory code review: the PR goes up only when the review is clean or every finding is recorded as a deviation. It then opens the code PR to `main`, on GitHub or Azure Repos. That PR carries only the code, so no `docs/ship/` file reaches `main`. Its last line closes the story: `Closes #n` on GitHub issues, `Fixes AB#n` on Azure Boards. On Azure Repos the PR is also linked to the work item, which moves when the PR completes with *Complete associated work items* ticked. The final References refresh happens here.
+Builds the plan on a code branch cut from `main`, reading `plan.md` from the issue branch. Before it pushes, it runs a mandatory code review with Claude Code's built-in `code-review` skill: the PR goes up only when the review is clean or every finding is recorded as a deviation. It checks for that skill before building anything, and stops if Claude Code does not have it. It then opens the code PR to `main`, on GitHub or Azure Repos. That PR carries only the code, so no `docs/ship/` file reaches `main`. Its last line closes the story: `Closes #n` on GitHub issues, `Fixes AB#n` on Azure Boards. On Azure Repos the PR is also linked to the work item, which moves when the PR completes with *Complete associated work items* ticked. The final References refresh happens here.
 
 ### cleanup
 
@@ -786,7 +789,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 9. In `
 |---|---|---|---|---|
 | `/cuevik-start:init` | The lane's | `main` | Nothing itself; the lane it runs writes its own files | Answer its questions, then the lane's |
 | `/cuevik-start:status` | — | — | Nothing (report only) | Read the report |
-| `/cuevik-start:cleanup` | — | — | Deletes merged local `init/*` branches | Confirm the list |
+| `/cuevik-start:cleanup` | — | — | Deletes merged local `init/*` branches; after `09`, can relax the `main` ruleset | Confirm the list; keep or relax the ruleset |
 | `/cuevik-start:express` | `init/express` | `main` | Governance files, `PRODUCT.md`, `PRD.md`, `BACKLOG.md`, issues | Interviews, approve, review and merge |
 | `/cuevik-start:adopt` | `init/adopt` | `main` | `.cuevik/`, `PRODUCT.md`, `ARCHITECTURE.md`, `TECH-STACK.md`, tooling layer in `CONTRIBUTING.md` | Interviews, approve, review and merge |
 | `/cuevik-start:migrate` | `init/migrate` | `main` | The two `.cuevik/` files, and the merge-order workflow if the repo has one | Approve, review and merge |
@@ -857,7 +860,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 | `.cuevik/config.json is schemaVersion <n>` | The settings are older than the current plugins. Run `/cuevik-start:migrate` and merge its PR. |
 | A setup PR is already open | Merge it, or close it and delete its branch, then re-run. |
 | The board needs a single-select field named `Status` | Add that field to the board, choose another board, or choose no board. |
-| You asked for a second step in the same session | One step per session. Start a new session for the next step. |
+| You asked for a second step in the same session | One step per session (`04-tech-stack` may follow `03-architecture` in the same one). Start a new session for the next step. |
 
 ---
 
@@ -878,6 +881,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.0 | 2026-12-01 | From the 2026-12-01 plugins review. `cuevik-ship` 0.14.0: after initiation it uses its own self-review checklist (`09-finalize` removes the one in `CONTRIBUTING.md`) until the team writes its review rules; `07-execute-plan` names Claude Code's built-in `code-review` skill and stops before building without it (a session with only the `code-review` plugin now stops there); `04`–`06` approve the work file and open its PR in one question. `cuevik-docs` 0.7.0: `update` asks the same single question. `cuevik-start` 0.11.0: the README links `TEST-STRATEGY.md` and `CONTRIBUTING.md`; ARCHITECTURE decisions get an Alternatives rejected column; `CONTRIBUTING.md` states the `main` ruleset, and `cleanup` offers to relax it once initiation is complete. `cuevik-deck` 0.5.1: the questionnaire asks at most four questions per call, and open questions in chat |
 | 0.13.0 | 2026-12-01 | `cuevik-start` 0.10.0 and `cuevik-ship` 0.13.0: stories can live in Azure DevOps Boards (read-only) and code in Azure Repos, as well as on GitHub. New `init` in both plugins, `adopt` for existing projects and `ready` for the Product Owner. Config contract version 7: run `/cuevik-start:migrate` on older repos. The guides are rewritten as an overview and a walkthrough |
 | 0.8.0 | 2026-11-12 | `cuevik-start` 0.8.0 and `cuevik-ship` 0.7.0: more of the fixed rules run as bash scripts that ship with the plugins instead of being worked out command by command in the session. `cuevik-start`'s `cleanup` decides which branches are safe to delete and deletes only those. `cuevik-ship` checks every gate (previous step merged, work file approved, right folder, no open PR), refreshes the References block in the issue, and runs `cleanup`. The commands and the rules are unchanged except for one difference: `cuevik-ship`'s `cleanup` refuses the whole cleanup, not just the worktree, when the worktree has uncommitted work. Guides and CI: the committed HTML and PDFs are rebuilt and compared in CI, and plugin prose no longer states a contract's schema version (0.7.1, 0.6.2) |
 | 0.7.0 | 2026-11-12 | `cuevik-start` 0.7.0: `status` and the check that lets a step start are worked out by a bash script that ships with the plugin, in one run, instead of being worked out command by command in the session. The report and the rules are unchanged. It needs a bash shell: on Windows, Git for Windows. `cuevik-start` and `cuevik-ship` 0.6.1 (earlier): both read the board through one shared set of operations, and a `cuevik-start` step in a cloud session now skips the board instead of failing on it |

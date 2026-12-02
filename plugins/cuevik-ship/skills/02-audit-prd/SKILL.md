@@ -131,7 +131,8 @@ open it (`branches.md`, PRs): title `docs(prd): <idea title> (#<n>)`. Body:
 - **Change set** — the approved table with the final `PRD-NNN` numbers.
 - **Downstream** — each document named in §5, changed here or follow-up.
 - **Audit** — findings fixed here, and **Pre-existing findings**.
-- **Self-review** — the checklist from `CONTRIBUTING.md`, ticked against the diff.
+- **Self-review** — the checklist `process.md` (Self-review) names for this repo, ticked against
+  the diff.
 - **Ratification record** — exactly this block, read by `03-create-backlog`:
 
   ````markdown

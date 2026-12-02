@@ -51,9 +51,9 @@ whitebox or sequence diagram is preferred.]
 [Structural choices — layering, sync vs async, service boundaries — each with
 rationale. Technology selection lives in TECH-STACK.md.]
 
-| Decision | Choice | Rationale |
-| --- | --- | --- |
-| [the decision point] | [what was chosen] | [why — what it buys, what it trades] |
+| Decision | Choice | Alternatives rejected | Rationale |
+| --- | --- | --- | --- |
+| [the decision point] | [what was chosen] | [each option not chosen, and why it lost] | [why — what it buys, what it trades] |
 
 ## 5. Implementation Conventions
 

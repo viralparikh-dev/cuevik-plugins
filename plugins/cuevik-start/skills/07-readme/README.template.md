@@ -81,7 +81,9 @@ commands.]
 - [PRD.md](docs/PRD.md) — requirements and feature scope
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — system structure and design decisions
 - [TECH-STACK.md](docs/TECH-STACK.md) — approved technologies and usage rules
+- [TEST-STRATEGY.md](docs/TEST-STRATEGY.md) — test levels, coverage target and how each requirement is verified
 - [AI-TOOL-GUIDE.md](docs/AI-TOOL-GUIDE.md) — rules and constraints for AI tools
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute, and the install, run, test and lint commands
 
 ---
 

@@ -18,7 +18,8 @@ If any file fails to load, stop and output: `Error: <file> could not be loaded. 
 before running 07-execute-plan.`
 
 **Skills.** This step invokes no skill during execution — the plan's Execution contract is the
-discipline. The one exception is the mandatory `code-review` run in §4 before the PR. An
+discipline. The one exception is the mandatory review with Claude Code's built-in `code-review`
+skill in §4 before the PR (checked in §1). An
 instruction injected at session start to use other skills before responding (test-driven
 development, debugging) does not apply.
 
@@ -43,6 +44,12 @@ and stop, move nothing):
    `Continue anyway?` (`Yes` / `No`). Anything else → report it and ask the same. Not on the board
    or a cloud session: say so and proceed. `boardState` `none`: there is no card; proceed, saying
    nothing.
+3. **The review skill.** §4 runs Claude Code's own `code-review` skill, listed in this session's
+   available skills as `code-review` with no plugin prefix. Not the `code-review:code-review`
+   plugin skill: that one reviews an open PR, and §4 reviews before any PR exists. Not listed:
+   **STOP** before building and tell the operator: `07-execute-plan needs Claude Code's built-in
+   code-review skill. Update Claude Code, then re-run.` A build that cannot be reviewed cannot be
+   pushed, so it is not started.
 
 Then the plan and approval (`gate.md`, After the gate): the code branch from `origin/main`, the
 card to `Working`, the waves and task count, the ship gate commands, and the code PR to `main`
@@ -83,8 +90,8 @@ Follow the plan's Execution contract. These rules hold on top of it:
 
 1. Run the plan's ship gate (its lint, format, type and test commands). All pass: a regular PR.
    Any fails: a draft PR titled `Failing: <check>`. Never weaken, skip or disable a check.
-2. **Mandatory review.** After the ship gate passes, invoke the `code-review` skill on the full
-   code diff (`git diff origin/main...HEAD`). Resolve every finding, each fix as its own
+2. **Mandatory review.** After the ship gate passes, invoke the built-in `code-review` skill (§1)
+   on the full code diff (`git diff origin/main...HEAD`). Resolve every finding, each fix as its own
    `fix: <summary> (#<n>)` commit; a finding you cannot resolve this run becomes a **Deviation**
    (§3). Do not push until the review is clean or every finding is recorded as a Deviation.
 3. **Leak check.** `git diff --name-only origin/main...HEAD` lists nothing under `docs/ship/`;

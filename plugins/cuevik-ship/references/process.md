@@ -46,9 +46,28 @@ cold session cannot act on is not finished. Never invoke the next step; end by n
 ## Gate
 
 Every step checks that the previous step's PR is **merged** before doing anything, and that its
-artifact reads `**Status:** Approved` (`references/gate.md`). An open PR does not count. Solo:
-GitHub does not let an author approve their own PR, so the self-review checklist in
-`CONTRIBUTING.md` is the approval, and merging is the operator's act.
+artifact reads `**Status:** Approved` (`references/gate.md`). An open PR does not count. Merging
+is the operator's act.
+
+## Self-review
+
+GitHub does not let an author approve their own PR, and on any host an approval from yourself
+proves little, so when one person holds every role a checklist is the approval. Which one depends on `CONTRIBUTING.md` on `origin/main`:
+
+| `CONTRIBUTING.md` holds | The approval for a ship PR |
+| --- | --- |
+| A `DEVELOPMENT-PHASE-GOVERNANCE` block the team has filled in (its `09-finalize` note, "Fill this section in and remove this note", is gone) | The team's review rules in that block |
+| Anything else: the `INITIATION-ONLY` fence (initiation, or an Express repo), the unchanged `09-finalize` note, or neither | The checklist below. The fence's own checklist covers `init/*` PRs only |
+
+```markdown
+- [ ] Fresh eyes: some time, ideally a few hours, has passed since the change was written.
+- [ ] The diff holds only what the step's approved work file (or, for 02, the approved change
+      set) asks for.
+- [ ] No document this change relies on changed on `main` after the branch was cut; if one did,
+      the change was redone against it.
+- [ ] Nothing was pushed to `main` directly, and the PR says `Refs #<n>` (`Closes #<n>` in 07
+      only).
+```
 
 ## Artifacts
 
@@ -87,6 +106,17 @@ Each artifact (`brainstorm.md`, `intent.md`, `spec.md`, `plan.md`) opens with th
   mark none `(Recommended)`.
 - Every write to GitHub that others see (an issue, a label, a comment, a board card, a push, a
   PR) is listed and confirmed first, unless the step's plan approval already listed it.
+- **Approve and open the PR** (04, 05, 06). Approving the work file and pushing it are one
+  question, not two: show the file, then ask `Approve <file> and open its PR?`:
+
+  | Option | Status | Then |
+  | --- | --- | --- |
+  | `Yes, open the PR` | `Approved` | commit, push, open the PR |
+  | `Approve, don't push` | `Approved` | commit only; a later run of the step offers the push again |
+  | `Push as draft` | stays `Draft` | commit and push, no PR; a later run resumes it |
+  | `No, revise` | stays `Draft` | nothing is committed; revise and ask again |
+
+  Only the first two set `Approved`, and only the first and third reach GitHub.
 
 ## Skills
 

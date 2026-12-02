@@ -80,8 +80,8 @@ Act as the document's `owner` role (lens below) and read its `upstream` document
    or another adapter already in the repo) may change in the same PR to stay in sync, or a new
    adapter may be added for a new tool. An adapter holds a pointer to the guide plus
    tool-specific settings, never a copy of a shared rule.
-7. Show only the changed sections as before / after and ask `Write these changes?` (`Yes` /
-   `No`). On `No`, ask what to change and show it again.
+7. Show only the changed sections as before / after. They are approved together with the PR, in
+   one question, once the downstream checklist is shown (§6).
 
 ### Role lens
 
@@ -110,17 +110,20 @@ Show the list. It goes into the PR body (below), not into a file.
 
 ## 6. Commit, push, PR
 
-1. `git add <path>` (plus any adapter from §4.6), then
+1. Ask `Write these changes and open the PR?` with `Yes, open the PR` (commit, push, open the
+   PR), `Commit, don't push` (commit only; a later run reuses the branch, §3) and `No, revise`
+   (ask what to change, show it again, then ask again). Nothing is committed before an answer
+   other than `No, revise`.
+2. `git add <path>` (plus any adapter from §4.6), then
    `git commit -m "docs: update <file name> — <one-line summary>"`. Never commit to `main`.
-2. Ask `Push docs/update/<slug> and open the PR?` (`Yes` / `No`). Only `Yes` pushes:
-   `git push -u origin docs/update/<slug>`, then:
+3. Only `Yes, open the PR` pushes: `git push -u origin docs/update/<slug>`, then:
 
    ```sh
    gh pr create --base main --head docs/update/<slug> \
      --title "docs: update <file name> — <summary>" --body "<body>"
    ```
 
-3. Body:
+4. Body:
 
    ```markdown
    ## What changed and why

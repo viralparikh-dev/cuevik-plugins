@@ -72,7 +72,7 @@ exception (`references/templates.md`): no metadata block and no references table
 6. **Run Tests** — scaffolded: the test command from the same layer, verbatim. Docs-first: a
    pointer only.
 7. **Project Structure** — every top-level folder with a one-line purpose.
-8. **Further Reading** — the template's four links, unchanged.
+8. **Further Reading** — the template's six links, unchanged.
 
 The footer's `Last updated` is today and `Maintainer` is the document's owner from the lineage.
 
@@ -138,7 +138,7 @@ Follow runner §6. Besides the `prSummary` and the reviewer checklist below, add
 Before approving the PR, verify every item. An unchecked item is a reason to request changes.
 
 - [ ] Output matches the template — tagline and badge row directly under the H1, all eight
-      sections in order, **Further Reading** with its four links; no top-level section added or
+      sections in order, **Further Reading** with its six links; no top-level section added or
       removed, and no `[placeholder]` left unfilled.
 - [ ] The tagline is the `PRODUCT.md` §1 Vision line verbatim, and the badge row covers the core
       stack (no separate badge for a platform-provided runtime).

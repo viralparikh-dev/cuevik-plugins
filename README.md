@@ -6,10 +6,10 @@ Cuevik Plugins turn project delivery into a sequence of numbered steps, each one
 
 | Plugin | Use it to | Version |
 | --- | --- | --- |
-| `cuevik-start` | Take an empty repo to a clean, governed, build-ready state: contributing rules, product concept, PRD, architecture, tech stack, test strategy, AI tool guide, README and backlog; the lean `express` path for an MVP; or `adopt` for an existing repo (GitHub or Azure Repos, stories in GitHub or Azure DevOps Boards). `init` picks the right one | 0.10.1 |
-| `cuevik-ship` | Ship one issue at a time: brainstorm → requirements → backlog → intent → spec → plan → code PR. `init` sets up a developer's machine; `ready` checks a story before development | 0.13.1 |
-| `cuevik-docs` | Audit source-of-truth docs for drift and update them through a PR. `cuevik-start` and `cuevik-ship` depend on it | 0.6.3 |
-| `cuevik-deck` | Turn a Statement of Work into a project kickoff deck: discovery questionnaire → reviewed brief → PowerPoint, Google Slides or Claude Design Slides. Standalone, no repo | 0.5.0 |
+| `cuevik-start` | Take an empty repo to a clean, governed, build-ready state: contributing rules, product concept, PRD, architecture, tech stack, test strategy, AI tool guide, README and backlog; the lean `express` path for an MVP; or `adopt` for an existing repo (GitHub or Azure Repos, stories in GitHub or Azure DevOps Boards). `init` picks the right one | 0.11.0 |
+| `cuevik-ship` | Ship one issue at a time: brainstorm → requirements → backlog → intent → spec → plan → code PR. `init` sets up a developer's machine; `ready` checks a story before development | 0.14.0 |
+| `cuevik-docs` | Audit source-of-truth docs for drift and update them through a PR. `cuevik-start` and `cuevik-ship` depend on it | 0.7.0 |
+| `cuevik-deck` | Turn a Statement of Work into a project kickoff deck: discovery questionnaire → reviewed brief → PowerPoint, Google Slides or Claude Design Slides. Standalone, no repo | 0.5.1 |
 
 ## Start here
 
@@ -39,7 +39,10 @@ In Claude Code:
 /plugin marketplace add viralparikh-dev/cuevik-plugins
 /plugin install cuevik-start@cuevik-plugins
 /plugin install cuevik-ship@cuevik-plugins
+/plugin install cuevik-deck@cuevik-plugins
 ```
+
+`cuevik-docs` installs with either of the first two. `cuevik-deck` stands alone: install it only for kickoff decks.
 
 ## Versioning
 
@@ -50,6 +53,10 @@ CI enforces the bump on every pull request (`scripts/check-version-bump.py`): Cl
 The repository git tag (`vX.Y.Z`) marks a repo-wide release milestone — the state of the whole marketplace at a point in time — not an assertion that every plugin is at that number. The Version column in the plugin table above lists each plugin's current `plugin.json` version.
 
 Cutting a release: the plugins are already bumped, one pull request at a time. Check that the Version column in the plugin table and the guides match each `plugin.json` (`python docs/guides/build_docs.py --release`), then tag the repo.
+
+## Checks
+
+CI runs the checks in `.github/workflows/checks.yml`. To run them locally you need Python with `scripts/requirements.txt`, and `jq` for the shell tests (`scripts/test-*.sh`): their `gh` stub runs each `--jq` expression through it.
 
 ## License
 
