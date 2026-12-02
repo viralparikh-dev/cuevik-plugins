@@ -103,7 +103,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.11.0, cuevik-ship 0.15.1, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
+</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.11.1, cuevik-ship 0.15.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
 
 
 <nav class="toc"><div class="ttl">Contents</div><ul>
@@ -1381,9 +1381,14 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 </thead>
 <tbody>
 <tr>
+<td class="nw">0.15.2</td>
+<td class="nw">2026-12-02</td>
+<td><code>cuevik-ship</code> 0.15.2: <code>04-plan-intent</code> resumed on a bug, a refactor or a split story (its <code>.../issue</code> branch made by <code>04</code> itself) no longer stops asking for an <code>Epic:</code> line or <code>story</code> label. The gate now takes a merged <code>01-brainstorm</code> PR, not the issue branch, as the sign that a story came through <code>03</code></td>
+</tr>
+<tr>
 <td class="nw">0.15.1</td>
 <td class="nw">2026-12-02</td>
-<td><code>cuevik-ship</code> 0.15.1: <code>04-plan-intent</code> resumed on a bug, a refactor or a split story (its <code>.../issue</code> branch made by <code>04</code> itself) no longer stops asking for an <code>Epic:</code> line or <code>story</code> label. The gate now takes a merged <code>01-brainstorm</code> PR, not the issue branch, as the sign that a story came through <code>03</code></td>
+<td><code>cuevik-ship</code> 0.15.1: on a GitHub project set up by <code>adopt</code>, whose stories carry no <code>story</code> label, <code>init</code> lists the open issues not labelled <code>epic</code> and suggests <code>04-plan-intent</code> for the first, instead of reporting no stories. <code>cuevik-start</code> 0.11.1: the tracker contract it ships says <code>list</code> may leave out <code>--label</code> on GitHub when <code>--search</code> is given</td>
 </tr>
 <tr>
 <td class="nw">0.15.0</td>

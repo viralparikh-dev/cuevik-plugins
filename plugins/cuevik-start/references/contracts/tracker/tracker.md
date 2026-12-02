@@ -72,6 +72,6 @@ read it with the board core).
 | `tracker.auth` | `auth` | exit 0 when signed in; otherwise stderr says how to sign in |
 
 `<id>` is `41`, `#41`, `AB#41` or the item's URL. On Azure Boards `item.list` takes `--label` as
-a role (`story`) and ignores `--search` (GitHub search syntax). `--replace` moves an item that already has a parent; use
+a role (`story`) and ignores `--search` (GitHub search syntax). On GitHub `--label` may be left out when `--search` is given. `--replace` moves an item that already has a parent; use
 it only on the operator's yes. Labels and issue types are created by the caller before first use
 (`gh label create`, the caller's own rules); `tracker.sh` never creates them.
