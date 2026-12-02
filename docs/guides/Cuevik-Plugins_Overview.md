@@ -2,7 +2,7 @@
 
 **Plugins:** Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck  ·  **Author:** Viral Parikh
 
-Claude Code plugins that take a software project, new or already running, from setup to delivered work. Claude drafts each document and change, and a person approves it before it counts.
+Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to merged code. Claude drafts each document and change, and a person approves it before it counts.
 
 ---
 
@@ -24,6 +24,30 @@ Keep the documents that define the project honest: audit them for gaps, contradi
 
 Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.
 
+## How it helps your team
+
+### Decisions before code
+
+An AI assistant writes code from whatever it is given. Here setup writes down and approves the decisions first: the product concept, and the requirements, architecture and tech stack that its lane covers. Every later step reads them, so the code follows decisions the team signed off.
+
+### A person approves every change
+
+Claude drafts. Nothing is filed, committed or pushed without an explicit yes, and every document and code change lands through a reviewed PR. The code PR also gets a mandatory code review before it goes up.
+
+### One rulebook for every AI assistant
+
+The full setup writes the project's AI coding rules once, plus the instruction file each assistant the team uses reads, so every assistant works to the same conventions, tests and boundaries.
+
+### A story you can trace to its code
+
+Each story moves through intent, design, plan and code, each a small PR linked to the story, and the code PR closes it. The project's documents stay true through audits and reviewed updates.
+
+## The whole cycle
+
+![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
+
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.
+
 ## Who it is for
 
 Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.
@@ -42,14 +66,21 @@ User stories in Azure DevOps Boards. Code on GitHub.
 
 User stories in Azure DevOps Boards. Code in Azure Repos.
 
-## How it works, in four steps
+## A new project
 
-1. **Init.** One command records where stories and code live and picks the setup. Each developer runs a second one to get ready.
-2. **Set up, once.** A new project runs the ten guided steps or the lean version. An existing project runs one step that drafts its product, architecture and tech stack documents from what is already there.
-3. **Ready (optional).** Wearing the Product Owner hat, check that stories are clear and testable before anyone builds them.
-4. **Ship.** A new idea starts with a brainstorm on a new GitHub project, or as a story on an existing one. A story that already exists starts at the intent step, with its number: `#123` on GitHub or `AB#123` on Azure DevOps.
+![New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship](img/flow-new-project.svg)
 
-Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.
+- **All on GitHub.** The full setup documents the project in ten reviewed steps. Express does a lean version in one session for an MVP or spike, and the remaining steps can follow later.
+- **Stories in Azure DevOps Boards.** The ten steps and Express are GitHub only, and adopt needs code to read. So the project starts with a first commit of its skeleton, and is then adopted from that code.
+
+## An existing project
+
+![Existing project: init reads what is there; adopt, migrate or carry on; then ready and ship](img/flow-existing-project.svg)
+
+- **Code, but not on Cuevik yet.** Adopt documents what is already there and changes nothing about how the team works: the stories stay the requirements, and the README, settings, boards and work items are left alone.
+- **Set up with an older plugin version.** Init spots it and names migrate.
+- **Already set up.** Each developer runs the ship init to see what is in flight and what to pick up next.
+- **A new idea on an adopted project** is written as a story first, then starts at the intent step: the brainstorm path runs only on a fresh GitHub project.
 
 ## Every command
 

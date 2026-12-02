@@ -8,7 +8,8 @@ Usage:  python docs/guides/build_docs.py            build everything; stops if a
         python docs/guides/build_docs.py --verify-built   rebuild into a temp folder and compare with the
                                                     committed HTML and PDFs; write nothing (CI, Linux)
 
-Edited by hand: Cuevik-Plugins_Walkthrough.md and Cuevik-Plugins_Overview.md. Generated:
+Edited by hand: Cuevik-Plugins_Walkthrough.md, Cuevik-Plugins_Overview.md and the diagrams in img/
+(static SVG: the .md links each as an image so GitHub shows it; the build inlines it). Generated:
   Walkthrough .html + .pdf, Overview .html + .pdf.
 
 Blocks between <!-- gen:NAME --> markers in the Walkthrough .md are generated from the step
@@ -21,6 +22,7 @@ they cannot drift from them. The checks stop the build when:
   5. a term from the local, gitignored .private-terms appears in a guide
   6. the Overview exposes an internal term, or lists different commands than the Walkthrough
   7. a command's Available / Planned tag disagrees with whether its skill exists on disk
+  8. a guide links a diagram in img/ that does not exist (checks 5 and 6 also scan its text)
 --verify-built adds one more: the committed HTML must equal a fresh build byte for byte, and each
 committed PDF must have the same text as a fresh one with whitespace ignored (so a line that breaks
 differently under another font does not count). Build on Linux, like the committed PDFs.
@@ -38,10 +40,24 @@ T1 = "What each command does"
 T2 = "Branches and files (ship, docs and utility commands)"
 CMD = re.compile(r"`/(cuevik-[a-z]+):([\w-]+)`")
 GEN = re.compile(r"<!-- gen:([\w-]+) -->(.*?)<!-- /gen:\1 -->", re.S)
-# Terms the Overview must not show: it is for readers who should not see how the plugins work inside.
+# Terms the Overview must not show: it is for a dev team, which knows PRs but should not need the
+# plugins' internals.
 OVERVIEW_BANNED = re.compile(
     r"(?i:\.cuevik|\.claude|lineage|runner|steps\.yml|SKILL\.md|worktree|frontmatter|contracts?"
-    r"|DECISIONS\.md|\bbranch(?:es)?\b|\bpull requests?\b|\bgh\b|\bphase\b)|\bPRs?\b")
+    r"|DECISIONS\.md|\bbranch(?:es)?\b|\bgh\b|\bphase\b)")
+FIGURE = re.compile(r"!\[[^\]]*\]\((img/[\w.-]+\.svg)\)")
+
+
+def figure_text(text):
+    """The visible text of every diagram a guide links, so the term checks cover it too."""
+    out = []
+    for rel in FIGURE.findall(text):
+        path = DOCS / rel
+        if not path.is_file():
+            fail(f"a guide links {rel}, which does not exist")
+        svg = re.sub(r"<style>.*?</style>", "", path.read_text(encoding="utf-8"), flags=re.S)
+        out.append(H.unescape(re.sub(r"<[^>]+>", " ", svg)))
+    return "\n".join(out)
 
 
 def fail(msg):
@@ -248,16 +264,17 @@ def checks(walk, over, d, t1, t2, release):
         if m := re.search(r"DECISIONS|BUILD-PLAN|DRYRUN", text):
             fail(f"{name} mentions {m[0]}, a temporary design doc that is deleted at the last phase")
 
+    walk_all, over_all = walk + "\n" + figure_text(walk), over + "\n" + figure_text(over)
     terms = ROOT / ".private-terms"
     if terms.exists():
         for t in (l.strip().lower() for l in terms.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")):
-            for name, text in ((WALK.name, walk), (OVER.name, over)):
+            for name, text in ((WALK.name, walk_all), (OVER.name, over_all)):
                 if t in text.lower():
                     fail(f"{name} contains a private term from .private-terms: {t!r}")
     else:
         warn("privacy scan skipped: no .private-terms file (one term per line, gitignored)")
 
-    if m := OVERVIEW_BANNED.search(over):
+    if m := OVERVIEW_BANNED.search(over_all):
         fail(f"{OVER.name} exposes an internal term: {m[0]!r}")
     listed = set(re.findall(r"^\|\s*`/(cuevik-[a-z]+):([\w-]+)`", over, re.M))
     if listed != documented:
@@ -366,6 +383,19 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 .tag.planned{background:var(--card);border-style:dashed;border-color:var(--muted-foreground);color:var(--muted-foreground)}
 .facts{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 12px;font-size:var(--text-sm);line-height:var(--leading-snug)}
 
+/* overview cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 6px}
+.cards.two{grid-template-columns:repeat(2,1fr)}
+.card-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);padding:12px 14px}
+.card-box .keep{margin-top:0}
+.card-box h3{margin:0 0 4px}
+.card-box p{margin:0;font-size:var(--text-sm)}
+h2.pb{break-before:page;margin-top:0}
+
+/* diagrams from img/ */
+figure.fig{margin:10px 0 12px;break-inside:avoid}
+.fig svg{display:block;width:100%;height:auto}
+
 /* footer note */
 .foot{margin-top:22px;padding-top:8px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted-foreground)}
 
@@ -439,14 +469,14 @@ def shape(body_html, eyebrow, foot, overview=False):
             h2.append(num); h2.append(m[2])
     if overview:
         h2s = soup.find_all("h2")
-        for title in ("What you get", "The three setups"):  # each H3 + its paragraph becomes a card
+        for title in ("What you get", "How it helps your team", "The three setups"):  # each H3 + its paragraph becomes a card
             head = next(h for h in h2s if h.get_text().startswith(title))
             sibs = []
             for s in head.find_next_siblings():
                 if s.name == "h2":
                     break
                 sibs.append(s)
-            grid = soup.new_tag("div", attrs={"class": "cards two" if sum(s.name == "h3" for s in sibs) == 2 else "cards"})
+            grid = soup.new_tag("div", attrs={"class": "cards two" if sum(s.name == "h3" for s in sibs) in (2, 4) else "cards"})
             head.insert_after(grid)
             box = None
             for s in sibs:
@@ -494,7 +524,15 @@ def shape(body_html, eyebrow, foot, overview=False):
 def convert(text):
     md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"],
                            extension_configs={"toc": {"slugify": slug, "toc_depth": "2-3"}})
-    return md.convert(text), md
+    return inline_figures(md.convert(text)), md
+
+
+def inline_figures(body):
+    """Swap each <img> of a diagram in img/ for the SVG itself: the HTML stays one file, and the PDF
+    (built with no base URL) can draw it."""
+    def svg(m):
+        return f'<figure class="fig">{(DOCS / m[1]).read_text(encoding="utf-8").strip()}</figure>'
+    return re.sub(r'<p><img alt="[^"]*" src="(img/[\w.-]+\.svg)" ?/?></p>', svg, body)
 
 
 def walkthrough_html(text):
@@ -524,7 +562,7 @@ def pdf(browser, html, out, footer):
     pg.evaluate("document.fonts.ready")
     pg.emulate_media(media="print")
     # a table or card wider than its box is clipped silently in the PDF, so stop the build instead
-    if clipped := pg.evaluate("[...document.querySelectorAll('.tbl,.card-box')]"
+    if clipped := pg.evaluate("[...document.querySelectorAll('.tbl,.card-box,figure.fig')]"
                               ".filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.innerText.slice(0, 40))"):
         fail(f"{out.name}: content is wider than its box and would be clipped: {clipped}")
     pg.pdf(path=str(out), format="A4", print_background=True, prefer_css_page_size=True,

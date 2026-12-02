@@ -96,6 +96,19 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 .tag.planned{background:var(--card);border-style:dashed;border-color:var(--muted-foreground);color:var(--muted-foreground)}
 .facts{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 12px;font-size:var(--text-sm);line-height:var(--leading-snug)}
 
+/* overview cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 6px}
+.cards.two{grid-template-columns:repeat(2,1fr)}
+.card-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);padding:12px 14px}
+.card-box .keep{margin-top:0}
+.card-box h3{margin:0 0 4px}
+.card-box p{margin:0;font-size:var(--text-sm)}
+h2.pb{break-before:page;margin-top:0}
+
+/* diagrams from img/ */
+figure.fig{margin:10px 0 12px;break-inside:avoid}
+.fig svg{display:block;width:100%;height:auto}
+
 /* footer note */
 .foot{margin-top:22px;padding-top:8px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted-foreground)}
 
@@ -103,11 +116,11 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-child,td:last-child{width:88px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Overview</div><h1 id="cuevik-plugins-overview">Cuevik Plugins — Overview</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude Code plugins that take a software project, new or already running, from setup to delivered work. Claude drafts each document and change, and a person approves it before it counts.</p></header>
+table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-child,td:last-child{width:88px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Overview</div><h1 id="cuevik-plugins-overview">Cuevik Plugins — Overview</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to merged code. Claude drafts each document and change, and a person approves it before it counts.</p></header>
 
 
 <hr/>
-<div class="keep k2"><h2 id="what-you-get">What you get</h2><div class="cards"><div class="card-box"><div class="keep k3"><h3 id="cuevik-start">Cuevik Start</h3><p>Set a project up once. One command asks where your user stories and code live, then runs the right setup: ten guided steps or a lean version for a new project, or one step that takes an existing project on and documents it from its code.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-ship">Cuevik Ship</h3><p>Deliver one user story at a time, from idea or existing story to reviewed code: intent, design, plan and build, each approved before the next starts.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-docs">Cuevik Docs</h3><p>Keep the documents that define the project honest: audit them for gaps, contradictions and repeats, and change any of them through the same review.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-deck">Cuevik Deck</h3><p>Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.</p></div></div></div></div>
+<div class="keep k2"><h2 id="what-you-get">What you get</h2><div class="cards two"><div class="card-box"><div class="keep k3"><h3 id="cuevik-start">Cuevik Start</h3><p>Set a project up once. One command asks where your user stories and code live, then runs the right setup: ten guided steps or a lean version for a new project, or one step that takes an existing project on and documents it from its code.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-ship">Cuevik Ship</h3><p>Deliver one user story at a time, from idea or existing story to reviewed code: intent, design, plan and build, each approved before the next starts.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-docs">Cuevik Docs</h3><p>Keep the documents that define the project honest: audit them for gaps, contradictions and repeats, and change any of them through the same review.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-deck">Cuevik Deck</h3><p>Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.</p></div></div></div></div>
 
 
 
@@ -116,6 +129,69 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 
 
 
+<div class="keep k2"><h2 id="how-it-helps-your-team">How it helps your team</h2><div class="cards two"><div class="card-box"><div class="keep k3"><h3 id="decisions-before-code">Decisions before code</h3><p>An AI assistant writes code from whatever it is given. Here setup writes down and approves the decisions first: the product concept, and the requirements, architecture and tech stack that its lane covers. Every later step reads them, so the code follows decisions the team signed off.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="a-person-approves-every-change">A person approves every change</h3><p>Claude drafts. Nothing is filed, committed or pushed without an explicit yes, and every document and code change lands through a reviewed PR. The code PR also gets a mandatory code review before it goes up.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="one-rulebook-for-every-ai-assistant">One rulebook for every AI assistant</h3><p>The full setup writes the project's AI coding rules once, plus the instruction file each assistant the team uses reads, so every assistant works to the same conventions, tests and boundaries.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="a-story-you-can-trace-to-its-code">A story you can trace to its code</h3><p>Each story moves through intent, design, plan and code, each a small PR linked to the story, and the code PR closes it. The project's documents stay true through audits and reviewed updates.</p></div></div></div></div>
+
+
+
+
+
+
+
+
+<div class="keep k2"><h2 id="the-whole-cycle">The whole cycle</h2><figure class="fig"><svg aria-label="The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside" height="236" role="img" viewbox="-2 -2 764 236" width="764" xmlns="http://www.w3.org/2000/svg">
+<style>.f-t{font-family:Archivo,Arial,Helvetica,sans-serif;fill:#1a1a1a}.f-h{font-size:13px;font-weight:600}.f-s{font-size:11px}.f-m{font-family:'IBM Plex Mono',Consolas,Menlo,monospace;font-size:10.5px;fill:#0c385a}.f-n{font-size:10.5px;fill:#676767}.f-p{font-size:9px;font-weight:700;letter-spacing:.06em;fill:#ffffff}.f-ln{stroke:#676767;stroke-width:1.4;fill:none}</style>
+<defs><marker id="ah-cycle" markerheight="7" markerwidth="7" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0 L8 4 L0 8 z" fill="#676767"></path></marker></defs>
+<rect fill="#fbebd6" height="128" rx="10" stroke="#9c5400" stroke-width="1.4" width="136" x="0" y="18"></rect>
+<rect fill="#9c5400" height="16" rx="8" width="82" x="12" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="53.0" y="21.5">CUEVIK DECK</text>
+<text class="f-t f-h" x="12" y="42">Kickoff</text>
+<text class="f-t f-s" x="12" y="59">Statement of Work</text>
+<text class="f-t f-s" x="12" y="74">to a reviewed brief</text>
+<text class="f-t f-s" x="12" y="89">and a client deck</text>
+<text class="f-t f-n" x="12" y="136">Optional · no repo</text>
+<rect fill="#e7ebf0" height="128" rx="10" stroke="#0c385a" stroke-width="1.4" width="136" x="156" y="18"></rect>
+<rect fill="#0c385a" height="16" rx="8" width="88" x="168" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="212.0" y="21.5">CUEVIK START</text>
+<text class="f-t f-h" x="168" y="42">1 · Init</text>
+<text class="f-t f-s" x="168" y="59">Asks where stories</text>
+<text class="f-t f-s" x="168" y="74">and code live, picks</text>
+<text class="f-t f-s" x="168" y="89">the setup</text>
+<text class="f-t f-n" x="168" y="136">Once per project</text>
+<path class="f-ln" d="M138 82 H154" marker-end="url(#ah-cycle)"></path>
+<rect fill="#e7ebf0" height="128" rx="10" stroke="#0c385a" stroke-width="1.4" width="136" x="312" y="18"></rect>
+<rect fill="#0c385a" height="16" rx="8" width="88" x="324" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="368.0" y="21.5">CUEVIK START</text>
+<text class="f-t f-h" x="324" y="42">2 · Set up</text>
+<text class="f-t f-s" x="324" y="59">Ten steps, Express</text>
+<text class="f-t f-s" x="324" y="74">or adopt: writes the</text>
+<text class="f-t f-s" x="324" y="89">project's documents</text>
+<text class="f-t f-n" x="324" y="136">Once per project</text>
+<path class="f-ln" d="M294 82 H310" marker-end="url(#ah-cycle)"></path>
+<rect fill="#dfecf8" height="128" rx="10" stroke="#1c689c" stroke-width="1.4" width="136" x="468" y="18"></rect>
+<rect fill="#1c689c" height="16" rx="8" width="82" x="480" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="521.0" y="21.5">CUEVIK SHIP</text>
+<text class="f-t f-h" x="480" y="42">3 · Ready</text>
+<text class="f-t f-s" x="480" y="59">Product Owner checks</text>
+<text class="f-t f-s" x="480" y="74">stories are clear</text>
+<text class="f-t f-s" x="480" y="89">and testable</text>
+<text class="f-t f-n" x="480" y="136">Optional</text>
+<path class="f-ln" d="M450 82 H466" marker-end="url(#ah-cycle)"></path>
+<rect fill="#dfecf8" height="128" rx="10" stroke="#1c689c" stroke-width="1.4" width="136" x="624" y="18"></rect>
+<rect fill="#1c689c" height="16" rx="8" width="82" x="636" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="677.0" y="21.5">CUEVIK SHIP</text>
+<text class="f-t f-h" x="636" y="42">4 · Ship</text>
+<text class="f-t f-s" x="636" y="59">Intent, design, plan,</text>
+<text class="f-t f-s" x="636" y="74">then reviewed code</text>
+<text class="f-t f-s" x="636" y="89">that closes the story</text>
+<text class="f-t f-n" x="636" y="136">Every story, repeats</text>
+<path class="f-ln" d="M606 82 H622" marker-end="url(#ah-cycle)"></path>
+<rect fill="#f2f2f2" height="44" rx="10" stroke="#676767" stroke-width="1.4" width="448" x="312" y="172"></rect>
+<rect fill="#676767" height="16" rx="8" width="82" x="324" y="164"></rect>
+<text class="f-t f-p" text-anchor="middle" x="365.0" y="175.5">CUEVIK DOCS</text>
+<text class="f-t f-s" x="324" y="201">Once set up: <tspan class="f-m">audit</tspan> the documents, <tspan class="f-m">update</tspan> one through a reviewed PR</text>
+</svg></figure></div>
+
+<p>Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.</p>
 <div class="keep k2"><h2 id="who-it-is-for">Who it is for</h2><p>Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.</p></div>
 
 <div class="keep k2"><h2 id="the-three-setups">The three setups</h2><div class="cards"><div class="card-box"><div class="keep k3"><h3 id="all-on-github">All on GitHub</h3><p>User stories in GitHub issues, with an optional project board. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="azure-boards-and-github">Azure Boards and GitHub</h3><p>User stories in Azure DevOps Boards. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="all-on-azure-devops">All on Azure DevOps</h3><p>User stories in Azure DevOps Boards. Code in Azure Repos.</p></div></div></div></div>
@@ -125,14 +201,141 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 
 
 
-<div class="keep k2"><h2 id="how-it-works-in-four-steps">How it works, in four steps</h2><ol>
-<li><strong>Init.</strong> One command records where stories and code live and picks the setup. Each developer runs a second one to get ready.</li>
-<li><strong>Set up, once.</strong> A new project runs the ten guided steps or the lean version. An existing project runs one step that drafts its product, architecture and tech stack documents from what is already there.</li>
-<li><strong>Ready (optional).</strong> Wearing the Product Owner hat, check that stories are clear and testable before anyone builds them.</li>
-<li><strong>Ship.</strong> A new idea starts with a brainstorm on a new GitHub project, or as a story on an existing one. A story that already exists starts at the intent step, with its number: <code>#123</code> on GitHub or <code>AB#123</code> on Azure DevOps.</li>
-</ol></div>
+<div class="keep k2"><h2 id="a-new-project">A new project</h2><figure class="fig"><svg aria-label="New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship" height="504" role="img" viewbox="-2 -2 764 504" width="764" xmlns="http://www.w3.org/2000/svg">
+<style>.f-t{font-family:Archivo,Arial,Helvetica,sans-serif;fill:#1a1a1a}.f-h{font-size:13px;font-weight:600}.f-s{font-size:11px}.f-m{font-family:'IBM Plex Mono',Consolas,Menlo,monospace;font-size:10.5px;fill:#0c385a}.f-n{font-size:10.5px;fill:#676767}.f-p{font-size:9px;font-weight:700;letter-spacing:.06em;fill:#ffffff}.f-ln{stroke:#676767;stroke-width:1.4;fill:none}</style>
+<defs><marker id="ah-new" markerheight="7" markerwidth="7" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0 L8 4 L0 8 z" fill="#676767"></path></marker></defs>
+<rect fill="#e7ebf0" height="50" rx="10" stroke="#0c385a" stroke-width="1.4" width="360" x="200" y="10"></rect>
+<text class="f-t f-h" text-anchor="middle" x="380.0" y="30">1 · Init</text>
+<text class="f-t f-s" text-anchor="middle" x="380" y="49"><tspan class="f-m">/cuevik-start:init</tspan> asks where stories and code live</text>
+<path class="f-ln" d="M380 60 V74 H185 V92" marker-end="url(#ah-new)"></path>
+<path class="f-ln" d="M380 74 H575 V92" marker-end="url(#ah-new)"></path>
+<rect fill="#ffffff" height="26" rx="10" stroke="#a0b0bf" stroke-width="1.4" width="370" x="0" y="94"></rect>
+<text class="f-t f-s" text-anchor="middle" x="185" y="111">A · Stories and code on GitHub</text>
+<rect fill="#ffffff" height="26" rx="10" stroke="#a0b0bf" stroke-width="1.4" width="370" x="390" y="94"></rect>
+<text class="f-t f-s" text-anchor="middle" x="575" y="111">B or C · Stories in Azure DevOps Boards</text>
+<path class="f-ln" d="M87 120 V140" marker-end="url(#ah-new)"></path>
+<path class="f-ln" d="M282 120 V140" marker-end="url(#ah-new)"></path>
+<path class="f-ln" d="M575 120 V140" marker-end="url(#ah-new)"></path>
+<rect fill="#e7ebf0" height="124" rx="10" stroke="#0c385a" stroke-width="1.4" width="175" x="0" y="142"></rect>
+<text class="f-t f-h" x="12" y="162">2 · Full setup</text>
+<text class="f-t f-s" x="12" y="179">Ten steps, one PR each:</text>
+<text class="f-t f-s" x="12" y="194">concept, requirements,</text>
+<text class="f-t f-s" x="12" y="209">architecture, stack,</text>
+<text class="f-t f-s" x="12" y="224">tests, AI rules, README,</text>
+<text class="f-t f-s" x="12" y="239">backlog, finalize</text>
+<text class="f-t f-n" text-anchor="middle" x="185" y="208">or</text>
+<rect fill="#e7ebf0" height="124" rx="10" stroke="#0c385a" stroke-width="1.4" width="175" x="195" y="142"></rect>
+<text class="f-t f-h" x="207" y="162">2 · Express</text>
+<text class="f-t f-s" x="207" y="179">MVP or spike, in one</text>
+<text class="f-t f-s" x="207" y="194">session and one PR:</text>
+<text class="f-t f-s" x="207" y="209">working rules, a lean</text>
+<text class="f-t f-s" x="207" y="224">concept and PRD,</text>
+<text class="f-t f-s" x="207" y="239">the backlog</text>
+<rect fill="#e7ebf0" height="124" rx="10" stroke="#0c385a" stroke-width="1.4" width="370" x="390" y="142"></rect>
+<text class="f-t f-h" x="402" y="162">2 · First commit, then adopt</text>
+<text class="f-t f-s" x="402" y="179">The ten steps and Express are GitHub only, so:</text>
+<text class="f-t f-s" x="402" y="194">push a first commit with the project skeleton,</text>
+<text class="f-t f-s" x="402" y="209">then run <tspan class="f-m">init</tspan> again. It runs <tspan class="f-m">adopt</tspan>, which drafts</text>
+<text class="f-t f-s" x="402" y="224">the product, architecture and tech stack</text>
+<text class="f-t f-s" x="402" y="239">documents from the code, in one PR.</text>
+<path class="f-ln" d="M87 266 V282 H575 V266"></path>
+<path class="f-ln" d="M282 266 V282"></path>
+<path class="f-ln" d="M380 282 V298" marker-end="url(#ah-new)"></path>
+<rect fill="#ffffff" height="54" rx="10" stroke="#1c689c" stroke-dasharray="5 3" stroke-width="1.4" width="420" x="170" y="300"></rect>
+<text class="f-t f-h" x="182" y="320">3 · Ready (optional)</text>
+<text class="f-t f-s" x="182" y="337"><tspan class="f-m">/cuevik-ship:ready</tspan>: the Product Owner checks stories are clear and testable</text>
+<path class="f-ln" d="M380 354 V368 H215 V384" marker-end="url(#ah-new)"></path>
+<path class="f-ln" d="M380 368 H555 V384" marker-end="url(#ah-new)"></path>
+<rect fill="#dfecf8" height="58" rx="10" stroke="#1c689c" stroke-width="1.4" width="310" x="60" y="386"></rect>
+<text class="f-t f-h" x="72" y="406">4 · New idea (setup A)</text>
+<text class="f-m" x="72" y="423">01-brainstorm → 02 → 03</text>
+<text class="f-t f-s" x="72" y="438">files it as a story, then on to 04</text>
+<rect fill="#dfecf8" height="58" rx="10" stroke="#1c689c" stroke-width="1.4" width="330" x="390" y="386"></rect>
+<text class="f-t f-h" x="402" y="406">4 · Story already exists</text>
+<text class="f-m" x="402" y="423">04-plan-intent #123  or  AB#123</text>
+<text class="f-m" x="402" y="438">→ 05 design → 06 plan → 07 build</text>
+<path class="f-ln" d="M370 415 H388" marker-end="url(#ah-new)"></path>
+<path class="f-ln" d="M555 444 V458" marker-end="url(#ah-new)"></path>
+<rect fill="#ffffff" height="30" rx="10" stroke="#676767" stroke-dasharray="5 3" stroke-width="1.4" width="250" x="430" y="460"></rect>
+<text class="f-t f-s" text-anchor="middle" x="555" y="479">Code PR merged, story closed</text>
+<rect fill="#e7ebf0" height="11" rx="3" stroke="#0c385a" width="14" x="0" y="483"></rect>
+<text class="f-t f-n" x="20" y="492">Cuevik Start</text>
+<rect fill="#dfecf8" height="11" rx="3" stroke="#1c689c" width="14" x="95" y="483"></rect>
+<text class="f-t f-n" x="115" y="492">Cuevik Ship</text>
+<rect fill="#ffffff" height="11" rx="3" stroke="#1c689c" stroke-dasharray="3 2" width="14" x="185" y="483"></rect>
+<text class="f-t f-n" x="205" y="492">Optional</text>
+</svg></figure></div>
 
-<p>Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.</p>
+<ul>
+<li><strong>All on GitHub.</strong> The full setup documents the project in ten reviewed steps. Express does a lean version in one session for an MVP or spike, and the remaining steps can follow later.</li>
+<li><strong>Stories in Azure DevOps Boards.</strong> The ten steps and Express are GitHub only, and adopt needs code to read. So the project starts with a first commit of its skeleton, and is then adopted from that code.</li>
+</ul>
+<div class="keep k2"><h2 id="an-existing-project">An existing project</h2><figure class="fig"><svg aria-label="Existing project: init reads what is there; adopt, migrate or carry on; then ready and ship" height="504" role="img" viewbox="-2 -2 764 504" width="764" xmlns="http://www.w3.org/2000/svg">
+<style>.f-t{font-family:Archivo,Arial,Helvetica,sans-serif;fill:#1a1a1a}.f-h{font-size:13px;font-weight:600}.f-s{font-size:11px}.f-m{font-family:'IBM Plex Mono',Consolas,Menlo,monospace;font-size:10.5px;fill:#0c385a}.f-n{font-size:10.5px;fill:#676767}.f-p{font-size:9px;font-weight:700;letter-spacing:.06em;fill:#ffffff}.f-ln{stroke:#676767;stroke-width:1.4;fill:none}</style>
+<defs><marker id="ah-existing" markerheight="7" markerwidth="7" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0 L8 4 L0 8 z" fill="#676767"></path></marker></defs>
+<rect fill="#e7ebf0" height="50" rx="10" stroke="#0c385a" stroke-width="1.4" width="360" x="200" y="10"></rect>
+<text class="f-t f-h" text-anchor="middle" x="380.0" y="30">1 · Init</text>
+<text class="f-t f-s" text-anchor="middle" x="380" y="49"><tspan class="f-m">/cuevik-start:init</tspan> reads what is already there</text>
+<path class="f-ln" d="M380 60 V74 H120 V92" marker-end="url(#ah-existing)"></path>
+<path class="f-ln" d="M380 74 V92" marker-end="url(#ah-existing)"></path>
+<path class="f-ln" d="M380 74 H640 V92" marker-end="url(#ah-existing)"></path>
+<rect fill="#ffffff" height="26" rx="10" stroke="#a0b0bf" stroke-width="1.4" width="240" x="0" y="94"></rect>
+<text class="f-t f-s" text-anchor="middle" x="120" y="111">Code, but not on Cuevik yet</text>
+<rect fill="#ffffff" height="26" rx="10" stroke="#a0b0bf" stroke-width="1.4" width="240" x="260" y="94"></rect>
+<text class="f-t f-s" text-anchor="middle" x="380" y="111">Set up with an older version</text>
+<rect fill="#ffffff" height="26" rx="10" stroke="#a0b0bf" stroke-width="1.4" width="240" x="520" y="94"></rect>
+<text class="f-t f-s" text-anchor="middle" x="640" y="111">Already set up with Cuevik</text>
+<path class="f-ln" d="M120 120 V140" marker-end="url(#ah-existing)"></path>
+<path class="f-ln" d="M380 120 V140" marker-end="url(#ah-existing)"></path>
+<path class="f-ln" d="M640 120 V140" marker-end="url(#ah-existing)"></path>
+<rect fill="#e7ebf0" height="124" rx="10" stroke="#0c385a" stroke-width="1.4" width="240" x="0" y="142"></rect>
+<text class="f-t f-h" x="12" y="162">2 · Adopt</text>
+<text class="f-t f-s" x="12" y="179">One session, one PR, any setup.</text>
+<text class="f-t f-s" x="12" y="194">Drafts the product, architecture</text>
+<text class="f-t f-s" x="12" y="209">and tech stack documents from</text>
+<text class="f-t f-s" x="12" y="224">the code; every statement cites</text>
+<text class="f-t f-s" x="12" y="239">its source.</text>
+<rect fill="#e7ebf0" height="124" rx="10" stroke="#0c385a" stroke-width="1.4" width="240" x="260" y="142"></rect>
+<text class="f-t f-h" x="272" y="162">Migrate</text>
+<text class="f-t f-s" x="272" y="179">One PR brings the project's</text>
+<text class="f-t f-s" x="272" y="194">settings up to the current</text>
+<text class="f-t f-s" x="272" y="209">plugin versions.</text>
+<text class="f-t f-s" x="272" y="224"></text>
+<text class="f-t f-s" x="272" y="239">Then carry on where you were.</text>
+<rect fill="#dfecf8" height="124" rx="10" stroke="#1c689c" stroke-width="1.4" width="240" x="520" y="142"></rect>
+<text class="f-t f-h" x="532" y="162">Each developer: init</text>
+<text class="f-m" x="532" y="179">/cuevik-ship:init</text>
+<text class="f-t f-s" x="532" y="194">shows your stories in flight,</text>
+<text class="f-t f-s" x="532" y="209">PRs waiting for review, and</text>
+<text class="f-t f-s" x="532" y="224">names the next command.</text>
+<path class="f-ln" d="M120 266 V282 H640 V266"></path>
+<path class="f-ln" d="M380 266 V282"></path>
+<path class="f-ln" d="M380 282 V298" marker-end="url(#ah-existing)"></path>
+<rect fill="#ffffff" height="54" rx="10" stroke="#1c689c" stroke-dasharray="5 3" stroke-width="1.4" width="420" x="170" y="300"></rect>
+<text class="f-t f-h" x="182" y="320">3 · Ready (optional)</text>
+<text class="f-t f-s" x="182" y="337"><tspan class="f-m">/cuevik-ship:ready</tspan>: the Product Owner checks stories are clear and testable</text>
+<path class="f-ln" d="M380 354 V370" marker-end="url(#ah-existing)"></path>
+<rect fill="#dfecf8" height="58" rx="10" stroke="#1c689c" stroke-width="1.4" width="460" x="150" y="372"></rect>
+<text class="f-t f-h" x="162" y="392">4 · Ship a story</text>
+<text class="f-m" x="162" y="409">04-plan-intent #123  or  AB#123  → 05 → 06 → 07</text>
+<text class="f-t f-s" x="162" y="424">intent, design, plan and code, one reviewed PR each</text>
+<path class="f-ln" d="M380 430 V444" marker-end="url(#ah-existing)"></path>
+<rect fill="#ffffff" height="30" rx="10" stroke="#676767" stroke-dasharray="5 3" stroke-width="1.4" width="250" x="255" y="446"></rect>
+<text class="f-t f-s" text-anchor="middle" x="380" y="465">Code PR merged, story closed</text>
+<rect fill="#e7ebf0" height="11" rx="3" stroke="#0c385a" width="14" x="0" y="483"></rect>
+<text class="f-t f-n" x="20" y="492">Cuevik Start</text>
+<rect fill="#dfecf8" height="11" rx="3" stroke="#1c689c" width="14" x="95" y="483"></rect>
+<text class="f-t f-n" x="115" y="492">Cuevik Ship</text>
+<rect fill="#ffffff" height="11" rx="3" stroke="#1c689c" stroke-dasharray="3 2" width="14" x="185" y="483"></rect>
+<text class="f-t f-n" x="205" y="492">Optional</text>
+</svg></figure></div>
+
+<ul>
+<li><strong>Code, but not on Cuevik yet.</strong> Adopt documents what is already there and changes nothing about how the team works: the stories stay the requirements, and the README, settings, boards and work items are left alone.</li>
+<li><strong>Set up with an older plugin version.</strong> Init spots it and names migrate.</li>
+<li><strong>Already set up.</strong> Each developer runs the ship init to see what is in flight and what to pick up next.</li>
+<li><strong>A new idea on an adopted project</strong> is written as a story first, then starts at the intent step: the brainstorm path runs only on a fresh GitHub project.</li>
+</ul>
 <div class="keep k2"><h2 class="pb" id="every-command">Every command</h2><p>Every command below is available. A command not yet built would be tagged <strong>Planned</strong>.</p></div>
 
 <h3 id="cuevik-start_1">Cuevik Start</h3>
