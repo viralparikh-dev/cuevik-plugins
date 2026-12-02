@@ -52,6 +52,9 @@ Run the gate (`gate.md`): `ship-state.sh <n> 04-plan-intent` for an issue number
   issue filing below are skipped and reported (`config.md`).
 - An `idea` issue (the script's gate stops it; on a `flat` repo too): it has not been through 02
   and 03. An `epic`, or a closed issue: the gate stops those as well.
+- **An adopted repo** (the gate's `origin: adopted`): 02 and 03 never run there, so an `idea`
+  issue is path B and the gate lets it through; the plan removes its `idea` label (§4). The
+  after-03 checks of path A do not apply.
 - An `Approved` `intent.md` on the issue branch, or a merged `.../04-plan-intent` PR: **STOP**,
   04 is done; next is 05. A `.../04-plan-intent` branch with no PR: resume (refine that file; do
   not start a second one).
@@ -114,6 +117,8 @@ Then the plan and approval (`gate.md`, After the gate), listing what applies:
   describes the first guess.
 - **Paths B and C:** `.../issue` from `origin/main` and the worktree (`branches.md`); from then on
   work in the worktree by absolute path.
+- **An `idea` issue on an adopted repo:** remove the label (`tracker.sh edit <n> --remove-label
+  idea`): the issue is now the story.
 - **All:** the branch `.../04-plan-intent`, the file `docs/ship/<n>-<slug>/intent.md`, and the
   `shaping` label on the issue (created if missing; it means a work folder is open whose plan is
   not approved — 06 removes it).

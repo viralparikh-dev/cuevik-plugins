@@ -261,7 +261,7 @@ new_repo; on_main .cuevik/config.json '{"schemaVersion": 7, "boardState": "none"
 on_main .cuevik/lineage.json '{"schemaVersion": 2}'; issue 41 "Add widget" OPEN "" "story" "$(refs)"
 run 41 04-plan-intent; code 1; has 'GitHub Issues with Azure Repos is not supported'
 
-NAME="adopted repo on GitHub: 01 to 03 point to 04; 04 needs no Epic line or story label"
+NAME="adopted repo on GitHub: 01 to 03 point to 04; 04 needs no Epic line or story label, and takes an idea"
 new_repo; on_main .cuevik/config.json '{"schemaVersion": 7, "origin": "adopted", "boardState": "none", "backlogModel": "epic-grouped"}'
 on_main .cuevik/lineage.json '{"schemaVersion": 2}'; issue 41 "Add widget" OPEN "" "enhancement" "$(refs)"
 run 41 01-brainstorm; code 0; has 'origin: adopted'; has 'tracker: github'; has 'result: stop'
@@ -274,6 +274,7 @@ run 41 04-plan-intent; code 0; has 'result: pass'
 issue_branch 41 widget
 run 41 04-plan-intent; code 0; has 'result: pass'; hasnt 'Epic: line'
 issue 41 "Add widget" OPEN "" "idea" "$(refs)"
-run 41 04-plan-intent; code 0; has 'result: stop'; has '#41 is labelled idea, but an adopted repo has no 02 or 03'
+run 41 04-plan-intent; code 0; has 'result: pass'; hasnt 'still an idea'
+issue 50 "Epic: X" OPEN "" "epic" "$(refs)"; run 50 04-plan-intent; has 'result: stop'; has '#50 is an epic'
 
 finish "ship-state"

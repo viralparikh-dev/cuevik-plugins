@@ -123,7 +123,7 @@ first rule that matches gives Recommended; the next matching rules give the Also
 | 4 | An open story has no acceptance criteria (Azure DevOps), or there are stories and the operator wants a check first | `/cuevik-ship:ready <ids>` — the PO check before anyone picks them up |
 | 5 | Open stories (Azure DevOps) | `/cuevik-ship:04-plan-intent AB#<id>` for the first story in iteration order that has criteria |
 | 6 | Open stories (GitHub) | `/cuevik-ship:04-plan-intent #<n>` for the first story |
-| 7 | Open ideas not in flight (GitHub) | `/cuevik-ship:01-brainstorm <n>`. On an adopted repo, where 01–03 stop (`config.md`): `Remove the idea label from #<n>, then /cuevik-ship:04-plan-intent #<n>` |
+| 7 | Open ideas not in flight (GitHub) | `/cuevik-ship:01-brainstorm <n>`. On an adopted repo, where 01–03 stop (`config.md`): `/cuevik-ship:04-plan-intent #<n>` (04 removes the `idea` label) |
 | 8 | Nothing open (GitHub) | `/cuevik-ship:01-brainstorm "<your idea>"`. On an adopted repo: `File the idea as a story issue, then /cuevik-ship:04-plan-intent #<n>` |
 | 9 | Nothing open (Azure DevOps) | `No open stories in Azure Boards. Ask your Product Owner, or start a bug fix or refactor with /cuevik-ship:04-plan-intent "<description>"` |
 

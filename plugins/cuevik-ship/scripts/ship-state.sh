@@ -389,7 +389,8 @@ if [ "$RESULT" = "pass" ]; then
         has_label story || has_label bug || fail_gate "$REF is not a story or a bug in Azure Boards: plan a story."
       elif [ "$ORIGIN" = "adopted" ]; then
         # No 02 or 03 here: the issue is the story as filed, with no Epic: line or story label to check.
-        has_label idea && fail_gate "$REF is labelled idea, but an adopted repo has no 02 or 03: remove the label, then re-run /cuevik-ship:04-plan-intent $ISSUE."
+        # An idea label is accepted too: 04 removes it (04-plan-intent, path B).
+        :
       elif [ "$ISSUE_BRANCH_ON_GITHUB" = "yes" ]; then
         # after 03: the issue is a story
         if has_label idea; then fail_gate "$REF is still an idea: it has not been through 02 and 03."

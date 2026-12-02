@@ -51,7 +51,7 @@ adopted repo), the preflight stops too, with exit 1.
 | 01 | Nothing before it. An existing issue is checked by the step (refuse epics, send bugs to 04). |
 | 02 | `.../01-brainstorm` PR merged into `.../issue`; `brainstorm.md` reads `Approved` |
 | 03 | The `.../02-audit-prd` PR merged into `main` (the one the issue's References `Docs PR:` line names, else the branch's), with its `<!-- cuevik-ship:ratified -->` block in the PR body |
-| 04 | On an Azure Boards tracker: the item is open and its type is the configured story or bug type. On an adopted repo: the issue is open, not an epic, with no `idea` label. Otherwise: the issue is open, not an epic. After 03 (an `.../issue` branch exists): no `idea` label and a References `Epic:` line — on a `flat` repo (`config.md`), the `story` label instead. Otherwise (a bug fix, refactor or split story): no `idea` label |
+| 04 | On an Azure Boards tracker: the item is open and its type is the configured story or bug type. On an adopted repo: the issue is open and not an epic (an `idea` label is allowed; 04 removes it). Otherwise: the issue is open, not an epic. After 03 (an `.../issue` branch exists): no `idea` label and a References `Epic:` line — on a `flat` repo (`config.md`), the `story` label instead. Otherwise (a bug fix, refactor or split story): no `idea` label |
 | 05 | `.../04-plan-intent` PR merged into `.../issue`; `intent.md` reads `Approved` |
 | 06 | `.../05-design-spec` PR merged into `.../issue`; `spec.md` reads `Approved`. Every §8 box ticked, or signed off in 06 itself: the script only counts them (`spec_unticked`) |
 | 07 | `.../06-build-plan` PR merged into `.../issue`; `plan.md` reads `Approved` |
