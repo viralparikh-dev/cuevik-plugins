@@ -47,7 +47,7 @@ User stories in Azure DevOps Boards. Code in Azure Repos.
 1. **Init.** One command records where stories and code live and picks the setup. Each developer runs a second one to get ready.
 2. **Set up, once.** A new project runs the ten guided steps or the lean version. An existing project runs one step that drafts its product, architecture and tech stack documents from what is already there.
 3. **Ready (optional).** Wearing the Product Owner hat, check that stories are clear and testable before anyone builds them.
-4. **Ship.** A new idea starts with a brainstorm. A story that already exists starts at the intent step, with its number: `#123` on GitHub or `AB#123` on Azure DevOps.
+4. **Ship.** A new idea starts with a brainstorm on a new GitHub project, or as a story on an existing one. A story that already exists starts at the intent step, with its number: `#123` on GitHub or `AB#123` on Azure DevOps.
 
 Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.
 

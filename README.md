@@ -7,7 +7,7 @@ Cuevik Plugins turn project delivery into a sequence of numbered steps, each one
 | Plugin | Use it to | Version |
 | --- | --- | --- |
 | `cuevik-start` | Take an empty repo to a clean, governed, build-ready state: contributing rules, product concept, PRD, architecture, tech stack, test strategy, AI tool guide, README and backlog; the lean `express` path for an MVP; or `adopt` for an existing repo (GitHub or Azure Repos, stories in GitHub or Azure DevOps Boards). `init` picks the right one | 0.11.0 |
-| `cuevik-ship` | Ship one issue at a time: brainstorm → requirements → backlog → intent → spec → plan → code PR. `init` sets up a developer's machine; `ready` checks a story before development | 0.14.0 |
+| `cuevik-ship` | Ship one issue at a time: brainstorm → requirements → backlog → intent → spec → plan → code PR. `init` sets up a developer's machine; `ready` checks a story before development | 0.15.0 |
 | `cuevik-docs` | Audit source-of-truth docs for drift and update them through a PR. `cuevik-start` and `cuevik-ship` depend on it | 0.7.0 |
 | `cuevik-deck` | Turn a Statement of Work into a project kickoff deck: discovery questionnaire → reviewed brief → PowerPoint, Google Slides or Claude Design Slides. Standalone, no repo | 0.5.1 |
 
@@ -16,7 +16,7 @@ Cuevik Plugins turn project delivery into a sequence of numbered steps, each one
 1. **Init:** `/cuevik-start:init` asks where your stories live (GitHub Issues or Azure DevOps Boards) and where your code lives (GitHub or Azure Repos), and writes `.cuevik/config.json`.
 2. **Set up**, one lane: a new project runs `00`–`09` or `express`; an existing repo runs `adopt`.
 3. **Ready** (Product Owner, optional): `/cuevik-ship:ready` checks a story before development.
-4. **Ship:** each developer runs `/cuevik-ship:init` once, then `/cuevik-ship:01-brainstorm` for a new idea (GitHub Issues only), or `/cuevik-ship:04-plan-intent AB#123` (or `#123`) for an existing story.
+4. **Ship:** each developer runs `/cuevik-ship:init` once, then `/cuevik-ship:01-brainstorm` for a new idea (GitHub Issues, not on an adopted repo), or `/cuevik-ship:04-plan-intent AB#123` (or `#123`) for an existing story.
 
 Supported setups: GitHub Issues + GitHub code, Azure DevOps Boards + GitHub code, Azure DevOps Boards + Azure Repos. Full guides: [Overview](docs/guides/Cuevik-Plugins_Overview.md) and [Walkthrough](docs/guides/Cuevik-Plugins_Walkthrough.md).
 

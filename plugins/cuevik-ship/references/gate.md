@@ -8,6 +8,7 @@ A script does the checking, not you:
 ```sh
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/ship-state.sh" <issue> <step>     # a step that takes an issue
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/ship-state.sh" --preflight        # before the issue exists
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/ship-state.sh" --preflight <step>  # 01 on a new idea, 03 on IDs
 ```
 
 `<issue>` is the number as the operator gave it (`41`, `#41` or the issue's URL) and `<step>` the
@@ -22,9 +23,11 @@ repo root or the issue's worktree root. Never work a gate out with `gh pr list`,
 | exits 1 | Its one line is the whole answer: output it and stop. A common precondition failed, or a GitHub query did. |
 | exits 2, or cannot be run | Output `Error: ship-state.sh could not be run: <what the shell said>` and stop. There is no other way to run a gate. |
 
-`--preflight` is for the two cases with no issue yet (`01-brainstorm` on a new idea,
-`04-plan-intent` on a free description). It checks the common preconditions only and prints
-`preflight: ok`; once the issue exists, run the full gate.
+`--preflight` is for the cases with no issue number (`01-brainstorm` on a new idea,
+`03-create-backlog` on IDs, `04-plan-intent` on a free description). It checks the common preconditions only and prints
+`preflight: ok`; once the issue exists, run the full gate. `01-brainstorm` and `03-create-backlog`
+(on IDs) pass their step id: where the gate never lets them run (an Azure Boards tracker, an
+adopted repo), the preflight stops too, with exit 1.
 
 ## What the script checks
 
@@ -44,11 +47,11 @@ repo root or the issue's worktree root. Never work a gate out with `gh pr list`,
 
 | Step | Requires |
 | --- | --- |
-| 01, 02, 03 | On an Azure Boards tracker: never. The script stops and names `04-plan-intent AB#<n>` (`config.md`). |
+| 01, 02, 03 | On an Azure Boards tracker: never. The script stops and names `04-plan-intent AB#<n>` (`config.md`). On an adopted repo (`origin: adopted`): never. The script stops and names `04-plan-intent #<n>` (`config.md`, An adopted repo). |
 | 01 | Nothing before it. An existing issue is checked by the step (refuse epics, send bugs to 04). |
 | 02 | `.../01-brainstorm` PR merged into `.../issue`; `brainstorm.md` reads `Approved` |
 | 03 | The `.../02-audit-prd` PR merged into `main` (the one the issue's References `Docs PR:` line names, else the branch's), with its `<!-- cuevik-ship:ratified -->` block in the PR body |
-| 04 | On an Azure Boards tracker: the item is open and its type is the configured story or bug type. Otherwise: the issue is open, not an epic. After 03 (an `.../issue` branch exists): no `idea` label and a References `Epic:` line — on a `flat` repo (`config.md`), the `story` label instead. Otherwise (a bug fix, refactor or split story): no `idea` label |
+| 04 | On an Azure Boards tracker: the item is open and its type is the configured story or bug type. On an adopted repo: the issue is open and not an epic (an `idea` label is allowed; 04 removes it). Otherwise: the issue is open, not an epic. After 03 (an `.../issue` branch exists): no `idea` label and a References `Epic:` line — on a `flat` repo (`config.md`), the `story` label instead. Otherwise (a bug fix, refactor or split story): no `idea` label |
 | 05 | `.../04-plan-intent` PR merged into `.../issue`; `intent.md` reads `Approved` |
 | 06 | `.../05-design-spec` PR merged into `.../issue`; `spec.md` reads `Approved`. Every §8 box ticked, or signed off in 06 itself: the script only counts them (`spec_unticked`) |
 | 07 | `.../06-build-plan` PR merged into `.../issue`; `plan.md` reads `Approved` |
@@ -67,7 +70,8 @@ on the issue branch, **STOPS** with `done: yes`: the step is complete. A step wi
 state, PR number, merge date, PR title), `== artifacts` (each work file's `Status`, and the
 unticked §8 boxes of `spec.md`), `== references` (whether the References block is `ok`, `missing`
 or `malformed`, the `Epic:` and `Docs PR:` numbers, `backlog_model`, `tracker` (`github` or `azure-devops`) and
-`ref`, how PRs name the item: `#<n>` or `AB#<n>`) and, given a step,
+`ref`, how PRs name the item: `#<n>` or `AB#<n>`, and `origin`: `initiated`, or `adopted` for a
+repo set up by `/cuevik-start:adopt`) and, given a step,
 `== gate` (`result`, `done`, `step_branch`, `step_branch_state`, `message`). Take every fact from
 it: a step never recomputes one.
 

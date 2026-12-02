@@ -52,6 +52,19 @@ Read, from `origin/main`, never from memory:
   Express repo): say so in one line and go on; it never blocks.
 - `README.md` Project Structure — where new files go.
 
+**On an adopted repo** (the gate's `origin: adopted`) `docs/PRD.md` is not there, and
+`docs/AI-TOOL-GUIDE.md`, `docs/TEST-STRATEGY.md` and the README's Project Structure may not be
+either. Say once which are absent and go on without them; never write what they would say
+(`config.md`, An adopted repo). Then:
+
+- §1 statements trace to the story's issue and its acceptance criteria, not to a `PRD-NNN`. One the
+  story does not cover is marked (new) and becomes a §8 sign-off for the Product Owner (the story's
+  criteria change in the tracker, by a person), not a §7 row: §7 lists documents only.
+- Without `AI-TOOL-GUIDE.md`, the triggers listed under "Apply the rules as you write" (schema or
+  migration, dependency, auth, breaking interface, CI/CD) still fill §8, and §6 asserts the §1
+  behaviour and its failure paths with no guide rules to cite.
+- Without the Project Structure, new files follow where the code already puts its kind of file.
+
 Then read the code the slice actually touches. A spec written from the documents alone describes
 a repo that does not exist.
 

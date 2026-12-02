@@ -21,6 +21,8 @@ Files under `docs/ship/<n>-<slug>/` live on the issue's own branch and never rea
 
 **Stories in Azure Boards.** With `tracker.kind` `azure-devops` in `.cuevik/config.json`, start from an existing story: `/cuevik-ship:04-plan-intent AB#123`. Azure Boards is read: nothing is written back to it, so `01`–`03` (which create and edit issues) work only with GitHub Issues.
 
+**Adopted repos.** A repo set up by `/cuevik-start:adopt` (`origin` `adopted`) has no `docs/PRD.md`: its stories are the requirements. `01`–`03` stop there; file the idea as a story issue and start at `/cuevik-ship:04-plan-intent #123`. A document the steps read that the repo lacks is skipped, never invented.
+
 **Code in Azure Repos.** With `codeHost.kind` `azure-devops`, the issue-branch PRs and the code PR open on Azure Repos, and the code PR links the story (`Fixes AB#<n>`).
 
 Either Azure option needs the Azure CLI with the `azure-devops` extension (signed in with `az login`, or `AZURE_DEVOPS_EXT_PAT` set), and `jq`.

@@ -15,6 +15,11 @@ AB#<n>`, and 01, 02 and 03 stop with that pointer. Every `#<n>` this process wri
 or body is written `AB#<n>` (the gate's `ref:`), and 07's `Closes #<n>` is `Fixes AB#<n>`: a plain
 `#<n>` on GitHub links whatever unrelated issue or PR has that number.
 
+**On an adopted repo** (`origin: adopted`, set by `/cuevik-start:adopt`) the stories are the
+requirements and there is no `docs/PRD.md`: the loop starts at `04-plan-intent #<n>`, 01, 02 and
+03 stop with that pointer, and a missing document is skipped, never invented (`config.md`, An
+adopted repo).
+
 ## The steps
 
 | Step | Command | Writes | Branch → PR base |
