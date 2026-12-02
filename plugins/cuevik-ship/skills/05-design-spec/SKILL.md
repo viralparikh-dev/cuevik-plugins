@@ -57,9 +57,9 @@ Read, from `origin/main`, never from memory:
 either. Say once which are absent and go on without them; never write what they would say
 (`config.md`, An adopted repo). Then:
 
-- §1 statements trace to the story's issue and its acceptance criteria, not to a `PRD-NNN`; one the
-  story does not cover is marked (new) and listed in §7 as a change to the story, not to a
-  document.
+- §1 statements trace to the story's issue and its acceptance criteria, not to a `PRD-NNN`. One the
+  story does not cover is marked (new) and becomes a §8 sign-off for the Product Owner (the story's
+  criteria change in the tracker, by a person), not a §7 row: §7 lists documents only.
 - Without `AI-TOOL-GUIDE.md`, the triggers listed under "Apply the rules as you write" (schema or
   migration, dependency, auth, breaking interface, CI/CD) still fill §8, and §6 asserts the §1
   behaviour and its failure paths with no guide rules to cite.
