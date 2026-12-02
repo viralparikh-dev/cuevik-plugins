@@ -54,6 +54,23 @@ read-only. What changes:
 - **The story's text** (`tracker.sh view`): `description` and `acceptanceCriteria` are HTML. Read
   them as text; never paste the HTML into a file.
 
+### An adopted repo
+
+`origin` `adopted` in the config (the gate prints it as `origin:`) marks a repo taken on by
+`/cuevik-start:adopt`. Its stories in the tracker are the requirements: it has no `docs/PRD.md`,
+and no `docs/AI-TOOL-GUIDE.md` or `docs/TEST-STRATEGY.md` unless the team added one later. What
+changes:
+
+- **Entry:** `04-plan-intent #<n>` on an issue that states the story or the bug. 01, 02 and 03
+  stop: `File the idea as a story issue, then run /cuevik-ship:04-plan-intent #<n>.` With an Azure
+  Boards tracker, that section's rules apply too.
+- **No `PRD-NNN`.** Never mint, cite or guess one. A requirement traces to the story: its issue and
+  acceptance criteria.
+- **A missing document.** A document a step reads that is not on `main` (`docs/PRD.md`,
+  `docs/AI-TOOL-GUIDE.md`, `docs/TEST-STRATEGY.md`, the Project Structure section of `README.md`):
+  say once, in one line, that it is absent, and go on without it. Never write its content from
+  memory or infer it, and never stop for it.
+
 ## Board state
 
 `boardState` decides whether the board rules in this file apply:

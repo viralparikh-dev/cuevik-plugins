@@ -66,7 +66,8 @@ Arguments: `$ARGUMENTS`
 ## 1. Gate
 
 The gate (`gate.md`): `ship-state.sh <n> 03-create-backlog` for an issue number (03 has no branch
-and needs no worktree), or `ship-state.sh --preflight` for IDs. Read only from `origin/main`.
+and needs no worktree), or `ship-state.sh --preflight 03-create-backlog` for IDs. Both stop on an
+Azure Boards tracker and on an adopted repo (`config.md`). Read only from `origin/main`.
 
 - **Issue number:** the script stops unless the `Docs PR: #<q>` PR is `MERGED` into `main` with a
   `<!-- cuevik-ship:ratified -->` block in its body (`codehost.sh pr body <q>`). Parse that YAML

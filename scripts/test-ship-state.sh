@@ -25,7 +25,7 @@ new_repo; bootstrapped; issue 41 "Add widget" OPEN "" "idea" "$(refs)"
 run 41 01-brainstorm; code 0
 has 'number: 41'; has 'title: Add widget'; has 'state: open'; has 'labels: idea'
 has 'slug: -'; has 'slug_source: none'; has 'issue_branch: no'; has 'main_checkout: yes'
-has 'block: ok'; has 'epic: -'; has 'docs_pr: -'; has 'backlog_model: epic-grouped'
+has 'block: ok'; has 'epic: -'; has 'docs_pr: -'; has 'backlog_model: epic-grouped'; has 'origin: initiated'
 has 'result: pass'; has 'done: no'
 run "#41"; code 0; hasnt '== gate'
 run "https://github.com/test-owner/test-repo/issues/41"; code 0; has 'number: 41'
@@ -116,8 +116,9 @@ new_repo
 run --preflight; code 1; has 'This repo is not set up for cuevik.'
 bootstrapped
 run --preflight; code 0; has 'preflight: ok'; hasnt '== issue'
+run --preflight 01-brainstorm; code 0; has 'preflight: ok'; run --preflight 03-create-backlog; code 0
 echo dirty > "$REPO/scratch.txt"; run --preflight; code 1; has 'Uncommitted changes detected'
-rm "$REPO/scratch.txt"; run --preflight 41; code 2
+rm "$REPO/scratch.txt"; run --preflight 41; code 2; run --preflight 04-plan-intent; code 2
 
 NAME="04: epics, ideas and closed issues are refused; after 03 it needs an Epic line (or the story label when flat)"
 new_repo; bootstrapped; issue 50 "Epic: X" OPEN "" "epic" "$(refs)"
@@ -231,6 +232,8 @@ NAME="Azure Boards: 01 to 03 point to 04; a story starts 04 by AB#id"
 new_repo; bootstrapped_ado; work_item 123 "User Story" "Pay by card" "New"
 run AB#123 01-brainstorm; code 0; has 'result: stop'; has 'Stories come from Azure DevOps on this repo: run /cuevik-ship:04-plan-intent AB#123.'
 run 123 03-create-backlog; code 0; has 'result: stop'; has '04-plan-intent AB#123'
+run --preflight 01-brainstorm; code 1; has 'Stories come from Azure DevOps on this repo: write the story in Azure Boards'
+run --preflight 03-create-backlog; code 1; has '04-plan-intent AB#<id>'
 run AB#123 04-plan-intent; code 0; has 'number: 123'; has 'state: open'; has 'labels: story'
 has 'tracker: azure-devops'; has 'ref: AB#123'; has 'result: pass'
 issue_branch 123 pay-by-card
@@ -257,5 +260,20 @@ export AZ_NO_LOGIN=1; run AB#123 04-plan-intent; code 1; has 'az is not signed i
 new_repo; on_main .cuevik/config.json '{"schemaVersion": 7, "boardState": "none", "backlogModel": "flat", "codeHost": {"kind": "azure-devops", "organization": "o", "project": "p", "repository": "r"}}'
 on_main .cuevik/lineage.json '{"schemaVersion": 2}'; issue 41 "Add widget" OPEN "" "story" "$(refs)"
 run 41 04-plan-intent; code 1; has 'GitHub Issues with Azure Repos is not supported'
+
+NAME="adopted repo on GitHub: 01 to 03 point to 04; 04 needs no Epic line or story label"
+new_repo; on_main .cuevik/config.json '{"schemaVersion": 7, "origin": "adopted", "boardState": "none", "backlogModel": "epic-grouped"}'
+on_main .cuevik/lineage.json '{"schemaVersion": 2}'; issue 41 "Add widget" OPEN "" "enhancement" "$(refs)"
+run 41 01-brainstorm; code 0; has 'origin: adopted'; has 'tracker: github'; has 'result: stop'
+has 'This repo was adopted: its stories are the requirements and there is no docs/PRD.md. Run /cuevik-ship:04-plan-intent #41.'
+run 41 02-audit-prd; code 0; has 'result: stop'; has 'Run /cuevik-ship:04-plan-intent #41.'
+run 41 03-create-backlog; code 0; has 'result: stop'; has 'Run /cuevik-ship:04-plan-intent #41.'
+run --preflight 01-brainstorm; code 1; has 'File the idea as a story issue, then run /cuevik-ship:04-plan-intent #<n>.'
+run --preflight 03-create-backlog; code 1; has '04-plan-intent #<n>'; run --preflight; code 0; has 'preflight: ok'
+run 41 04-plan-intent; code 0; has 'result: pass'
+issue_branch 41 widget
+run 41 04-plan-intent; code 0; has 'result: pass'; hasnt 'Epic: line'
+issue 41 "Add widget" OPEN "" "idea" "$(refs)"
+run 41 04-plan-intent; code 0; has 'result: stop'; has '#41 is labelled idea, but an adopted repo has no 02 or 03'
 
 finish "ship-state"

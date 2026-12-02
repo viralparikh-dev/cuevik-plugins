@@ -37,8 +37,9 @@ Arguments: `$ARGUMENTS`
 
 ## 1. Resolve
 
-Run the gate (`gate.md`): `ship-state.sh --preflight` for a new idea, or `ship-state.sh <n>
-01-brainstorm` for an issue number. Then:
+Run the gate (`gate.md`): `ship-state.sh --preflight 01-brainstorm` for a new idea, or
+`ship-state.sh <n> 01-brainstorm` for an issue number. Both stop on an Azure Boards tracker and on
+an adopted repo (`config.md`). Then:
 
 - **Issue number.** The script's `== issue` section has its state, labels and title.
   - Closed: **STOP** — reopen it on GitHub first, or start a new idea.

@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # cuevik-ship: where one issue stands, and whether a step may start on it.
 #
-# Usage:  bash ship-state.sh --preflight        only the common preconditions, for a step that runs
-#                                                 before its issue exists (01 on a new idea, 04 on a
-#                                                 free description); prints "preflight: ok"
+# Usage:  bash ship-state.sh --preflight [01-brainstorm | 03-create-backlog]
+#                                               only the common preconditions, for a step that runs
+#                                                 without an issue (01 on a new idea, 03 on IDs, 04
+#                                                 on a free description); prints "preflight: ok".
+#                                                 Given 01 or 03 it also stops (exit 1) where they
+#                                                 never run: an Azure Boards tracker or an adopted repo
 #         bash ship-state.sh <issue> [<step>]
 #           <issue>  41, #41 or the issue's URL
 #           <step>   01-brainstorm 02-audit-prd 03-create-backlog 04-plan-intent 05-design-spec
@@ -23,7 +26,8 @@
 #                   status is the header's Status (Draft, Approved, Rejected) or - when missing;
 #                   unticked counts the unticked boxes of spec.md section 8 (- for the others)
 #   == references block (ok, missing or malformed), epic (#, or -), docs_pr (#, or -), backlog_model,
-#                 tracker (github or azure-devops), ref (#<n>, or AB#<n> on Azure Boards)
+#                 tracker (github or azure-devops), ref (#<n>, or AB#<n> on Azure Boards),
+#                 origin (initiated or adopted: the config's origin, - when missing)
 #   == gate       Only with <step>: result (pass or stop), done (yes or no), the step's own branch
 #                 and where it exists (none, local, remote or both), and the message on a stop.
 #
@@ -31,12 +35,12 @@
 # the message for the operator. 2 wrong usage. Bash 3.2 and Git Bash safe.
 
 stop() { printf '%s\n' "$1"; exit 1; }
-usage() { printf 'usage: ship-state.sh --preflight | ship-state.sh <issue> [<step>]   (a step is 01-brainstorm .. 07-execute-plan or cleanup)\n' >&2; exit 2; }
+usage() { printf 'usage: ship-state.sh --preflight [01-brainstorm | 03-create-backlog] | ship-state.sh <issue> [<step>]   (a step is 01-brainstorm .. 07-execute-plan or cleanup)\n' >&2; exit 2; }
 
-PREFLIGHT=""
+PREFLIGHT=""; PREFLIGHT_STEP=""
 if [ "${1:-}" = "--preflight" ]; then
-  [ "$#" -eq 1 ] || usage
-  PREFLIGHT="yes"; ISSUE=""; STEP="preflight"
+  case "$#:${2:-}" in 1: | 2:01-brainstorm | 2:03-create-backlog) ;; *) usage ;; esac
+  PREFLIGHT="yes"; PREFLIGHT_STEP="${2:-}"; ISSUE=""; STEP="preflight"
 else
   [ "$#" -ge 1 ] && [ "$#" -le 2 ] || usage
   ISSUE="${1##*/}"; ISSUE="${ISSUE#AB}"; ISSUE="${ISSUE#\#}"
@@ -72,6 +76,8 @@ git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. cuevik
 MAIN_SHA="$(git rev-parse --verify -q origin/main 2>/dev/null)"
 [ -n "$MAIN_SHA" ] && git cat-file -e "$MAIN_SHA:.cuevik/config.json" 2>/dev/null && git cat-file -e "$MAIN_SHA:.cuevik/lineage.json" 2>/dev/null \
   || stop "This repo is not set up for cuevik. Run /cuevik-start:init first."
+# initiated or adopted. An adopted repo has no docs/PRD.md: its stories are the requirements (config.md).
+ORIGIN="$(git show "$MAIN_SHA:.cuevik/config.json" 2>/dev/null | grep -o '"origin"[[:space:]]*:[[:space:]]*"[a-z-]*"' | head -n 1 | sed 's/.*"\([a-z-]*\)"$/\1/')"
 # The tracker named in config.json (GitHub when none): an Azure Boards tracker needs az signed in too.
 KIND="$(bash "$TRACKER" kind 2>&1)" || stop "${KIND#tracker.sh: }"
 if [ "$KIND" != "github" ]; then
@@ -83,6 +89,12 @@ fi
 REF="#$ISSUE"; [ "$KIND" != "azure-devops" ] || REF="AB#$ISSUE"   # how PRs and messages name the item
 if [ "$STEP" != "cleanup" ] && [ -n "$STEP" ] && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   stop "Uncommitted changes detected — commit or stash before continuing."
+fi
+if [ -n "$PREFLIGHT_STEP" ]; then   # the gate's 01-03 stops, for 01 on a new idea and 03 on IDs (gate.md)
+  [ "$KIND" != "azure-devops" ] \
+    || stop "Stories come from Azure DevOps on this repo: write the story in Azure Boards, then run /cuevik-ship:04-plan-intent AB#<id>."
+  [ "$ORIGIN" != "adopted" ] \
+    || stop "This repo was adopted: its stories are the requirements and there is no docs/PRD.md. File the idea as a story issue, then run /cuevik-ship:04-plan-intent #<n>."
 fi
 if [ -n "$PREFLIGHT" ]; then printf 'preflight: ok\n'; exit 0; fi
 
@@ -265,7 +277,7 @@ printf '\n== artifacts\n'
 printf 'brainstorm.md|%s|-\nintent.md|%s|-\nspec.md|%s|%s\nplan.md|%s|-\n' \
   "$A_brainstorm_STATUS" "$A_intent_STATUS" "$A_spec_STATUS" "$A_spec_UNTICKED" "$A_plan_STATUS"
 printf '\n== references\n'
-printf 'block: %s\nepic: %s\ndocs_pr: %s\nbacklog_model: %s\ntracker: %s\nref: %s\n' "$REFERENCES" "$EPIC" "$DOCS_PR" "${BACKLOG_MODEL:--}" "$KIND" "$REF"
+printf 'block: %s\nepic: %s\ndocs_pr: %s\nbacklog_model: %s\ntracker: %s\nref: %s\norigin: %s\n' "$REFERENCES" "$EPIC" "$DOCS_PR" "${BACKLOG_MODEL:--}" "$KIND" "$REF" "${ORIGIN:--}"
 
 [ -n "$STEP" ] || exit 0
 
@@ -301,6 +313,11 @@ if [ "$KIND" = "azure-devops" ]; then
   case "$STEP" in
     01-brainstorm | 02-audit-prd | 03-create-backlog)
       fail_gate "Stories come from Azure DevOps on this repo: run /cuevik-ship:04-plan-intent $REF." ;;
+  esac
+elif [ "$ORIGIN" = "adopted" ]; then
+  case "$STEP" in
+    01-brainstorm | 02-audit-prd | 03-create-backlog)
+      fail_gate "This repo was adopted: its stories are the requirements and there is no docs/PRD.md. Run /cuevik-ship:04-plan-intent $REF." ;;
   esac
 fi
 if [ "$REFERENCES" = "malformed" ] && [ "$KIND" != "azure-devops" ]; then fail_gate "The References block in $REF is malformed (two blocks, or the end before the start). Fix the issue description by hand."; fi
@@ -370,6 +387,9 @@ if [ "$RESULT" = "pass" ]; then
         # The story was written in Azure Boards: no idea, Epic: line or story label from 03 to check.
         # Its labels are the role of its type (tracker.md), so a feature is refused like an epic.
         has_label story || has_label bug || fail_gate "$REF is not a story or a bug in Azure Boards: plan a story."
+      elif [ "$ORIGIN" = "adopted" ]; then
+        # No 02 or 03 here: the issue is the story as filed, with no Epic: line or story label to check.
+        has_label idea && fail_gate "$REF is labelled idea, but an adopted repo has no 02 or 03: remove the label, then re-run /cuevik-ship:04-plan-intent $ISSUE."
       elif [ "$ISSUE_BRANCH_ON_GITHUB" = "yes" ]; then
         # after 03: the issue is a story
         if has_label idea; then fail_gate "$REF is still an idea: it has not been through 02 and 03."

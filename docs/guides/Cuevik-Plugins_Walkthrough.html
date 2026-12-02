@@ -103,7 +103,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.11.0, cuevik-ship 0.14.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
+</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.11.0, cuevik-ship 0.15.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
 
 
 <nav class="toc"><div class="ttl">Contents</div><ul>
@@ -126,7 +126,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 <li><a href="#6-step-3-ready-product-owner-optional">6. Step 3: ready (Product Owner, optional)</a></li>
 <li><a href="#7-step-4-ship">7. Step 4: ship</a><ul>
 <li><a href="#story-already-exists-start-at-plan-intent">Story already exists: start at plan intent</a></li>
-<li><a href="#no-story-yet-start-at-brainstorm-setup-a">No story yet: start at brainstorm (setup A)</a></li>
+<li><a href="#no-story-yet-start-at-brainstorm-setup-a-fresh-project">No story yet: start at brainstorm (setup A, fresh project)</a></li>
 <li><a href="#where-the-work-goes">Where the work goes</a></li>
 <li><a href="#finish">Finish</a></li>
 <li><a href="#a-day-in-setup-b">A day in setup B</a></li>
@@ -226,7 +226,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 <tr>
 <td class="nw">4. Ship</td>
 <td class="nw">Developer</td>
-<td><code>01-brainstorm</code> for a new idea, or <code>04-plan-intent</code> for an existing story</td>
+<td><code>01-brainstorm</code> for a new idea (GitHub issues, not adopted), or <code>04-plan-intent</code> for an existing story</td>
 <td>Once per story</td>
 </tr>
 </tbody>
@@ -240,7 +240,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
    fresh project on Azure DevOps:  first commit, then adopt
 
 4. ship
-   no story yet:   01-brainstorm → 02 → 03 → 04 → 05 → 06 → 07
+   no story yet:   01-brainstorm → 02 → 03 → 04 → 05 → 06 → 07   (not on an adopted repo)
    story exists:   04-plan-intent #123 or AB#123 → 05 → 06 → 07
 </code></pre>
 <p>Not sure where you are? Run <code>/cuevik-start:init</code> (project) or <code>/cuevik-ship:init</code> (developer). Both read what is already there and name one next command.</p>
@@ -283,7 +283,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 </tr>
 <tr>
 <td>Ship starts at</td>
-<td><code>04-plan-intent #123</code>, or <code>01-brainstorm</code> for a new idea</td>
+<td><code>04-plan-intent #123</code>. A new idea: <code>01-brainstorm</code> on a fresh project; on an adopted one, file it as a story issue first</td>
 <td><code>04-plan-intent AB#123</code></td>
 <td><code>04-plan-intent AB#123</code></td>
 </tr>
@@ -297,6 +297,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 </table></div>
 <ul>
 <li><strong>Azure Boards is read-only.</strong> The plugins read stories and never write to them: no new work items, no state changes, no comments. Stories are written in Azure Boards by people. Each step lists what it would have written under <code>Not written to Azure Boards:</code>.</li>
+<li><strong>Adopted projects have no PRD.</strong> <code>adopt</code> treats the stories in the tracker as the requirements and never writes <code>docs/PRD.md</code>. So on an adopted project, in any setup, ship starts at <code>04-plan-intent</code>: <code>01</code>, <code>02</code> and <code>03</code>, which work on the PRD, stop and say so.</li>
 <li><strong>Agile process.</strong> Azure Boards support is built for the Agile process, including an inherited copy of it. Renamed work item types, states and fields go in the project's own settings (see <a href="#4-step-1-init">Step 1: init</a>).</li>
 <li><strong>Not supported:</strong> GitHub issues with code on Azure Repos. <code>init</code> says so and asks again.</li>
 <li><strong>Organisation, project and repository names</strong> go only in the project's <code>.cuevik/config.json</code>, never in the plugins.</li>
@@ -376,7 +377,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 <li><strong>Validates</strong> the settings on <code>main</code>. Not set up yet: it names <code>/cuevik-start:init</code>. Older settings: it names <code>/cuevik-start:migrate</code>.</li>
 <li><strong>Sets up this machine:</strong> sign-in to the code host and, on Azure DevOps, to Azure Boards, and the folder where each story's worktree goes (saved in your git config if you say so).</li>
 <li><strong>Shows</strong> your stories in flight and where each stands, PRs waiting for review, and the open stories.</li>
-<li><strong>Suggests</strong> one command: merge a waiting PR, resume a story at its next step, check stories with <code>ready</code>, start the next story with <code>04-plan-intent</code>, or brainstorm a new idea.</li>
+<li><strong>Suggests</strong> one command: merge a waiting PR, resume a story at its next step, check stories with <code>ready</code>, start the next story with <code>04-plan-intent</code>, or brainstorm a new idea (on an adopted project: file it as a story issue first).</li>
 </ul>
 <hr/>
 <div class="keep k2"><h2 id="5-step-2-set-up-one-lane"><span class="num">5</span>Step 2: set up, one lane</h2><p>Pick one lane. <code>init</code> picks it for you from what it finds; you can also run the lane's command directly.</p></div>
@@ -477,7 +478,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 <hr/>
 <div class="keep k2"><h2 id="7-step-4-ship"><span class="num">7</span>Step 4: ship</h2><p><code>cuevik-ship</code> takes one story from idea to a merged code PR. Each story gets its own worktree, so several can be in flight at once. Every command is <code>/cuevik-ship:&lt;name&gt;</code>, one session each.</p></div>
 
-<div class="keep k3"><h3 id="story-already-exists-start-at-plan-intent">Story already exists: start at plan intent</h3><p>This is the usual start in setups B and C, and for any GitHub issue that is already a clear story or a bug.</p></div>
+<div class="keep k3"><h3 id="story-already-exists-start-at-plan-intent">Story already exists: start at plan intent</h3><p>This is the usual start in setups B and C, on any adopted project, and for any GitHub issue that is already a clear story or a bug.</p></div>
 
 <div class="tbl short"><table>
 <thead>
@@ -511,7 +512,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 </tbody>
 </table></div>
 <p>For an Azure Boards story, <code>04-plan-intent</code> reads its description and acceptance criteria as the first draft of the problem. A description typed straight into <code>04</code> stops on Azure Boards: <code>File it in Azure Boards first, then run /cuevik-ship:04-plan-intent AB#&lt;id&gt;.</code></p>
-<div class="keep k3"><h3 id="no-story-yet-start-at-brainstorm-setup-a">No story yet: start at brainstorm (setup A)</h3><p>For a new idea on GitHub issues, start earlier. These three steps write to GitHub, so on Azure Boards they stop and tell you to write the story in Azure Boards first.</p></div>
+<div class="keep k3"><h3 id="no-story-yet-start-at-brainstorm-setup-a-fresh-project">No story yet: start at brainstorm (setup A, fresh project)</h3><p>For a new idea on GitHub issues, start earlier. These three steps write to GitHub, so on Azure Boards they stop and tell you to write the story in Azure Boards first. They also work on <code>docs/PRD.md</code>, so on an adopted project they stop and tell you to file the idea as a story issue, then run <code>04-plan-intent #&lt;n&gt;</code>.</p></div>
 
 <div class="tbl short"><table>
 <thead>
@@ -688,6 +689,7 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 <li><strong>References.</strong> The issue description carries a <code>## References</code> section between <code>&lt;!-- cuevik-ship:references --&gt;</code> markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.</li>
 <li><strong>Labels only.</strong> <code>idea</code>, <code>epic</code>, <code>story</code> and <code>priority:*</code>. GitHub issue types are not used, because user-owned repos do not have them.</li>
 <li><strong>Azure Boards stories.</strong> With stories in Azure Boards, <code>01</code>, <code>02</code> and <code>03</code> stop, and work starts at <code>04-plan-intent AB#&lt;n&gt;</code>. Nothing is written back: labels, comments and the References block are shown in each step's report instead. PR text uses <code>AB#&lt;n&gt;</code> where GitHub uses <code>#&lt;n&gt;</code>.</li>
+<li><strong>Adopted projects.</strong> On a project set up by <code>adopt</code> there is no <code>docs/PRD.md</code>: the stories are the requirements. <code>01</code>, <code>02</code> and <code>03</code> stop, and work starts at <code>04-plan-intent #&lt;n&gt;</code> (or <code>AB#&lt;n&gt;</code>). <code>04</code> writes a problem statement, since there is no <code>PRD-NNN</code> to slice. <code>04</code> and <code>05</code> say once which documents the project lacks (<code>PRD.md</code>, and <code>AI-TOOL-GUIDE.md</code> or <code>TEST-STRATEGY.md</code> unless the team added them) and carry on without them.</li>
 </ul>
 <div class="keep k3"><h3 id="init_1">init</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only; the worktree root in your git config on your yes)  ·  <strong>You:</strong> Run the command it suggests</p></div>
 
@@ -697,12 +699,12 @@ tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:
 <li><strong>Sets up this machine:</strong> sign-in to the code host and, on Azure DevOps, to Azure Boards, and the worktree root (saved in your git config if you say so).</li>
 <li><strong>Checks</strong> the tracker and code host pair, a tracker read, the worktree root and <code>cuevik-docs</code>.</li>
 <li><strong>Shows</strong> your issues in flight (where each stands and any PR waiting), the open PRs and the open stories, from GitHub or Azure DevOps.</li>
-<li><strong>Suggests</strong> one command: merge the waiting PR, resume an issue at its next step, check stories with <code>ready</code>, start the next story with <code>04-plan-intent</code>, or brainstorm a new idea.</li>
+<li><strong>Suggests</strong> one command: merge the waiting PR, resume an issue at its next step, check stories with <code>ready</code>, start the next story with <code>04-plan-intent</code>, or brainstorm a new idea (on an adopted project: file it as a story issue first).</li>
 </ul>
 <p>It creates no branch, worktree, issue or PR, and changes nothing in the tracker.</p>
 <div class="keep k3"><h3 id="01-brainstorm">01-brainstorm</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/01-brainstorm</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> GitHub issue and brainstorming folder  ·  <strong>You:</strong> Approve or reject, then merge</p></div>
 
-<p>Takes an idea or an existing issue number.</p>
+<p>Takes an idea or an existing issue number. Not on Azure Boards or an adopted project: there it stops and points to <code>04-plan-intent</code>.</p>
 <ul>
 <li><strong>Duplicates first.</strong> Before it asks anything, it checks existing <code>idea</code> issues in any state, and stories, so a duplicate never gets a number.</li>
 <li><strong>Issue at the start.</strong> For a new idea it asks for 2–3 sentences, files a GitHub issue labelled <code>idea</code> straight away, then creates the issue branch, the worktree and the brainstorming folder, so findings are saved from the first minute.</li>
@@ -1378,6 +1380,11 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 </tr>
 </thead>
 <tbody>
+<tr>
+<td class="nw">0.15.0</td>
+<td class="nw">2026-12-01</td>
+<td><code>cuevik-ship</code> 0.15.0: on a project set up by <code>adopt</code>, which has no <code>docs/PRD.md</code>, <code>01</code>, <code>02</code> and <code>03</code> stop and point to <code>04-plan-intent #&lt;n&gt;</code> (a new idea is filed as a story issue first), and <code>init</code> suggests that path. <code>04</code> gates an adopted story without an <code>Epic:</code> line or <code>story</code> label and always writes a problem statement; <code>04</code> and <code>05</code> say once which documents the project lacks and carry on without them. <code>01</code> on a new idea and <code>03</code> on IDs now stop on Azure Boards too, as the gate already did for an issue number</td>
+</tr>
 <tr>
 <td class="nw">0.14.0</td>
 <td class="nw">2026-12-01</td>

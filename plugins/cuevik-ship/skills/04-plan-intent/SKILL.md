@@ -67,6 +67,9 @@ Search the issue title and body for a `PRD-NNN`.
   file, what is deliberately not.
 - **Not found: problem statement.** Bugs, refactors, anything labelled `decision-needed`, and free
   descriptions: nothing upstream states the problem, so this file states it first.
+- **An adopted repo** (the gate's `origin: adopted`): always a problem statement. The story issue
+  is the requirement and there is no `PRD-NNN` to cite: never mint or guess one (`config.md`, An
+  adopted repo).
 
 Say which mode and why, so the operator can overrule it.
 
@@ -78,7 +81,8 @@ The story's acceptance criteria seed §2 Outcome; they are not copied in as the 
 ## 3. Interview
 
 Read `docs/PRODUCT.md`, `docs/PRD.md` and `docs/ARCHITECTURE.md` from `origin/main` first; never
-recall them. Then ask one open question per message, a single plain sentence, anchored in
+recall them. On an adopted repo `docs/PRD.md` is not there: say so once and go on without it,
+never inventing what it would say (`config.md`, An adopted repo). Then ask one open question per message, a single plain sentence, anchored in
 specifics. Push on whichever of these stays soft; they are the file's sections:
 
 - **Why now** — what changes if this waits a month? "It's next on the board" is not a reason.
