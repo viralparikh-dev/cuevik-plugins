@@ -21,7 +21,7 @@ they cannot drift from them. The checks stop the build when:
   4. an internal #link does not resolve, or a guide points at a temporary design doc
   5. a term from the local, gitignored .private-terms appears in a guide
   6. the Overview exposes an internal term, or lists different commands than the Walkthrough
-  7. a command's Available / Planned tag disagrees with whether its skill exists on disk
+  7. a documented command has no skill on disk
   8. a guide links a diagram in img/ that does not exist (checks 5 and 6 also scan its text)
 --verify-built adds one more: the committed HTML must equal a fresh build byte for byte, and each
 committed PDF must have the same text as a fresh one with whitespace ignored (so a line that breaks
@@ -77,10 +77,6 @@ def names(cmds):
     return ", ".join(f"/{p}:{c}" for p, c in sorted(cmds))
 
 
-def status_of(plugin, command, skills):
-    return "Available" if (plugin, command) in skills else "Planned"
-
-
 # ---------------------------------------------------------------------------------------------
 # Data: what the plugins themselves say (step registry, default lineage, versions, skills)
 # ---------------------------------------------------------------------------------------------
@@ -112,18 +108,11 @@ def table_rows(text, heading):
     return rows[0], rows[2:]
 
 
-def command_table(text, heading, ncols, status=False):
-    """{(plugin, command): [other cells]} from a table whose first column is a `/plugin:command`.
-    With status=True the last column is the Available / Planned tag, which is checked and not returned."""
+def command_table(text, heading, ncols):
+    """{(plugin, command): [other cells]} from a table whose first column is a `/plugin:command`."""
     out = {}
-    header, rows = table_rows(text, heading)
-    if status and header[-1] != "Status":
-        fail(f"'{heading}': the last column must be Status")
+    _, rows = table_rows(text, heading)
     for row in rows:
-        if status:
-            if row[-1] not in ("Available", "Planned"):
-                fail(f"'{heading}': {row[0]} needs Available or Planned in the Status column")
-            row = row[:-1]
         m = CMD.fullmatch(row[0])
         if not m or len(row) != ncols:
             fail(f"'{heading}': bad row {row[0]!r} (want a `/plugin:command` and {ncols} columns)")
@@ -144,7 +133,7 @@ def step_facts(d):
         nxt = steps[i + 1]["id"] if i + 1 < len(steps) else "cleanup"
         read_list = ", ".join(f"`{u}`" for u in reads) or "—"
         write_list = ", ".join(f"`{o}`" for o in s["outputs"])
-        out[f"step-{s['id']}"] = (f"**Status:** {status_of('cuevik-start', s['id'], d['skills'])}  ·  **Owner:** {s['owner']}  ·  "
+        out[f"step-{s['id']}"] = (f"**Owner:** {s['owner']}  ·  "
                                   f"**Reviewers:** {', '.join(s['reviewers'])}  ·  "
                                   f"**Reads:** {read_list}  ·  **Writes:** {write_list}  ·  **Then:** `/cuevik-start:{nxt}`")
     return out
@@ -161,7 +150,7 @@ def doc_owners(d):
 def command_facts(d, t2):
     """One facts line per command outside the nine steps, from the branches-and-files table."""
     none = lambda cell: "none" if cell == "—" else cell
-    return {f"cmd-{p}-{c}": (f"**Status:** {status_of(p, c, d['skills'])}  ·  **Branch:** {none(branch)}  ·  "
+    return {f"cmd-{p}-{c}": (f"**Branch:** {none(branch)}  ·  "
                              f"**PR to:** {none(pr_to)}  ·  **Writes:** {writes}  ·  **You:** {you}")
             for (p, c), (branch, pr_to, writes, you) in t2.items()}
 
@@ -196,34 +185,20 @@ def render_blocks(d, t1, t2):
     return blocks
 
 
-STATUS_ROW = re.compile(r"^(\|\s*`/(cuevik-[a-z]+):([\w-]+)`\s*\|.*\|)\s*(?:Available|Planned)\s*\|[ \t]*$", re.M)
-
-
-def set_status(text, skills):
-    """Rewrite each command row's trailing Available / Planned cell from the skills on disk."""
-    return STATUS_ROW.sub(lambda m: f"{m[1]} {status_of(m[2], m[3], skills)} |", text)
-
-
 def sync(walk, over, d, t1, t2, write):
     blocks = render_blocks(d, t1, t2)
     found = {m[1] for m in GEN.finditer(walk)}
     for name in sorted(set(blocks) ^ found):
         fail(f"{WALK.name}: " + (f"no <!-- gen:{name} --> block" if name in blocks else f"unknown generated block '{name}'"))
     stale = [m[1] for m in GEN.finditer(walk) if m[2].strip() != blocks[m[1]]]
-    new_walk, new_over = set_status(walk, d["skills"]), set_status(over, d["skills"])
-    if new_walk != walk:
-        stale.append("Walkthrough status tags")
-    if new_over != over:
-        stale.append("Overview status tags")
     if not stale:
         return walk, over
     if not write:
         fail(f"generated content is stale ({', '.join(stale)}). Run: python docs/guides/build_docs.py --write")
-    new_walk = GEN.sub(lambda m: f"<!-- gen:{m[1]} -->\n\n{blocks[m[1]]}\n\n<!-- /gen:{m[1]} -->", new_walk)
+    new_walk = GEN.sub(lambda m: f"<!-- gen:{m[1]} -->\n\n{blocks[m[1]]}\n\n<!-- /gen:{m[1]} -->", walk)
     WALK.write_text(new_walk, encoding="utf-8")
-    OVER.write_text(new_over, encoding="utf-8")
     print(f"refreshed {', '.join(stale)}")
-    return new_walk, new_over
+    return new_walk, over
 
 
 # ---------------------------------------------------------------------------------------------
@@ -256,6 +231,8 @@ def checks(walk, over, d, t1, t2, release):
         fail(f"'{T2}' must list exactly the commands outside the nine steps; difference: {names(diff)}")
     if undocumented := d["skills"] - documented:
         fail(f"skills exist on disk but are not documented: {names(undocumented)}")
+    if unbuilt := documented - d["skills"]:
+        fail(f"commands are documented but have no skill on disk: {names(unbuilt)}")
 
     ids = {slug(re.sub(r"[`*]", "", m[1])) for m in re.finditer(r"^#{2,3} (.+)$", walk, re.M)}
     if broken := [l for l in re.findall(r"\]\(#([^)]+)\)", walk) if l not in ids]:
@@ -279,8 +256,6 @@ def checks(walk, over, d, t1, t2, release):
     listed = set(re.findall(r"^\|\s*`/(cuevik-[a-z]+):([\w-]+)`", over, re.M))
     if listed != documented:
         fail(f"{OVER.name} must list the same commands as the Walkthrough; difference: {names(listed ^ documented)}")
-    if len(re.findall(r"^\|\s*`/cuevik-", over, re.M)) != len(STATUS_ROW.findall(over)):
-        fail(f"{OVER.name}: every command row needs Available or Planned in its last column")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -378,9 +353,6 @@ td code.wrap{white-space:normal;overflow-wrap:anywhere}
 .tbl.wide th,.tbl.wide td{padding-left:5px;padding-right:5px}  /* dense 5-column command tables: tighter sides to fit the portrait page box (vertical padding left to each page) */
 tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:600}
 
-.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:var(--text-xs);font-weight:600;border:1px solid var(--border);white-space:nowrap}
-.tag.available{background:var(--info-muted);border-color:var(--info-border);color:var(--info)}
-.tag.planned{background:var(--card);border-style:dashed;border-color:var(--muted-foreground);color:var(--muted-foreground)}
 .facts{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 12px;font-size:var(--text-sm);line-height:var(--leading-snug)}
 
 /* overview cards */
@@ -406,7 +378,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 """
 
 # Overview: every command on one page, so rows stay one line and the command column is fixed
-OVERVIEW_CSS = "table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-child,td:last-child{width:88px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}"
+OVERVIEW_CSS = "table{table-layout:fixed} th:first-child,td:first-child{width:285px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}"
 
 
 def font_faces():
@@ -430,12 +402,6 @@ def page_html(title, body, extra_css="", generator=None):
 # ---------------------------------------------------------------------------------------------
 # HTML documents
 # ---------------------------------------------------------------------------------------------
-def tag_el(soup, status):
-    el = soup.new_tag("span", attrs={"class": f"tag {status.lower()}"})
-    el.string = status
-    return el
-
-
 def shape(body_html, eyebrow, foot, overview=False):
     """Turn plain markdown HTML into the Cuevik document layout."""
     from bs4 import BeautifulSoup
@@ -469,7 +435,7 @@ def shape(body_html, eyebrow, foot, overview=False):
             h2.append(num); h2.append(m[2])
     if overview:
         h2s = soup.find_all("h2")
-        for title in ("What you get", "How it helps your team", "The three setups"):  # each H3 + its paragraph becomes a card
+        for title in ("What you get", "The three setups"):  # each H3 + its paragraph becomes a card
             head = next(h for h in h2s if h.get_text().startswith(title))
             sibs = []
             for s in head.find_next_siblings():
@@ -490,20 +456,15 @@ def shape(body_html, eyebrow, foot, overview=False):
         wrap = soup.new_tag("div", attrs={"class": " ".join(["tbl"] + (["short"] if short else []) + (["wide"] if wide else []))}); t.wrap(wrap)
         for td in t.find_all("td"):
             txt = td.get_text(strip=True)
-            if txt in ("Available", "Planned"):  # the status tag
-                td.clear(); td.append(tag_el(soup, txt)); td["class"] = "nw"
-            elif len(txt) <= 12:
+            if len(txt) <= 12:
                 td["class"] = "nw"
         for code in t.find_all("code") if wide else []:
             if len(code.get_text()) > 24:  # only a wide table needs its long paths to wrap, at a slash
                 marked = code.decode_contents().replace("/", "/<wbr>")
                 code.clear(); code.append(BeautifulSoup(marked, "html.parser")); code["class"] = "wrap"
     for p in soup.find_all("p"):
-        if p.get_text().startswith("Status:") and p.find("strong"):  # the generated facts line under a command heading
+        if p.get_text().startswith(("Owner:", "Branch:")) and p.find("strong"):  # the generated facts line under a command heading
             p["class"] = "facts"
-            tagged = re.sub(r"(<strong>Status:</strong>)\s*(Available|Planned)",
-                            lambda m: f'{m[1]} <span class="tag {m[2].lower()}">{m[2]}</span>', p.decode_contents())
-            p.clear(); p.append(BeautifulSoup(tagged, "html.parser"))
     # keep every heading with the block that follows it (no orphaned headings at page foot)
     for h in soup.find_all(["h2", "h3"]):
         nxt = h.find_next_sibling()
@@ -625,7 +586,7 @@ def verify_built(walk, over, d, t1, t2):
 
 def main():
     ap = argparse.ArgumentParser(description="Build the Cuevik Plugins guides.")
-    ap.add_argument("--write", action="store_true", help="refresh the generated blocks and status tags in the .md sources")
+    ap.add_argument("--write", action="store_true", help="refresh the generated blocks in the .md sources")
     ap.add_argument("--check", action="store_true", help="run the checks only; write nothing")
     ap.add_argument("--release", action="store_true", help="require exact plugin versions")
     ap.add_argument("--verify-built", action="store_true",
@@ -633,7 +594,7 @@ def main():
     args = ap.parse_args()
     d = load()
     walk, over = WALK.read_text(encoding="utf-8"), OVER.read_text(encoding="utf-8")
-    t1, t2 = command_table(walk, T1, 3, status=True), command_table(walk, T2, 5)
+    t1, t2 = command_table(walk, T1, 3), command_table(walk, T2, 5)
     checks(walk, over, d, t1, t2, args.release)
     walk, over = sync(walk, over, d, t1, t2, args.write)
     if args.check:

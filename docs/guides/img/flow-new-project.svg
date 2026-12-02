@@ -30,7 +30,7 @@
 <text class="f-t f-s" x="207" y="239">the backlog</text>
 <rect x="390" y="142" width="370" height="124" rx="10" fill="#e7ebf0" stroke="#0c385a" stroke-width="1.4"/>
 <text class="f-t f-h" x="402" y="162">2 · First commit, then adopt</text>
-<text class="f-t f-s" x="402" y="179">The ten steps and Express are GitHub only, so:</text>
+<text class="f-t f-s" x="402" y="179">The full setup and Express are GitHub only, so:</text>
 <text class="f-t f-s" x="402" y="194">push a first commit with the project skeleton,</text>
 <text class="f-t f-s" x="402" y="209">then run <tspan class="f-m">init</tspan> again. It runs <tspan class="f-m">adopt</tspan>, which drafts</text>
 <text class="f-t f-s" x="402" y="224">the product, architecture and tech stack</text>
