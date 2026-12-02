@@ -391,8 +391,9 @@ if [ "$RESULT" = "pass" ]; then
         # No 02 or 03 here: the issue is the story as filed, with no Epic: line or story label to check.
         # An idea label is accepted too: 04 removes it (04-plan-intent, path B).
         :
-      elif [ "$ISSUE_BRANCH_ON_GITHUB" = "yes" ]; then
-        # after 03: the issue is a story
+      elif [ "$(state_of 01-brainstorm)" = "merged" ]; then
+        # after 03: the issue is a story. Not "the issue branch exists": 04 creates it for a bug,
+        # a refactor or a split story too, and a resumed 04 on one would be refused.
         if has_label idea; then fail_gate "$REF is still an idea: it has not been through 02 and 03."
         elif [ "$BACKLOG_MODEL" = "flat" ]; then has_label story || fail_gate "$REF has no story label: it has not been through 03."
         else [ "$EPIC" != "-" ] || fail_gate "The References block of $REF has no Epic: line: it has not been through 03."; fi

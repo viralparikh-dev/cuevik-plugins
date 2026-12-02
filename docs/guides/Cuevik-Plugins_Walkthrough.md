@@ -1,6 +1,6 @@
 # Cuevik Plugins — Walkthrough
 
-**Plugins:** cuevik-start 0.11.0, cuevik-ship 0.15.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.11.0, cuevik-ship 0.15.1, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.
 
@@ -883,6 +883,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 
 | Version | Date | Change |
 |---|---|---|
+| 0.15.1 | 2026-12-02 | `cuevik-ship` 0.15.1: `04-plan-intent` resumed on a bug, a refactor or a split story (its `.../issue` branch made by `04` itself) no longer stops asking for an `Epic:` line or `story` label. The gate now takes a merged `01-brainstorm` PR, not the issue branch, as the sign that a story came through `03` |
 | 0.15.0 | 2026-12-01 | `cuevik-ship` 0.15.0: on a project set up by `adopt`, which has no `docs/PRD.md`, `01`, `02` and `03` stop and point to `04-plan-intent #<n>` (a new idea is filed as a story issue first), and `init` suggests that path. `04` gates an adopted story without an `Epic:` line or `story` label, takes an `idea` issue and removes its label, and always writes a problem statement; `04` and `05` say once which documents the project lacks and carry on without them. `01` on a new idea and `03` on IDs now stop on Azure Boards too, as the gate already did for an issue number |
 | 0.14.0 | 2026-12-01 | From the 2026-12-01 plugins review. `cuevik-ship` 0.14.0: after initiation it uses its own self-review checklist (`09-finalize` removes the one in `CONTRIBUTING.md`) until the team writes its review rules; `07-execute-plan` names Claude Code's built-in `code-review` skill and stops before building without it (a session with only the `code-review` plugin now stops there); `04`–`06` approve the work file and open its PR in one question. `cuevik-docs` 0.7.0: `update` asks the same single question. `cuevik-start` 0.11.0: the README links `TEST-STRATEGY.md` and `CONTRIBUTING.md`; ARCHITECTURE decisions get an Alternatives rejected column; `CONTRIBUTING.md` states the `main` ruleset, and `cleanup` offers to relax it once initiation is complete. `cuevik-deck` 0.5.1: the questionnaire asks at most four questions per call, and open questions in chat |
 | 0.13.0 | 2026-12-01 | `cuevik-start` 0.10.0 and `cuevik-ship` 0.13.0: stories can live in Azure DevOps Boards (read-only) and code in Azure Repos, as well as on GitHub. New `init` in both plugins, `adopt` for existing projects and `ready` for the Product Owner. Config contract version 7: run `/cuevik-start:migrate` on older repos. The guides are rewritten as an overview and a walkthrough |

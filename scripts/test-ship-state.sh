@@ -126,16 +126,26 @@ run 50 04-plan-intent; has 'result: stop'; has '#50 is an epic: plan one of its 
 issue 51 "Idea" OPEN "" "idea" "$(refs)"; run 51 04-plan-intent; has '#51 is still an idea: it has not been through 02 and 03.'
 issue 52 "Old" CLOSED COMPLETED "story" "$(refs)"; run 52 04-plan-intent; has '#52 is closed.'; has 'state: closed'
 issue 53 "A bug" OPEN "" "bug" "$(refs)"; run 53 04-plan-intent; has 'result: pass'
-git -C "$REPO" branch "ship/54-feature/issue" main; git -C "$REPO" push -q origin "ship/54-feature/issue"
+issue_branch 54 feature; pr "ship/54-feature/01-brainstorm" MERGED 5 2026-11-02T10:00:00Z "b" "" "ship/54-feature/issue"
 issue 54 "Story" OPEN "" "story" "$(refs)"; run 54 04-plan-intent; has 'result: stop'; has 'The References block of #54 has no Epic: line: it has not been through 03.'
 issue 54 "Story" OPEN "" "story" "$(refs '- Epic: #12')"; run 54 04-plan-intent; has 'result: pass'; has 'epic: 12'
 issue 54 "Story" OPEN "" "story,idea" "$(refs '- Epic: #12')"; run 54 04-plan-intent; has '#54 is still an idea'
 
+NAME="04 resumed on a bug or refactor (04 made its issue branch, no 01) needs no Epic line or story label"
+new_repo; bootstrapped
+issue_branch 60 crash; step_branch "ship/60-crash/04-plan-intent" "ship/60-crash/issue"
+issue 60 "A crash" OPEN "" "bug" "$(refs)"; run 60 04-plan-intent; has 'issue_branch: yes'; has 'result: pass'; hasnt 'Epic: line'
+issue_branch 61 tidy; step_branch "ship/61-tidy/04-plan-intent" "ship/61-tidy/issue"
+issue 61 "Tidy up" OPEN "" "" "$(refs)"; run 61 04-plan-intent; has 'result: pass'
+new_repo; bootstrapped flat
+issue_branch 60 crash; step_branch "ship/60-crash/04-plan-intent" "ship/60-crash/issue"
+issue 60 "A crash" OPEN "" "bug" "$(refs)"; run 60 04-plan-intent; has 'result: pass'; hasnt 'story label'
+
 NAME="04 on a flat repo needs the story label, not an Epic line"
 new_repo; bootstrapped flat
-git -C "$REPO" branch "ship/54-feature/issue" main; git -C "$REPO" push -q origin "ship/54-feature/issue"
+issue_branch 54 feature; pr "ship/54-feature/01-brainstorm" MERGED 5 2026-11-02T10:00:00Z "b" "" "ship/54-feature/issue"
 issue 54 "Story" OPEN "" "story" "$(refs)"; run 54 04-plan-intent; has 'backlog_model: flat'; has 'result: pass'
-issue 54 "Story" OPEN "" "bug" "$(refs)"; run 54 04-plan-intent; has 'result: stop'; has '#54 has no story label: it has not been through 03.'
+issue 54 "Story" OPEN "" "" "$(refs)"; run 54 04-plan-intent; has 'result: stop'; has '#54 has no story label: it has not been through 03.'
 
 NAME="05 and 07 need the previous PR merged and its file Approved"
 new_repo; bootstrapped; issue 41 "Add widget" OPEN "" "story" "$(refs '- Epic: #12')"
