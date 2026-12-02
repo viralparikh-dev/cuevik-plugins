@@ -52,16 +52,41 @@ jobs:
       - name: Step table for the plugin's scripts is current
         run: python scripts/gen-steps-table.py --check
 
-      # Windows too: this is where a CRLF checkout or a Git Bash difference would break a script.
-      - name: The plugins' shell scripts behave as their skills expect
+      # The shell tests take ~13 minutes on Windows (Git Bash process start-up, ~17x Linux), so a pull
+      # request runs them there only when something they exercise changed. Ubuntu and pushes to main
+      # always run them. A failed diff counts as changed.
+      - name: Shell inputs changed
+        id: shell
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          bash scripts/test-init-state.sh
-          bash scripts/test-cleanup.sh
-          bash scripts/test-ship-state.sh
-          bash scripts/test-ship-cleanup.sh
-          bash scripts/test-ship-refs.sh
-          bash scripts/test-tracker.sh
-          bash scripts/test-codehost.sh
+          files="$(git diff --name-only "origin/$BASE_REF...HEAD")" || { echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          if printf '%s\n' "$files" | grep -qE '\.sh$|^plugins/[^/]+/scripts/|^plugins/[^/]+/references/contracts/|^contracts/|^\.gitattributes$|^\.github/workflows/checks\.yml$'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No shell script, steps.table, contract or .gitattributes change: the Windows shell tests are skipped (Ubuntu ran them)."
+          fi
+
+      # Windows too: this is where a CRLF checkout or a Git Bash difference would break a script.
+      # The suites run in parallel (each has its own mktemp folder); their logs print in order after.
+      - name: The plugins' shell scripts behave as their skills expect
+        if: steps.shell.outputs.changed != 'false'
+        run: |
+          logs="$(mktemp -d)"
+          suites=(init-state cleanup ship-state ship-cleanup ship-refs tracker codehost)
+          pids=()
+          for s in "${suites[@]}"; do
+            bash "scripts/test-$s.sh" > "$logs/$s.log" 2>&1 &
+            pids+=($!)
+          done
+          failed=0
+          for i in "${!suites[@]}"; do
+            wait "${pids[$i]}" || failed=1
+            cat "$logs/${suites[$i]}.log"
+          done
+          exit "$failed"
 
       # Claude Code detects a plugin update by its version: a change merged without a bump never
       # reaches installed users. Pull requests only: a push to main has no base to compare with.
