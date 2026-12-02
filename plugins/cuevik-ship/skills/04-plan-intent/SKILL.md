@@ -43,7 +43,7 @@ Run the gate (`gate.md`): `ship-state.sh <n> 04-plan-intent` for an issue number
 
 | Path | When | Gate | Branches |
 | --- | --- | --- | --- |
-| **A. After 03** | the issue has a `ship/<n>-*/issue` branch | the 04 row: References has `Epic:`, and no `idea` label — on a `flat` repo (`config.md`), a `story` label instead of the `Epic:` line, and no `idea` label | in the issue's worktree (this session must run there) |
+| **A. After 03** | the issue has a merged `ship/<n>-*/01-brainstorm` PR | the 04 row: References has `Epic:`, and no `idea` label — on a `flat` repo (`config.md`), a `story` label instead of the `Epic:` line, and no `idea` label | in the issue's worktree (this session must run there) |
 | **B. New work item** | an open issue with no `ship/<n>-*` branch, not labelled `epic` or `idea` (a bug, a refactor, a split story, or a story filed at initiation) | none | 04 creates `.../issue` and the worktree |
 | **C. Free description** | text, not a number | none | as B, once the issue exists |
 

@@ -7,7 +7,7 @@ Cuevik Plugins turn project delivery into a sequence of numbered steps, each one
 | Plugin | Use it to | Version |
 | --- | --- | --- |
 | `cuevik-start` | Take an empty repo to a clean, governed, build-ready state: contributing rules, product concept, PRD, architecture, tech stack, test strategy, AI tool guide, README and backlog; the lean `express` path for an MVP; or `adopt` for an existing repo (GitHub or Azure Repos, stories in GitHub or Azure DevOps Boards). `init` picks the right one | 0.11.1 |
-| `cuevik-ship` | Ship one issue at a time: brainstorm → requirements → backlog → intent → spec → plan → code PR. `init` sets up a developer's machine; `ready` checks a story before development | 0.15.1 |
+| `cuevik-ship` | Ship one issue at a time: brainstorm → requirements → backlog → intent → spec → plan → code PR. `init` sets up a developer's machine; `ready` checks a story before development | 0.15.2 |
 | `cuevik-docs` | Audit source-of-truth docs for drift and update them through a PR. `cuevik-start` and `cuevik-ship` depend on it | 0.7.0 |
 | `cuevik-deck` | Turn a Statement of Work into a project kickoff deck: discovery questionnaire → reviewed brief → PowerPoint, Google Slides or Claude Design Slides. Standalone, no repo | 0.5.1 |
 
