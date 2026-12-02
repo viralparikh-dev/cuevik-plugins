@@ -23,7 +23,7 @@ Start a project the governed way: ten steps (`00`–`09`) from an empty repo to 
 | `/cuevik-start:cleanup` | Deletes merged local `init/*` branches; after `09`, offers to relax the `main` ruleset |
 | `/cuevik-start:migrate` | A PR that brings an older repo's `.cuevik/` files up to the current contract versions (steps stored by name, not number) |
 
-Run one step per session, in order. Each step needs the previous step's PR open or merged, and every earlier step's PR merged. `express` is the exception: one session, one PR, for the work of `00`, `01`, `02` and `08`. `adopt` is for a repo that already has code: it replaces the steps, and its documents are then revised with `/cuevik-docs:update`.
+Run one step per session, in order; `04-tech-stack` may also run in `03-architecture`'s session. Each step needs the previous step's PR open or merged, and every earlier step's PR merged. `express` is the other exception: one session, one PR, for the work of `00`, `01`, `02` and `08`. `adopt` is for a repo that already has code: it replaces the steps, and its documents are then revised with `/cuevik-docs:update`.
 
 ## Install
 
