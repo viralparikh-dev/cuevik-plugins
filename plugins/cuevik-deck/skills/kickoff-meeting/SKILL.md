@@ -34,10 +34,13 @@ Ask once, with `AskUserQuestion`, where to write the files. Offer a sensible def
 
 ## Stage 3 — Discovery questionnaire
 
-Work through `questionnaire.md` section by section, in its order. For each section ask one `AskUserQuestion` call with that section's questions batched together. **Pre-fill from the SoW:** where Stage 1 already found an answer, present it as the first option so the user confirms or corrects rather than answers blind; mark Stage 1 **gaps** as questions with no pre-filled answer.
+Work through `questionnaire.md` section by section, in its order. `AskUserQuestion` takes at most four questions per call, each with two to four options, and cannot show a text box alone, so each section is asked in two kinds of turn:
+
+- **Confirmations and closed lists**, with `AskUserQuestion`, in calls of at most four questions. **Pre-fill from the SoW:** where Stage 1 found an answer, offer it as the first option, prefixed `From the SoW:`, so the user confirms or corrects it through `Other`. Questions with a fixed set of answers (commercial model, methodology, environments, ceremonies, security and compliance standards) offer those answers; use `multiSelect: true` where the questionnaire marks it.
+- **Open answers** the SoW does not give (Stage 1 **gaps** such as objectives, contacts, RACI, targets), one plain sentence in chat per question; the user's next message is the answer. Never make up options to fit an open question into `AskUserQuestion`.
 
 Rules:
-- One `AskUserQuestion` call per section, its questions batched. Use `multiSelect: true` where more than one answer is valid (e.g. ceremonies, environments).
+- Finish a section before starting the next; say which section you are on.
 - Never invent a number. Every NFR target, sprint length, cadence and threshold comes from the user. If the user says "pick one" or "you decide", name the measure and ask once more; if still unanswered, record it as `[TBD]` in the brief and list it under **Open items**.
 - Do not block on unknowns. An unanswered question becomes `[TBD]` and an **Open items** entry, not a dead end.
 

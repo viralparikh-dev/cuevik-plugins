@@ -1,9 +1,10 @@
 # Discovery questionnaire
 
-Six sections, asked in this order. One `AskUserQuestion` call per section, its questions batched.
-Pre-fill every answer the SoW already gave (present it as the first option to confirm or correct);
-ask the rest cold. `multiSelect: true` where noted. Never invent a number — unknown targets become
-`[TBD]`.
+Six sections, asked in this order, one section at a time (SKILL.md Stage 3). Answers the SoW
+already gave are confirmed with `AskUserQuestion`, at most four questions per call, the SoW answer
+as the first option; closed lists use their fixed answers, with `multiSelect: true` where noted.
+Open questions the SoW does not answer are asked one at a time in chat. Never invent a number or
+an option — unknown targets become `[TBD]`.
 
 ## 1. Engagement & scope (confirm against the SoW)
 
