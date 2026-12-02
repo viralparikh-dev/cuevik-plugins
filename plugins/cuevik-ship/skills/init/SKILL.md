@@ -74,7 +74,7 @@ Each line is `✓` or `✗` with one reason. Run them all; do not stop at the fi
 | --- | --- |
 | Repo and settings | §1 passed (always `✓` here) |
 | Tracker and code host pair | `bash "${CLAUDE_PLUGIN_ROOT}/scripts/ship-state.sh" --preflight` prints `preflight: ok`. Exit 1: `✗` with its line. It also checks sign-in and a clean tree: a dirty tree is the one `✗` here that is only a warning (`commit or stash before a step`) |
-| Tracker read | GitHub: `tracker.sh list --label story --state open --limit 20`. Azure DevOps: `tracker.sh query --type story --state open --limit 20`. Exit 0: `✓ <n> open stories`; else `✗` with what it said |
+| Tracker read | GitHub: `tracker.sh list --label story --state open --limit 20`; on an adopted repo (adopt creates no labels), `tracker.sh list --search "-label:epic" --state open --limit 20` instead. Azure DevOps: `tracker.sh query --type story --state open --limit 20`. Exit 0: `✓ <n> open stories`; else `✗` with what it said |
 | Worktree root | §2.3 resolved and writable |
 | cuevik-docs | `/cuevik-docs:audit` is in this session's command list (`02-audit-prd` runs it); missing: `✗ install cuevik-docs` |
 
@@ -94,6 +94,7 @@ Read-only. At most one call per item listed.
    (grouped under their issue in item 1) and the rest (one count line).
 3. **Open stories**, not already in flight:
    - GitHub: §3's `list` result; and `tracker.sh list --label idea --state open --limit 10`.
+     On an adopted repo §3's result already holds the ideas: show each once, marked `idea`.
      When the board has a Status field, do not read it here.
    - Azure DevOps: §3's `query` ids, first ten: `tracker.sh view <id>` for each — title,
      `rawState`, `iterationPath`, whether `acceptanceCriteria` is empty. Say how many more.
@@ -122,7 +123,7 @@ first rule that matches gives Recommended; the next matching rules give the Also
 | 3 | An in-flight issue has no waiting PR | `/cuevik-ship:<next> <ref>`, run in its worktree when it has one (`cd <worktree>` first). `<next>` is the step after its position (`process.md` order; on Azure Boards and on an adopted repo 01–03 are skipped, so `not started` is `04-plan-intent`). Position `07-execute-plan` merged: `/cuevik-ship:cleanup <n>` from the main checkout |
 | 4 | An open story has no acceptance criteria (Azure DevOps), or there are stories and the operator wants a check first | `/cuevik-ship:ready <ids>` — the PO check before anyone picks them up |
 | 5 | Open stories (Azure DevOps) | `/cuevik-ship:04-plan-intent AB#<id>` for the first story in iteration order that has criteria |
-| 6 | Open stories (GitHub) | `/cuevik-ship:04-plan-intent #<n>` for the first story |
+| 6 | Open stories (GitHub) | `/cuevik-ship:04-plan-intent #<n>` for the first story (on an adopted repo, the first open issue §3 listed) |
 | 7 | Open ideas not in flight (GitHub) | `/cuevik-ship:01-brainstorm <n>`. On an adopted repo, where 01–03 stop (`config.md`): `/cuevik-ship:04-plan-intent #<n>` (04 removes the `idea` label) |
 | 8 | Nothing open (GitHub) | `/cuevik-ship:01-brainstorm "<your idea>"`. On an adopted repo: `File the idea as a story issue, then /cuevik-ship:04-plan-intent #<n>` |
 | 9 | Nothing open (Azure DevOps) | `No open stories in Azure Boards. Ask your Product Owner, or start a bug fix or refactor with /cuevik-ship:04-plan-intent "<description>"` |
