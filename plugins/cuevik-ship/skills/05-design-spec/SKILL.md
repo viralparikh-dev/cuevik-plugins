@@ -142,20 +142,22 @@ Read the file cold before showing it:
 6. **Tests** — when `docs/TEST-STRATEGY.md` exists, every §1 behaviour the spec adds is asserted
    at a level it names, and any NFR the slice touches has its verification method in §6.
 
-Show it and ask `Approve spec.md?` (`Yes` / `No`). Only `Yes` sets `**Status:** Approved`.
+Show it. Then, for each §8 item, ask `Sign off: <trigger>?` (`Yes` / `Not yet`). `Yes` ticks its
+box. Then ask `Approve spec.md and open its PR?` (`process.md`, Asking the operator, Approve and
+open the PR). After `No, revise`, ask again the sign-off of any §8 item the revision changed.
 
-Then, for each §8 item, ask `Sign off: <trigger>?` (`Yes` / `Not yet`). `Yes` ticks its box.
-Any box still unticked: add the `decision-needed` label to the issue (created if missing): an
-approved design waiting on a person. All ticked, or §8 empty: no label. The board Status does
-not move here.
+Approved with a box still unticked: add the `decision-needed` label to the issue (created if
+missing): an approved design waiting on a person. All ticked, or §8 empty: no label. The board
+Status does not move here.
 
 ## 7. Commit, push, PR
 
+As the §6 answer says:
+
 1. Commit `docs(ship): spec for #<n> — <title>` (with `intent.md` if it was corrected).
-2. Ask `Push ship/<n>-<slug>/05-design-spec and open the PR?` (`Yes` / `No`). A `Draft` is pushed
-   with no PR.
-3. `Approved`: PR into `.../issue`, title `docs(ship): spec for #<n>`, body: the behaviour in
-   brief, §7, the §8 sign-offs (ticked or open), and `Refs #<n>`.
+2. Push `ship/<n>-<slug>/05-design-spec` (`Yes, open the PR` or `Push as draft`).
+3. `Yes, open the PR`: PR into `.../issue`, title `docs(ship): spec for #<n>`, body: the
+   behaviour in brief, §7, the §8 sign-offs (ticked or open), and `Refs #<n>`.
 4. Refresh the References block: `ship-refs.sh <n> apply`. It writes `Spec:` (and re-points `Intent:` if
    corrected).
 

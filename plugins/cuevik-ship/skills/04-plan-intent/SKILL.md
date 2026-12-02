@@ -153,17 +153,18 @@ with no solution in it.>
 - **<question>** — deferred: <why it can wait past 05-design-spec>
 ```
 
-Show it and ask `Approve intent.md?` (`Yes` / `No`). Only `Yes` sets `**Status:** Approved`; on
-`No`, revise and ask again, or leave it `Draft` (a later run resumes it). The board Status does
-not move here: `shaping` already says the item is in hand.
+Show it and ask `Approve intent.md and open its PR?` (`process.md`, Asking the operator, Approve
+and open the PR). The board Status does not move here: `shaping` already says the item is in
+hand.
 
 ## 6. Commit, push, PR
 
+As the §5 answer says:
+
 1. Commit `docs(ship): intent for #<n> — <title>`.
-2. Ask `Push ship/<n>-<slug>/04-plan-intent and open the PR?` (`Yes` / `No`). A `Draft` is pushed
-   with no PR.
-3. `Approved`: PR into `.../issue` (`branches.md`, PRs), title `docs(ship): intent for #<n>`,
-   body: the mode, the outcome, the cut, and `Refs #<n>`.
+2. Push `ship/<n>-<slug>/04-plan-intent` (`Yes, open the PR` or `Push as draft`).
+3. `Yes, open the PR`: PR into `.../issue` (`branches.md`, PRs), title
+   `docs(ship): intent for #<n>`, body: the mode, the outcome, the cut, and `Refs #<n>`.
 4. Refresh the References block: `ship-refs.sh <n> apply`. It writes `Intent:` with the PR head permalink
    and the PR number.
 

@@ -127,17 +127,19 @@ Before showing it:
 4. **Scope** — does any task do what neither `spec.md` nor `intent.md` asked for?
 5. **Sign-offs** — does any task do something §8 flagged and nobody signed off?
 
-Show it and ask `Approve plan.md?` (`Yes` / `No`). Only `Yes` sets `**Status:** Approved`. Then,
-locally (`config.md`): move the card to `Ready`, and remove `shaping` (and `decision-needed`)
-from the issue: the work folder is complete. In a cloud session, skip the card and say so.
+Show it and ask `Approve plan.md and open its PR?` (`process.md`, Asking the operator, Approve
+and open the PR). Once it is `Approved`, locally (`config.md`): move the card to `Ready`, and
+remove `shaping` (and `decision-needed`) from the issue: the work folder is complete. In a cloud
+session, skip the card and say so.
 
 ## 6. Commit, push, PR
 
+As the §5 answer says:
+
 1. Commit `docs(ship): plan for #<n> — <title>` (with `spec.md` if a sign-off was ticked).
-2. Ask `Push ship/<n>-<slug>/06-build-plan and open the PR?` (`Yes` / `No`). A `Draft` is pushed
-   with no PR.
-3. `Approved`: PR into `.../issue`, title `docs(ship): plan for #<n>`, body: the waves, the task
-   count, the risks, and `Refs #<n>`.
+2. Push `ship/<n>-<slug>/06-build-plan` (`Yes, open the PR` or `Push as draft`).
+3. `Yes, open the PR`: PR into `.../issue`, title `docs(ship): plan for #<n>`, body: the waves,
+   the task count, the risks, and `Refs #<n>`.
 4. Refresh the References block: `ship-refs.sh <n> apply`. It writes `Plan:` (and re-points `Spec:` if it
    changed).
 

@@ -106,6 +106,17 @@ Each artifact (`brainstorm.md`, `intent.md`, `spec.md`, `plan.md`) opens with th
   mark none `(Recommended)`.
 - Every write to GitHub that others see (an issue, a label, a comment, a board card, a push, a
   PR) is listed and confirmed first, unless the step's plan approval already listed it.
+- **Approve and open the PR** (04, 05, 06). Approving the work file and pushing it are one
+  question, not two: show the file, then ask `Approve <file> and open its PR?`:
+
+  | Option | Status | Then |
+  | --- | --- | --- |
+  | `Yes, open the PR` | `Approved` | commit, push, open the PR |
+  | `Approve, don't push` | `Approved` | commit only; a later run of the step offers the push again |
+  | `Push as draft` | stays `Draft` | commit and push, no PR; a later run resumes it |
+  | `No, revise` | stays `Draft` | nothing is committed; revise and ask again |
+
+  Only the first two set `Approved`, and only the first and third reach GitHub.
 
 ## Skills
 
