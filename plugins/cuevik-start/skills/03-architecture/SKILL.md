@@ -40,9 +40,9 @@ each section must contain. Fill every section; add or drop none.
    main `PRD.md` workflows: one numbered flow (or sequence diagram) per workflow, including what
    happens when a step fails.
 4. **Key Design Decisions** — the structural choices (layering, sync vs async, service
-   boundaries, state ownership, tenancy), one table row each. The Rationale cell names the
-   requirement that forces the decision, the alternatives rejected and why, and the trade-off
-   accepted.
+   boundaries, state ownership, tenancy), one table row each. The Alternatives rejected cell names
+   each option not chosen and why it lost; the Rationale cell names the requirement that forces
+   the decision and the trade-off accepted.
 5. **Implementation Conventions** — the structural rules developers follow: module boundaries,
    dependency direction, error handling, configuration, logging, naming at the level of structure.
    How to build, not the code.
