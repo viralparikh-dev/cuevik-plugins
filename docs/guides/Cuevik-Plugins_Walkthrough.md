@@ -16,6 +16,27 @@ Small teams and solo developers. On a team this size, one person is usually the 
 - **One step, one session, one PR.** Run each command in a new Claude Code session. The exceptions: `04-tech-stack` may run in the same session as `03-architecture` (still two PRs), and `express` and `adopt` do several steps' work in one session. Each step works on its own branch and opens one PR. Nothing is committed to `main` directly.
 - **Merged means final.** A document or a step counts only once its PR is merged.
 
+### Terms used in this guide
+
+| Term | Meaning |
+|---|---|
+| Hat, role | Product Owner (what gets built) or Architect (how). A role, not a GitHub or Azure DevOps account: one person can wear both. |
+| Owner, reviewers | Each document has one owner role, which drafts it with Claude, and reviewer roles, which approve its PR. See [Who owns which document](#14-who-owns-which-document). |
+| Setup A, B, C | Where stories and code live: all on GitHub; Azure Boards and GitHub; all on Azure DevOps. See [The three setups](#3-the-three-setups). |
+| Lane | The one way a project is set up: the ten steps, `express` or `adopt`. |
+| Step | One numbered command, run in its own session (`04-tech-stack` may share `03-architecture`'s). Most end in one PR; ship `03-create-backlog` files issues instead. |
+| Express | The lean lane for an MVP or spike: the work of steps `00`, `01`, `02` and `08` in one session and one PR. GitHub only. |
+| Adopt | The lane for a project that already has code: it documents the project from its code in one PR, in any setup. |
+| Story | What `cuevik-ship` delivers, one at a time: a GitHub issue (`#123`) or an Azure Boards work item (`AB#123`). |
+| Issue branch | `ship/<n>-<slug>/issue`, the story's own branch. It holds the story's working files (`intent.md`, `spec.md`, `plan.md`) under `docs/ship/<n>-<slug>/` and is never merged to `main`. |
+| Worktree | A separate git checkout for each story, so several stories can be in flight at once without switching branches. |
+| References | A block in a GitHub issue's description that links the story's files and PRs. Every ship command refreshes it, so do not edit it. On Azure Boards it is shown in each step's report instead. |
+| `.cuevik/config.json` | The project's settings: where stories and code live and, on GitHub, the project board. The setup lane writes it. |
+| Lineage | `.cuevik/lineage.json`: each document's owner, reviewers and the documents it is built from. `cuevik-docs` uses it to decide who approves a change and what else to review. |
+| Frozen document | A point-in-time snapshot that is never updated, such as `docs/BACKLOG.md`. After setup, the stories themselves are the backlog. |
+| `main` ruleset | The GitHub rule `00-bootstrap` sets on `main`: changes land only through PRs, and setup PRs merge in step order. `cleanup` offers to relax it after `09-finalize`. |
+| Available, Planned | A command's tag. Available: you can install and run it today. Planned: described from the design, not installable yet. |
+
 ---
 
 ## 2. The whole picture
@@ -27,18 +48,13 @@ Small teams and solo developers. On a team this size, one person is usually the 
 | 3. Ready | Product Owner | `/cuevik-ship:ready` | Optional, before stories are picked up |
 | 4. Ship | Developer | `01-brainstorm` for a new idea (GitHub issues, not adopted), or `04-plan-intent` for an existing story | Once per story |
 
-```text
-1. init  ->  2. set up  ->  3. ready (optional)  ->  4. ship
+### A new project
 
-2. set up, one lane
-   fresh project, all on GitHub:   00-bootstrap … 09-finalize, or express
-   existing project with code:     adopt
-   fresh project on Azure DevOps:  first commit, then adopt
+![New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship](img/flow-new-project.svg)
 
-4. ship
-   no story yet:   01-brainstorm → 02 → 03 → 04 → 05 → 06 → 07   (not on an adopted repo)
-   story exists:   04-plan-intent #123 or AB#123 → 05 → 06 → 07
-```
+### An existing project
+
+![Existing project: init reads what is there; adopt, migrate or carry on; then ready and ship](img/flow-existing-project.svg)
 
 Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init` (developer). Both read what is already there and name one next command.
 

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 764 504" width="764" height="504" role="img" aria-label="Existing project: init reads what is there; adopt, migrate or carry on; then ready and ship">
+<style>.f-t{font-family:Archivo,Arial,Helvetica,sans-serif;fill:#1a1a1a}.f-h{font-size:13px;font-weight:600}.f-s{font-size:11px}.f-m{font-family:'IBM Plex Mono',Consolas,Menlo,monospace;font-size:10.5px;fill:#0c385a}.f-n{font-size:10.5px;fill:#676767}.f-p{font-size:9px;font-weight:700;letter-spacing:.06em;fill:#ffffff}.f-ln{stroke:#676767;stroke-width:1.4;fill:none}</style>
+<defs><marker id="ah-existing" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#676767"/></marker></defs>
+<rect x="200" y="10" width="360" height="50" rx="10" fill="#e7ebf0" stroke="#0c385a" stroke-width="1.4"/>
+<text class="f-t f-h" x="380.0" y="30" text-anchor="middle">1 · Init</text>
+<text class="f-t f-s" x="380" y="49" text-anchor="middle"><tspan class="f-m">/cuevik-start:init</tspan> reads what is already there</text>
+<path class="f-ln" d="M380 60 V74 H120 V92" marker-end="url(#ah-existing)"/>
+<path class="f-ln" d="M380 74 V92" marker-end="url(#ah-existing)"/>
+<path class="f-ln" d="M380 74 H640 V92" marker-end="url(#ah-existing)"/>
+<rect x="0" y="94" width="240" height="26" rx="10" fill="#ffffff" stroke="#a0b0bf" stroke-width="1.4"/>
+<text class="f-t f-s" x="120" y="111" text-anchor="middle">Code, but not on Cuevik yet</text>
+<rect x="260" y="94" width="240" height="26" rx="10" fill="#ffffff" stroke="#a0b0bf" stroke-width="1.4"/>
+<text class="f-t f-s" x="380" y="111" text-anchor="middle">Set up with an older version</text>
+<rect x="520" y="94" width="240" height="26" rx="10" fill="#ffffff" stroke="#a0b0bf" stroke-width="1.4"/>
+<text class="f-t f-s" x="640" y="111" text-anchor="middle">Already set up with Cuevik</text>
+<path class="f-ln" d="M120 120 V140" marker-end="url(#ah-existing)"/>
+<path class="f-ln" d="M380 120 V140" marker-end="url(#ah-existing)"/>
+<path class="f-ln" d="M640 120 V140" marker-end="url(#ah-existing)"/>
+<rect x="0" y="142" width="240" height="124" rx="10" fill="#e7ebf0" stroke="#0c385a" stroke-width="1.4"/>
+<text class="f-t f-h" x="12" y="162">2 · Adopt</text>
+<text class="f-t f-s" x="12" y="179">One session, one PR, any setup.</text>
+<text class="f-t f-s" x="12" y="194">Drafts the product, architecture</text>
+<text class="f-t f-s" x="12" y="209">and tech stack documents from</text>
+<text class="f-t f-s" x="12" y="224">the code; every statement cites</text>
+<text class="f-t f-s" x="12" y="239">its source.</text>
+<rect x="260" y="142" width="240" height="124" rx="10" fill="#e7ebf0" stroke="#0c385a" stroke-width="1.4"/>
+<text class="f-t f-h" x="272" y="162">Migrate</text>
+<text class="f-t f-s" x="272" y="179">One PR brings the project's</text>
+<text class="f-t f-s" x="272" y="194">settings up to the current</text>
+<text class="f-t f-s" x="272" y="209">plugin versions.</text>
+<text class="f-t f-s" x="272" y="224"></text>
+<text class="f-t f-s" x="272" y="239">Then carry on where you were.</text>
+<rect x="520" y="142" width="240" height="124" rx="10" fill="#dfecf8" stroke="#1c689c" stroke-width="1.4"/>
+<text class="f-t f-h" x="532" y="162">Each developer: init</text>
+<text class="f-m" x="532" y="179">/cuevik-ship:init</text>
+<text class="f-t f-s" x="532" y="194">shows your stories in flight,</text>
+<text class="f-t f-s" x="532" y="209">PRs waiting for review, and</text>
+<text class="f-t f-s" x="532" y="224">names the next command.</text>
+<path class="f-ln" d="M120 266 V282 H640 V266"/>
+<path class="f-ln" d="M380 266 V282"/>
+<path class="f-ln" d="M380 282 V298" marker-end="url(#ah-existing)"/>
+<rect x="170" y="300" width="420" height="54" rx="10" fill="#ffffff" stroke="#1c689c" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text class="f-t f-h" x="182" y="320">3 · Ready (optional)</text>
+<text class="f-t f-s" x="182" y="337"><tspan class="f-m">/cuevik-ship:ready</tspan>: the Product Owner checks stories are clear and testable</text>
+<path class="f-ln" d="M380 354 V370" marker-end="url(#ah-existing)"/>
+<rect x="150" y="372" width="460" height="58" rx="10" fill="#dfecf8" stroke="#1c689c" stroke-width="1.4"/>
+<text class="f-t f-h" x="162" y="392">4 · Ship a story</text>
+<text class="f-m" x="162" y="409">04-plan-intent #123  or  AB#123  → 05 → 06 → 07</text>
+<text class="f-t f-s" x="162" y="424">intent, design, plan and code, one reviewed PR each</text>
+<path class="f-ln" d="M380 430 V444" marker-end="url(#ah-existing)"/>
+<rect x="255" y="446" width="250" height="30" rx="10" fill="#ffffff" stroke="#676767" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text class="f-t f-s" x="380" y="465" text-anchor="middle">Code PR merged, story closed</text>
+<rect x="0" y="483" width="14" height="11" rx="3" fill="#e7ebf0" stroke="#0c385a"/>
+<text class="f-t f-n" x="20" y="492">Cuevik Start</text>
+<rect x="95" y="483" width="14" height="11" rx="3" fill="#dfecf8" stroke="#1c689c"/>
+<text class="f-t f-n" x="115" y="492">Cuevik Ship</text>
+<rect x="185" y="483" width="14" height="11" rx="3" fill="#ffffff" stroke="#1c689c" stroke-dasharray="3 2"/>
+<text class="f-t f-n" x="205" y="492">Optional</text>
+</svg>
