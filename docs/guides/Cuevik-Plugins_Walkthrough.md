@@ -630,7 +630,7 @@ Turns the spec into `plan.md`: a dependency-ordered task list that a fresh sessi
 
 <!-- /gen:cmd-cuevik-ship-07-execute-plan -->
 
-Builds the plan on a code branch cut from `main`, reading `plan.md` from the issue branch. Before it pushes, it runs a mandatory code review: the PR goes up only when the review is clean or every finding is recorded as a deviation. It then opens the code PR to `main`, on GitHub or Azure Repos. That PR carries only the code, so no `docs/ship/` file reaches `main`. Its last line closes the story: `Closes #n` on GitHub issues, `Fixes AB#n` on Azure Boards. On Azure Repos the PR is also linked to the work item, which moves when the PR completes with *Complete associated work items* ticked. The final References refresh happens here.
+Builds the plan on a code branch cut from `main`, reading `plan.md` from the issue branch. Before it pushes, it runs a mandatory code review with Claude Code's built-in `code-review` skill: the PR goes up only when the review is clean or every finding is recorded as a deviation. It checks for that skill before building anything, and stops if Claude Code does not have it. It then opens the code PR to `main`, on GitHub or Azure Repos. That PR carries only the code, so no `docs/ship/` file reaches `main`. Its last line closes the story: `Closes #n` on GitHub issues, `Fixes AB#n` on Azure Boards. On Azure Repos the PR is also linked to the work item, which moves when the PR completes with *Complete associated work items* ticked. The final References refresh happens here.
 
 ### cleanup
 
