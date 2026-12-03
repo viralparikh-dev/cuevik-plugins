@@ -6,6 +6,24 @@ Claude Code plugins for a dev team that builds with AI. They take a project, new
 
 ---
 
+## What you get
+
+### Cuevik Start
+
+Set a project up once. One command asks where your user stories and code live, then runs the right setup: ten guided steps or a lean version for a new project, or one step that takes an existing project on and documents it from its code.
+
+### Cuevik Ship
+
+Deliver one user story at a time, from idea or existing story to reviewed code: intent, design, plan and build, each approved before the next starts.
+
+### Cuevik Docs
+
+Keep the documents that define the project honest: audit them for gaps, contradictions and repeats, and change any of them through the same review.
+
+### Cuevik Deck
+
+Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.
+
 ## 1. Who this is for
 
 Small teams and solo developers. On a team this size, one person is usually the Product Owner, the Architect and the team lead, and switches between those hats during the day.

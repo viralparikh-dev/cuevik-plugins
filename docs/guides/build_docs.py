@@ -433,22 +433,22 @@ def shape(body_html, eyebrow, foot, overview=False):
             h2.clear()
             num = soup.new_tag("span", attrs={"class": "num"}); num.string = m[1]
             h2.append(num); h2.append(m[2])
+    h2s = soup.find_all("h2")
+    for title in ("What you get", "The three setups") if overview else ("What you get",):  # each H3 + its paragraph becomes a card
+        head = next(h for h in h2s if h.get_text().startswith(title))
+        sibs = []
+        for s in head.find_next_siblings():
+            if s.name == "h2":
+                break
+            sibs.append(s)
+        grid = soup.new_tag("div", attrs={"class": "cards two" if sum(s.name == "h3" for s in sibs) in (2, 4) else "cards"})
+        head.insert_after(grid)
+        box = None
+        for s in sibs:
+            if s.name == "h3":
+                box = soup.new_tag("div", attrs={"class": "card-box"}); grid.append(box)
+            box.append(s.extract())
     if overview:
-        h2s = soup.find_all("h2")
-        for title in ("What you get", "The three setups"):  # each H3 + its paragraph becomes a card
-            head = next(h for h in h2s if h.get_text().startswith(title))
-            sibs = []
-            for s in head.find_next_siblings():
-                if s.name == "h2":
-                    break
-                sibs.append(s)
-            grid = soup.new_tag("div", attrs={"class": "cards two" if sum(s.name == "h3" for s in sibs) in (2, 4) else "cards"})
-            head.insert_after(grid)
-            box = None
-            for s in sibs:
-                if s.name == "h3":
-                    box = soup.new_tag("div", attrs={"class": "card-box"}); grid.append(box)
-                box.append(s.extract())
         next(h for h in h2s if h.get_text().startswith("Every command"))["class"] = "pb"
     for t in soup.find_all("table"):
         short = len(t.find_all("tr")) <= 9
