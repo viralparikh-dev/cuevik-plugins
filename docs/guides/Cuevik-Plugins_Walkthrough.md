@@ -110,8 +110,6 @@ User stories in Azure DevOps Boards. Code on GitHub.
 
 | | A. All on GitHub | B. All on Azure DevOps | C. Azure Boards + GitHub Repo |
 |---|---|---|---|
-| User stories | GitHub issues, with an optional board | Azure DevOps Boards | Azure DevOps Boards |
-| Code and PRs | GitHub | Azure Repos | GitHub |
 | Fresh project | The full setup, or `express` | First commit, then `adopt` | First commit, then `adopt` |
 | Existing project | `adopt` | `adopt` | `adopt` |
 | Ship starts at | `04-plan-intent #123`. A new idea: `01-brainstorm` on a fresh project; on an adopted one, file it as a story issue first | `04-plan-intent AB#123` | `04-plan-intent AB#123` |
