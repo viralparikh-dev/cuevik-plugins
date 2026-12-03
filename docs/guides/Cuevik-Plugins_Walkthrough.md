@@ -76,7 +76,7 @@ Who runs each step, and how often:
 | 1. Init | Whoever sets the project up, then each developer | `/cuevik-start:init`, then `/cuevik-ship:init` | Once per project, then once per developer machine |
 | 2. Set up | Architect and Product Owner | One lane: the full setup, `express` or `adopt` | Once per project |
 | 3. Ready | Product Owner | `/cuevik-ship:ready` | Optional, before stories are picked up |
-| 4. Ship | Developer | `01-brainstorm` for a new idea (GitHub issues, not adopted), or `04-plan-intent` for an existing story | Once per story |
+| 4. Ship | Developer | `01-brainstorm` for a new idea (fresh project, not adopted), or `04-plan-intent` for an existing story | Once per story |
 
 Kickoff and Docs sit outside the four steps; see section 8.
 
@@ -293,11 +293,11 @@ For a new idea, start earlier. On Azure Boards the idea is filed as a User Story
 
 | Step | What you do | What you get |
 |---|---|---|
-| `01-brainstorm "<idea>"` | Explore the idea, then approve or reject it | A GitHub issue labelled `idea`, checked for duplicates first, and the brainstorm notes |
+| `01-brainstorm "<idea>"` | Explore the idea, then approve or reject it | The idea filed as a story (a GitHub issue labelled `idea`, or an Azure Boards User Story tagged `idea`), checked for duplicates first, and the brainstorm notes |
 | `02-audit-prd` | Review the requirement changes | The idea checked against `PRODUCT.md` and `PRD.md`, and ratified as new or changed requirements |
 | `03-create-backlog` | Approve the list | The idea becomes a story (or several) under the right epic |
 
-Then carry on at `04-plan-intent #123`, as above.
+Then carry on at `04-plan-intent #123` (or `AB#123`), as above.
 
 ### Where the work goes
 
@@ -609,7 +609,7 @@ It creates no branch, worktree, issue or PR, and changes nothing in the tracker.
 
 <!-- gen:cmd-cuevik-ship-01-brainstorm -->
 
-**Branch:** `ship/<n>-<slug>/01-brainstorm`  ·  **PR to:** `ship/<n>-<slug>/issue`  ·  **Writes:** GitHub issue and brainstorming folder  ·  **You:** Approve or reject, then merge
+**Branch:** `ship/<n>-<slug>/01-brainstorm`  ·  **PR to:** `ship/<n>-<slug>/issue`  ·  **Writes:** Idea story (GitHub issue or Azure Boards work item) and brainstorming folder  ·  **You:** Approve or reject, then merge
 
 <!-- /gen:cmd-cuevik-ship-01-brainstorm -->
 
@@ -851,7 +851,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 9. In `
 | `/cuevik-start:express` | `init/express` | `main` | Governance files, `PRODUCT.md`, `PRD.md`, `BACKLOG.md`, issues | Interviews, approve, review and merge |
 | `/cuevik-start:adopt` | `init/adopt` | `main` | `.cuevik/`, `PRODUCT.md`, `ARCHITECTURE.md`, `TECH-STACK.md`, tooling layer in `CONTRIBUTING.md` | Interviews, approve, review and merge |
 | `/cuevik-start:migrate` | `init/migrate` | `main` | The two `.cuevik/` files, and the merge-order workflow if the repo has one | Approve, review and merge |
-| `/cuevik-ship:01-brainstorm` | `ship/<n>-<slug>/01-brainstorm` | `ship/<n>-<slug>/issue` | GitHub issue and brainstorming folder | Approve or reject, then merge |
+| `/cuevik-ship:01-brainstorm` | `ship/<n>-<slug>/01-brainstorm` | `ship/<n>-<slug>/issue` | Idea story (GitHub issue or Azure Boards work item) and brainstorming folder | Approve or reject, then merge |
 | `/cuevik-ship:02-audit-prd` | `ship/<n>-<slug>/02-audit-prd` (cut from `main`) | `main` | `PRODUCT.md` and `PRD.md` changes | Review and merge |
 | `/cuevik-ship:03-create-backlog` | — | — | GitHub issues: epic and stories | Approve the list |
 | `/cuevik-ship:04-plan-intent` | `ship/<n>-<slug>/04-plan-intent` | `ship/<n>-<slug>/issue` | `intent.md` in the work folder | Review and merge |
