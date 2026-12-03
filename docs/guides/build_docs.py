@@ -434,15 +434,16 @@ def shape(body_html, eyebrow, foot, overview=False):
             num = soup.new_tag("span", attrs={"class": "num"}); num.string = m[1]
             h2.append(num); h2.append(m[2])
     h2s = soup.find_all("h2")
-    for title in ("What you get", "Supported setups") if overview else ("What you get",):  # each H3 + its paragraph becomes a card
-        head = next(h for h in h2s if h.get_text().startswith(title))
-        sibs = []
+    for title in ("What you get", "Supported setups"):  # each H3 + its paragraph becomes a card
+        head = next(h for h in h2s if title in h.get_text())
+        sibs = []  # the run of H3 + paragraph, from the first H3 to the first other block
         for s in head.find_next_siblings():
-            if s.name == "h2":
+            if s.name == "h2" or (sibs and s.name not in ("h3", "p")):
                 break
-            sibs.append(s)
+            if sibs or s.name == "h3":
+                sibs.append(s)
         grid = soup.new_tag("div", attrs={"class": "cards two" if sum(s.name == "h3" for s in sibs) in (2, 4) else "cards"})
-        head.insert_after(grid)
+        sibs[0].insert_before(grid)
         box = None
         for s in sibs:
             if s.name == "h3":

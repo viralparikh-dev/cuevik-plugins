@@ -96,6 +96,18 @@ Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init
 
 `init` asks two questions: where do the user stories live, and where does the code live? The answers pick one of three setups. Every later command reads them, so the ship commands are the same in all three.
 
+### All on GitHub
+
+User stories in GitHub issues, with an optional project board. Code on GitHub.
+
+### All on Azure DevOps
+
+User stories in Azure DevOps Boards. Code in Azure Repos.
+
+### Azure Boards and GitHub Repo
+
+User stories in Azure DevOps Boards. Code on GitHub.
+
 | | A. All on GitHub | B. All on Azure DevOps | C. Azure Boards + GitHub Repo |
 |---|---|---|---|
 | User stories | GitHub issues, with an optional board | Azure DevOps Boards | Azure DevOps Boards |
