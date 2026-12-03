@@ -17,10 +17,10 @@
 # "## References" and the block appended. Two blocks, or an end before a start: it stops.
 # Needs git and gh (signed in); the facts come from ship-state.sh, beside this file.
 #
-# On an Azure Boards tracker (read-only) the block is derived and printed, never written:
-# "action: skipped (read-only tracker)".
+# On an Azure Boards tracker the block is derived and printed, never written:
+# "action: skipped (Azure Boards)".
 #
-# Output: "== references", "action: unchanged|updated|created|skipped (read-only tracker)" and the
+# Output: "== references", "action: unchanged|updated|created|skipped (Azure Boards)" and the
 # block's lines.
 # Exit: 0 done. 1 a precondition failed, the block is malformed or a GitHub call failed: the last
 # line is the message. 2 wrong usage. Bash 3.2 and Git Bash safe.
@@ -56,8 +56,8 @@ SLUG="$(field slug)"
 [ "$(field block)" != "malformed" ] || stop "The References block in #$ISSUE is malformed (two blocks, or the end before the start). Fix the issue description by hand."
 ISSUE_BRANCH_ON_GITHUB="$(field issue_branch)"
 WORK="ship/$ISSUE-$SLUG"; ISSUE_BRANCH="$WORK/issue"
-# Azure Boards is read-only (tracker.md): the block is derived and shown, never written into the item,
-# and the lines a step would set (Epic, Split) have nowhere to be kept.
+# On Azure Boards the block is derived and shown, never written into the item (references-block.md):
+# a person's HTML description is never rewritten. The epic is the item's parent link there.
 KIND="$(field tracker)"
 
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create a temporary folder."
@@ -150,7 +150,7 @@ else
   ACTION="created"
 fi
 if cmp -s "$TMP/body.md" "$TMP/out.md"; then ACTION="unchanged"; fi
-[ "$KIND" != "azure-devops" ] || ACTION="skipped (read-only tracker)"
+[ "$KIND" != "azure-devops" ] || ACTION="skipped (Azure Boards)"
 
 printf '== references\naction: %s\n' "$ACTION"
 cat "$TMP/new.txt"

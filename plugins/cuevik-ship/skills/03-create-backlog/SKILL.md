@@ -54,6 +54,10 @@ Arguments: `$ARGUMENTS`
   Source: docs/PRD.md §6 "<section title>" (or §7)
   ```
 
+  On Azure Boards, write the criterion as a last section, `## Acceptance criteria` then the text,
+  instead of the bold line: `tracker.sh` moves that section to the work item's acceptance criteria
+  field, which `ready` and `04` read.
+
 - **Epic** title `Epic: <§6 section title>` (`Epic: Non-Functional Requirements` for §7). Body:
 
   ```markdown
@@ -67,7 +71,7 @@ Arguments: `$ARGUMENTS`
 
 The gate (`gate.md`): `ship-state.sh <n> 03-create-backlog` for an issue number (03 has no branch
 and needs no worktree), or `ship-state.sh --preflight 03-create-backlog` for IDs. Both stop on an
-Azure Boards tracker and on an adopted repo (`config.md`). Read only from `origin/main`.
+adopted repo (`config.md`). Read only from `origin/main`.
 
 - **Issue number:** the script stops unless the `Docs PR: #<q>` PR is `MERGED` into `main` with a
   `<!-- cuevik-ship:ratified -->` block in its body (`codehost.sh pr body <q>`). Parse that YAML
@@ -135,7 +139,7 @@ yes). Nothing is written before it.
 Epics first, then prerequisites, then the rest, so every link has a target:
 
 ```sh
-gh label create <name> --color <hex> --description "<text>"     # each missing label (08-backlog colours)
+gh label create <name> --color <hex> --description "<text>"     # each missing label (08-backlog colours); GitHub only
 tracker.sh create --label epic --title "<title>" --body-file <tmp>/epic.md
 tracker.sh create --label story --label priority:<p> --title "<title>" --body-file <tmp>/story.md
 tracker.sh link <n> --parent <epic>
@@ -148,6 +152,8 @@ tracker.sh comment <n> --body "Requirement changed in <docs PR url>."
   story body (keep the block); `tracker.sh edit <n> --remove-label idea --add-label story --add-label
   priority:<p>`; link it under its epic (moving a parent needs `tracker.sh link <n> --parent <epic> --replace`, only on
   a yes).
+- **On Azure Boards** the References block is not written (`references-block.md`): the epic is the
+  parent link above, and the split extras below go in the step's report instead.
 - **Split extras:** each body ends with its own References block: `Split from: #<n>`, the
   `Brainstorm:` permalink copied from `#<n>`, `Docs PR: #<q>`, `Epic: #<e>`.
 - A story joining an existing epic: add its ID to the epic's `Requirements:` line.

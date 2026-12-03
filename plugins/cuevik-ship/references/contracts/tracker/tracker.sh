@@ -183,9 +183,8 @@ if [ "$KIND" = "azure-devops" ]; then
       CUR_TAGS=""
       if [ "$OP" = "create" ]; then
         [ -n "$TITLE" ] || usage
-        if [ -z "$TYPE" ]; then   # no --type: the first label that is a role
-          TYPE="$(printf '%s' "$ADD" | jq -nRr --argjson s "$S" '[inputs] as $l | [$l[] | select($s.types[.])] | first // empty | $s.types[.]' 2>/dev/null)"
-          [ -n "$TYPE" ] || { printf 'tracker.sh: create on Azure Boards needs --type, or a story, epic, feature or bug label.\n' >&2; exit 2; }
+        if [ -z "$TYPE" ]; then   # no --type: the first label that is a role, else the story type
+          TYPE="$(printf '%s' "$ADD" | jq -nRr --argjson s "$S" '[inputs] as $l | [$l[] | select($s.types[.])] | first // "story" | $s.types[.]')" || exit 1
         fi
       else
         raw="$(show "$ID")" || exit 1

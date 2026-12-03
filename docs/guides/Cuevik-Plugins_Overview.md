@@ -28,7 +28,7 @@ Turn a Statement of Work into a project kickoff deck, through a discovery questi
 
 ![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
 
-Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are written by people; the plugins add only tags and comments, and the finished code closes them.
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
 
 ## Who it is for
 
@@ -62,7 +62,7 @@ User stories in Azure DevOps Boards. Code on GitHub.
 - **Code, but not on Cuevik yet.** Adopt documents what is already there and changes nothing about how the team works: the stories stay the requirements, and the README, settings, boards and work items are left alone.
 - **Set up with an older plugin version.** Init spots it and names migrate.
 - **Already set up.** Each developer runs the ship init to see what is in flight and what to pick up next.
-- **A new idea on an adopted project** is written as a story first, then starts at the intent step: the brainstorm path runs only on a fresh GitHub project.
+- **A new idea on an adopted project** is written as a story first, then starts at the intent step: the brainstorm path runs only on a project set up from scratch.
 
 ## Every command
 

@@ -26,8 +26,8 @@ repo root or the issue's worktree root. Never work a gate out with `gh pr list`,
 `--preflight` is for the cases with no issue number (`01-brainstorm` on a new idea,
 `03-create-backlog` on IDs, `04-plan-intent` on a free description). It checks the common preconditions only and prints
 `preflight: ok`; once the issue exists, run the full gate. `01-brainstorm` and `03-create-backlog`
-(on IDs) pass their step id: where the gate never lets them run (an Azure Boards tracker, an
-adopted repo), the preflight stops too, with exit 1.
+(on IDs) pass their step id: where the gate never lets them run (an adopted repo), the preflight
+stops too, with exit 1.
 
 ## What the script checks
 
@@ -47,11 +47,11 @@ adopted repo), the preflight stops too, with exit 1.
 
 | Step | Requires |
 | --- | --- |
-| 01, 02, 03 | On an Azure Boards tracker: never. The script stops and names `04-plan-intent AB#<n>` (`config.md`). On an adopted repo (`origin: adopted`): never. The script stops and names `04-plan-intent #<n>` (`config.md`, An adopted repo). |
+| 01, 02, 03 | On an adopted repo (`origin: adopted`): never. The script stops and names `04-plan-intent #<n>` (`config.md`, An adopted repo). |
 | 01 | Nothing before it. An existing issue is checked by the step (refuse epics, send bugs to 04). |
 | 02 | `.../01-brainstorm` PR merged into `.../issue`; `brainstorm.md` reads `Approved` |
 | 03 | The `.../02-audit-prd` PR merged into `main` (the one the issue's References `Docs PR:` line names, else the branch's), with its `<!-- cuevik-ship:ratified -->` block in the PR body |
-| 04 | On an Azure Boards tracker: the item is open and its type is the configured story or bug type. On an adopted repo: the issue is open and not an epic (an `idea` label is allowed; 04 removes it). Otherwise: the issue is open, not an epic. After 03 (a merged `.../01-brainstorm` PR; not the `.../issue` branch, which 04 itself creates on paths B and C): no `idea` label and a References `Epic:` line — on a `flat` repo (`config.md`), the `story` label instead. Otherwise (a bug fix, refactor or split story, resumed or not): no `idea` label |
+| 04 | On an Azure Boards tracker, also: its type is the configured story or bug type, and after 03 its epic is its parent link, not a References `Epic:` line. On an adopted repo: the issue is open and not an epic (an `idea` label is allowed; 04 removes it). Otherwise: the issue is open, not an epic. After 03 (a merged `.../01-brainstorm` PR; not the `.../issue` branch, which 04 itself creates on paths B and C): no `idea` label and a References `Epic:` line — on a `flat` repo (`config.md`), the `story` label instead. Otherwise (a bug fix, refactor or split story, resumed or not): no `idea` label |
 | 05 | `.../04-plan-intent` PR merged into `.../issue`; `intent.md` reads `Approved` |
 | 06 | `.../05-design-spec` PR merged into `.../issue`; `spec.md` reads `Approved`. Every §8 box ticked, or signed off in 06 itself: the script only counts them (`spec_unticked`) |
 | 07 | `.../06-build-plan` PR merged into `.../issue`; `plan.md` reads `Approved` |
