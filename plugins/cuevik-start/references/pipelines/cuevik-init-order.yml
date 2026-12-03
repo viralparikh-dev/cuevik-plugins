@@ -1,0 +1,94 @@
+# cuevik-init-order (Azure Pipelines)
+#
+# Enforces cuevik-start initiation merge order on Azure Repos: a step's PR (source init/<step>)
+# cannot complete until the previous step's PR has completed into main. Written verbatim by
+# /cuevik-start:00-bootstrap to .azure-pipelines/cuevik-init-order.yml; do not edit by hand. It is
+# the GitHub workflow .github/workflows/cuevik-init-order.yml for Azure Repos: the same step table
+# and the same rule. The required build-validation policy "init-order" on main runs it on every PR,
+# and its build goes stale as soon as main is updated, so merging the previous step re-runs it.
+# Non-init PRs and the one-PR Express lane (init/express) pass without a gate.
+
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: none
+  - bash: |
+      set -euo pipefail
+
+      # The PR's source branch. A run that is not a PR build leaves the macro unexpanded: no gate.
+      HEAD_REF="${SOURCE_BRANCH#refs/heads/}"
+
+      # The steps in run order, one per line: the step's slug, then every older name it has
+      # had. A step's branch is init/<slug>; a repo initiated before steps had slugs has its
+      # PRs on init/<older name>, so both are accepted, as a head and as a predecessor.
+      STEPS="
+      bootstrap 00-bootstrap
+      product-concept 01-product-concept
+      product-requirements 02-product-requirements
+      architecture 03-architecture
+      tech-stack 04-tech-stack
+      test-strategy 05-test-strategy
+      ai-tool-guide 06-ai-tool-guide 05-ai-tool-guide
+      readme 07-readme 06-readme
+      backlog 08-backlog 07-backlog
+      finalize 09-finalize 08-finalize
+      "
+      # The Express lane (init/express) runs these steps in one PR, so a completed lane PR
+      # satisfies a predecessor that is one of them (e.g. architecture after an Express repo).
+      EXPRESS=" bootstrap product-concept product-requirements backlog "
+
+      # Find the head's step. PRED is the line of the step before it.
+      PRED=""
+      FOUND=""
+      FIRST="yes"
+      while read -r LINE; do
+        if [ -z "$LINE" ]; then continue; fi
+        for name in $LINE; do
+          if [ "$HEAD_REF" = "init/$name" ]; then FOUND="yes"; fi
+        done
+        if [ -n "$FOUND" ]; then break; fi
+        PRED="$LINE"
+        FIRST=""
+      done <<< "$STEPS"
+
+      if [ -z "$FOUND" ]; then
+        echo "Head '$HEAD_REF' is not a step's init/ branch (normal PR or the Express lane). No order gate."
+        exit 0
+      fi
+
+      if [ -n "$FIRST" ]; then
+        echo "First initiation step ($HEAD_REF) — no predecessor to gate on."
+        exit 0
+      fi
+
+      CANDS=""
+      for name in $PRED; do CANDS="$CANDS init/$name"; done
+      case "$EXPRESS" in
+        *" ${PRED%% *} "*) CANDS="$CANDS init/express" ;;
+      esac
+
+      # Completed (merged) PRs into main from each candidate, read with the build's own token.
+      API="${COLLECTION_URI%/}/${PROJECT_ID}/_apis/git/repositories/${REPO_ID}/pullrequests"
+      for head in $CANDS; do
+        n=$(curl -fsS -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
+          "$API?searchCriteria.sourceRefName=refs/heads/$head&searchCriteria.targetRefName=refs/heads/main&searchCriteria.status=completed&api-version=7.1" \
+          | jq '.count')
+        if [ "$n" != "0" ]; then
+          echo "Predecessor '$head' has a completed PR into main. Order gate passes."
+          exit 0
+        fi
+      done
+
+      echo "##vso[task.logissue type=error]Previous step not merged. '$HEAD_REF' cannot merge until a PR for one of:$CANDS has completed into main."
+      exit 1
+    displayName: init-order
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+      SOURCE_BRANCH: $(System.PullRequest.SourceBranch)
+      COLLECTION_URI: $(System.CollectionUri)
+      PROJECT_ID: $(System.TeamProjectId)
+      REPO_ID: $(Build.Repository.ID)

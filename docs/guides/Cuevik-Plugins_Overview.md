@@ -1,6 +1,6 @@
 # Cuevik Plugins — Overview
 
-**Plugins:** cuevik-start 0.11.3, cuevik-ship 0.17.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to a merged code PR, in four steps: init, set up, ready and ship. They work in three setups: A, stories and code on GitHub; B, stories and code on Azure DevOps; C, stories in Azure DevOps Boards with code on GitHub. Claude drafts each document and change, and a person approves it before it counts.
 
@@ -50,10 +50,11 @@ User stories in Azure DevOps Boards. Code on GitHub.
 
 ## A new project
 
-![New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship](img/flow-new-project.svg)
+![New project: init, then the full setup or Express in any setup; then ready and ship](img/flow-new-project.svg)
 
 - **All on GitHub.** The full setup documents the project in ten reviewed steps. Express does a lean version in one session for an MVP or spike, and the remaining steps can follow later.
-- **Stories in Azure DevOps Boards.** The full setup and Express are GitHub only, and adopt needs code to read. So the project starts with a first commit of its skeleton, and is then adopted from that code.
+- **All on Azure DevOps.** The full setup or Express too. `00-bootstrap` creates or connects the Azure Repos repo and sets up the same review-order check, run by Azure Pipelines.
+- **Azure DevOps Boards with code on GitHub.** The full setup or Express, as on GitHub, with the initiation items and the backlog filed in Azure Boards.
 
 ## An existing project
 

@@ -86,6 +86,11 @@ case "$1 $2 $3" in
   "repos create --name") echo '{"id": "r-2", "remoteUrl": "https://contoso@dev.azure.com/contoso/Fabrikam%20Web/_git/fabrikam%20web"}' ;;
   "repos update --repository") ;;
   "repos policy list") cat "$GH_DIR/az-policies.json" ;;
+  "repos policy build") echo '{"id": 41}' ;;
+  "repos policy delete") ;;
+  "repos pr policy") echo '[{"status": "rejected", "configuration": {"type": {"displayName": "Build"}, "settings": {"displayName": "init-order"}}}, {"status": "approved", "configuration": {"type": {"displayName": "Work item linking"}, "settings": {}}}]' ;;
+  "pipelines list --name") if [ -n "$AZ_PIPELINE" ]; then echo '[{"id": 9}]'; else echo '[]'; fi ;;
+  "pipelines create --name") echo '{"id": 12}' ;;
   *) echo "stub az: unexpected call: $*" >&2; exit 64 ;;
 esac
 STUB
@@ -104,7 +109,7 @@ cat > "$WORK/az-policies.json" <<'J'
  {"isEnabled": false, "isBlocking": true, "type": {"displayName": "Build"}, "settings": {"displayName": "off"}}]
 J
 ADO='{"codeHost": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso/", "project": "Fabrikam Web", "repository": "fabrikam web"}}'
-ta() { t "$1"; : > "$AZ_LOG"; unset AZ_NO_LOGIN AZ_NO_REPO AZ_DENIED; rm -f "$WORK/az-repo.json"; }
+ta() { t "$1"; : > "$AZ_LOG"; unset AZ_NO_LOGIN AZ_NO_REPO AZ_DENIED AZ_PIPELINE; rm -f "$WORK/az-repo.json"; }
 
 ta "kind: github without a codeHost key"; repo_with '{"schemaVersion": 6}'; run kind; code 0; has "github"
 repo_with "$ADO"
@@ -135,6 +140,17 @@ run pr create --base main --head init/express --title t --body-file "$WORK/body.
 grep -q -- "--work-items 1 2 --delete-source-branch true" "$AZ_LOG" || fail "work items or delete not passed: $(cat "$AZ_LOG")"
 ta "ado branch-policy"; run branch-policy main; code 0
 has '"source":"branch-policies"'; has '"requiredReviewers":2'; has '"requiredChecks":["ci"]'; has '"linearHistory":true'; has '"allowForcePush":null'
+ta "ado pipeline create"; run pipeline create --name cuevik-init-order --yml-path .azure-pipelines/cuevik-init-order.yml --branch init/bootstrap; code 0; has "12"
+grep -q -- "pipelines create --name cuevik-init-order --repository fabrikam web --repository-type tfsgit --branch init/bootstrap --yml-path .azure-pipelines/cuevik-init-order.yml --skip-first-run true" "$AZ_LOG" || fail "create not called: $(cat "$AZ_LOG")"
+ta "ado pipeline create reuses one by name"; AZ_PIPELINE=1 run pipeline create --name n --yml-path p --branch b; code 0; has "9"
+grep -q "pipelines create" "$AZ_LOG" && fail "created twice"
+ta "ado policy add-build"; run policy add-build --name init-order --pipeline-id 12 --branch main; code 0; has "41"
+grep -q -- "--build-definition-id 12 --display-name init-order --blocking true --enabled true --manual-queue-only false --queue-on-source-update-only true --valid-duration 0" "$AZ_LOG" || fail "policy not created: $(cat "$AZ_LOG")"
+ta "ado policy add-build reuses one by name"; run policy add-build --name ci --pipeline-id 4 --branch main; code 0
+grep -q "policy build create" "$AZ_LOG" && fail "created twice"
+ta "ado policy remove-build"; run policy remove-build --name ci --branch main; code 0; has "1"
+grep -q "repos policy delete" "$AZ_LOG" || fail "not deleted"
+ta "ado pr checks"; run pr checks 77; code 0; has $'rejected\tinit-order'; has $'approved\tWork item linking'
 ta "ado auth: signed out"; AZ_NO_LOGIN=1 run auth; code 1; has "az login"
 ta "CUEVIK_CONFIG wins over main"; repo_with ""; printf '%s' "$ADO" > "$WORK/cfg.json"; CUEVIK_CONFIG="$WORK/cfg.json" run kind; has "azure-devops"
 ta "CUEVIK_CONFIG unreadable"; CUEVIK_CONFIG="$WORK/none.json" run kind; code 1; has "could not be read"
@@ -145,6 +161,8 @@ t "github pr create drops --delete-branch"; run pr create --base main --head h -
 grep -q "^pr create --base main --head h --title t --body-file f$" "$GH_LOG" || fail "unexpected gh call: $(cat "$GH_LOG")"
 t "github repo view"; run repo view; code 0
 t "github repo create is Azure only (exit 3)"; run repo create; code 3
+t "github pipeline, policy and pr checks are Azure only (exit 3)"
+run pipeline create --name n --yml-path p --branch b; code 3; run policy add-build --name n --pipeline-id 1 --branch main; code 3; run pr checks 1; code 3
 
 if [ "$FAILED" -gt 0 ]; then echo "codehost tests: $FAILED expectations failed in $CASES cases"; exit 1; fi
 echo "codehost tests passed ($CASES cases)"

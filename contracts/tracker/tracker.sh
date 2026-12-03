@@ -18,7 +18,7 @@
 #   parent <id>                                the parent item's id, or nothing
 #   link <id> --parent <p> [--replace]         file <id> under <p>
 #   link <id> --blocked-by <p>                 <id> is blocked by <p>
-#   query [--type <t>] [--state <s>] [--area <path>] [--iteration <path>]
+#   query [--type <t>] [--state <s>] [--area <path>] [--iteration <path>] [--tag <t>]
 #                                              JSON array of ids (Azure DevOps only)
 #   kind                                       github or azure-devops
 #   auth                                       exit 0 when signed in to the tracker
@@ -124,13 +124,13 @@ if [ "$KIND" = "azure-devops" ]; then
       esac ;;
     parent) [ "$#" -eq 1 ] || usage; it="$(item "$ID")" || exit 1; printf '%s' "$it" | jq -r '.parent.id // empty' ;;
     query | list)
-      TYPE=""; STATE=""; AREA=""; ITER=""; LIMIT=""
+      TYPE=""; STATE=""; AREA=""; ITER=""; LIMIT=""; TAG=""
       while [ "$#" -gt 0 ]; do
         [ "$#" -ge 2 ] || usage
         case "$1" in
           --type | --label) TYPE="$(printf '%s' "$S" | jq -r --arg k "$2" '.types[$k] // $k')" ;;
           --state) [ "$2" = "all" ] || STATE="$2" ;;   # open, closed, all, or a state name
-          --area) AREA="$2" ;; --iteration) ITER="$2" ;;
+          --area) AREA="$2" ;; --iteration) ITER="$2" ;; --tag) TAG="$2" ;;
           --limit) case "$2" in '' | *[!0-9]*) usage ;; esac; LIMIT="$2" ;;
           --search) ;;   # GitHub search syntax: not translated
           *) usage ;;
@@ -142,6 +142,7 @@ if [ "$KIND" = "azure-devops" ]; then
       [ -z "$TYPE" ] || W="$W AND [System.WorkItemType] = '$(q "$TYPE")'"
       [ -z "$AREA" ] || W="$W AND [System.AreaPath] UNDER '$(q "$AREA")'"
       [ -z "$ITER" ] || W="$W AND [System.IterationPath] UNDER '$(q "$ITER")'"
+      [ -z "$TAG" ] || W="$W AND [System.Tags] CONTAINS '$(q "$TAG")'"
       closed_states() { printf '%s' "$S" | jq -r --arg q "'" '[.done[], .removed[]] | map($q + gsub($q; $q + $q) + $q) | join(", ")'; }
       case "$STATE" in
         "") ;;

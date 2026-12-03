@@ -67,7 +67,7 @@ read it with the board core).
 | `item.close` | `close <id> --reason "not planned"\|completed [--comment <text>]` | — |
 | `item.parent` | `parent <id>` | the parent's id, or nothing |
 | `item.link` | `link <id> --parent <p> [--replace]` · `link <id> --blocked-by <p>` | — |
-| `item.query` | `query [--type <role or type name>] [--state open\|closed\|<state name>] [--area <path>] [--iteration <path>] [--limit <n>]` | JSON array of ids. Azure Boards only (WIQL; `--area` and `--iteration` match the path and everything under it); GitHub exits 3 |
+| `item.query` | `query [--type <role or type name>] [--state open\|closed\|all\|<state name>] [--area <path>] [--iteration <path>] [--tag <tag>] [--limit <n>]` | JSON array of ids. Azure Boards only (WIQL; `--area` and `--iteration` match the path and everything under it, `--tag` the items carrying that tag); GitHub exits 3 |
 | `tracker.kind` | `kind` | `github` or `azure-devops` |
 | `tracker.auth` | `auth` | exit 0 when signed in; otherwise stderr says how to sign in |
 

@@ -52,8 +52,10 @@ Operator, open interview questions). Confirmations and choices use `AskUserQuest
 At runner §4, read `docs/PRD.md` from `main`, `docs/ARCHITECTURE.md` from `main` (or, while the
 `03-architecture` PR is still open, from its branch — runner §1 check 5), and the body of the
 `03-architecture` PR, merged or open:
-`gh pr list --head <branch> --base main --state all --json number,body --jq '.[0]'`, branch
-from `steps.yml`. Its **Deferred to Tech Stack** list is the starting point: the products the
+`codehost.sh pr list --head <branch> --base main --state all --limit 1` (the PR's number is the
+second field), then `codehost.sh pr body <number>`, where `codehost.sh` is
+`bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"` (GitHub or Azure Repos);
+branch from `steps.yml`. Its **Deferred to Tech Stack** list is the starting point: the products the
 operator already named.
 
 Summarize first, in a short table, what needs a technology: each `ARCHITECTURE.md` component and

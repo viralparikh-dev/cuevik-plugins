@@ -42,7 +42,8 @@ written.
 ## Order
 
 1. **Pitch** (§A).
-2. **Auth, repo and checks** (§B).
+2. **Auth, repo and checks** (§B). On Azure Repos (setup B), `00-bootstrap` §R's order replaces
+   items 2–7, with the lane's branch and outputs.
 3. **Runner §2.** The checks table, then the plan, then one approval (§C).
 4. **Remote changes** (§D), with no further confirmation.
 5. **Runner §3** — branch `init/express`.
@@ -58,11 +59,11 @@ answer; `01`'s part uses it and does not ask again.
 
 ## B. Auth, repo and checks
 
-1. `00-bootstrap` §A (auth) and §B (repo). Repo creates are confirmed and run here, because every
-   later check needs `main` on GitHub.
+1. `00-bootstrap` §A (auth) and §B (repo), or on Azure Repos §T, §R.1 and §R.2. Repo creates are
+   confirmed and run here, because every later check needs `main` on the code host.
 2. Runner §1 checks 1 and 2 (clean tree, refresh `main`).
-3. Every precondition of `00-bootstrap` §C, with `init/express` added to §C.4: `gh pr list --head
-   init/express --state open --json url` returns `[]`, or **STOP** — `An Express PR is already
+3. Every precondition of `00-bootstrap` §C (§R.3 on Azure Repos), with `init/express` added to
+   §C.4: `codehost.sh pr list --head init/express --state open` prints nothing, or **STOP** — `An Express PR is already
    open: <url>. Merge it (then this lane is done), or close it and delete its branch (git push
    origin --delete init/express, git branch -D init/express), then re-run.`
 4. Runner §1 check 6 for `docs/PRODUCT.md`, `docs/PRD.md` and `docs/BACKLOG.md`: any already on
@@ -73,13 +74,14 @@ answer; `01`'s part uses it and does not ask again.
 
 Runner §2 as §8 describes. Rows of the checks table: the §B results. The plan table lists the
 branch, the seven files (`CONTRIBUTING.md`, the two `.cuevik/` files, `.markdownlint.json` and the
-three documents), and every GitHub change: `00-bootstrap` §E.3 (auto-delete head
-branches) and §E.4 (the label and every initiation issue title). Add one line: `08-backlog`'s
+three documents), and every remote change: `00-bootstrap` §E.3 (auto-delete head
+branches) and §E.4 (the label and every initiation issue title); on Azure Repos §R.4 instead (the
+work items, the pipeline and the `init-order` policy, created after the push as §R.6 says). Add one line: `08-backlog`'s
 labels and backlog issues are listed for approval when that part starts. The plan also notes that
 no epic issues are filed, that `backlogModel` is `flat`, and that the `INIT-*` issues are typed
 `Task` and the `PRD-*` issues `Feature` when the owner supports issue types (Issue types). Ask
 once: `Make these <N> changes on GitHub? For more details, review my Plan that I articulated
-above.` (`Yes, make all <N>` · `No, stop`).
+above.` (`Azure DevOps` in place of `GitHub` on Azure Repos) (`Yes, make all <N>` · `No, stop`).
 
 ## D. Remote changes
 
@@ -103,6 +105,8 @@ Create the branch (runner §3), then, in this order:
      schema.
    - `.cuevik/lineage.json`: the byte copy §F says, the full default lineage.
    - `.markdownlint.json`, unless §C.6 kept the repo's own.
+   - The merge-order check: `.github/workflows/cuevik-init-order.yml` as §F says, or on Azure
+     Repos `.azure-pipelines/cuevik-init-order.yml` (§R.5), whose config also carries `codeHost`.
 
    Commit with the `00-bootstrap` `commitMessage`.
 2. **`01-product-concept`** under its Express profile, with the pitch from §A. Commit with its
@@ -123,10 +127,17 @@ and backlog (express)`. Body, in order: the `express.yml` `prSummary`; **Archite
 `00-bootstrap` reviewer checklist; **Product Owner** — the `01`, `02` and `08` reviewer
 checklists; **Express** — the block below; the lists the covered steps ask for (Deferred to the
 Architect, Proposed PRODUCT.md changes, NFRs without targets), once; `Board: none, issues filed
-only`; the Issue types line (each type set, or `Issue types: not set (<reason>)`); `Closes
-#<story>` for each step in `closes`.
+only` (`Board: Azure Boards` on an Azure Boards tracker); the Issue types line (each type set, or `Issue types: not set (<reason>)`); `Closes
+#<story>` for each step in `closes` (`Fixes AB#<story>` on Azure Boards, runner §6). On Azure
+Repos: the `Governance` line of `00-bootstrap` §G, no `Fixes` line, and `--work-item <story>` for
+each step in `closes`; after the push and before the PR, `00-bootstrap` §R.6 (pipeline on
+`init/express`, the `init-order` policy), and after the PR, §R.7 on the lane's PR.
 
 ## Issue types
+
+On an Azure Boards tracker (`00-bootstrap` §T) skip this section: work items are typed already
+(`Task` for `INIT-*`, the story type for `PRD-*`), and the PR body says `Issue types: Azure Boards
+work item types`.
 
 Express files no epics and instead gives each issue a native GitHub issue type. Resolve
 availability once, the first time issues are filed (bootstrap, §D), and reuse the result for the
@@ -171,7 +182,8 @@ Express block:
 - [ ] No epic issue was filed (neither an initiation epic nor a backlog epic) and no sub-issue link
       was created. Epics appear only as logical rows in `docs/BACKLOG.md`, Issue column `—`.
 - [ ] `INIT-*` issues carry the `Task` type and `PRD-*` issues the `Feature` type where the owner
-      supports issue types; otherwise the PR body records `Issue types: not set (<reason>)`. The
+      supports issue types; otherwise the PR body records `Issue types: not set (<reason>)`. On
+      Azure Boards: `INIT-*` are `Task` work items and `PRD-*` the story type, tagged as above. The
       labels (`initiation`; `story` + `priority:*`) are unchanged.
 - [ ] Every mandatory section of `PRODUCT.md` and `PRD.md` is filled. Every other heading is
       present, in template order, and holds only its Express stub line. No `[placeholder]` is left.
@@ -182,3 +194,7 @@ Express block:
 - [ ] The PR closes the stories of `01`, `02` and `08` (there is no epic to leave open).
 - [ ] No board question was asked and no board call was made; the PR body says `Board: none,
       issues filed only`.
+- [ ] On Azure Repos: `.cuevik/config.json` has the `codeHost` object, the diff has
+      `.azure-pipelines/cuevik-init-order.yml` and no `.github/workflows/` file, the PR links the
+      three stories as work items, and the `init-order` policy is on `main` or the PR body says
+      `Governance: not enforced (<reason>)`.

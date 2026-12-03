@@ -6,13 +6,14 @@
 #
 # Run it from the project repo's root. `plan` changes nothing but remote-tracking refs (it fetches
 # origin). `delete` removes only LOCAL branches, never a remote branch, a file or a commit.
-# Needs git and gh (signed in). The last step comes from steps.table beside this file.
+# Needs git and the code host's CLI, signed in (codehost.md): gh, or az and jq. The last step comes
+# from steps.table beside this file.
 #
 # `plan` prints "== <name>" sections:
 #   == branches   delete|<branch>|<pr> or skip|<branch>|<reason>, one per local init/* branch
 #   == current    branch: <name>   (or - when HEAD is detached)
 #                 clean: yes|no    (whether the working tree has no uncommitted changes)
-#   == remote     one init/* branch still on GitHub per line (left by a closed, unmerged PR)
+#   == remote     one init/* branch still on origin per line (left by a closed, unmerged PR)
 #   == last_step  step: <id>, branch: <the branch its merged PR was on or ->, merged: <YYYY-MM-DD or ->
 # `delete` prints deleted|<branch>|<pr> per branch, then stops at the first one it refuses:
 #   refused|<branch>|<reason>
@@ -21,7 +22,7 @@
 # PR's last commit: a squash or rebase merge leaves the branch "unmerged" to git, so the PR's
 # commit id is the proof. Commits made after the PR's last push are never deleted.
 #
-# Exit: 0 done. 1 a preflight check or a GitHub query failed, or `delete` refused a branch: the last
+# Exit: 0 done. 1 a preflight check or a code host query failed, or `delete` refused a branch: the last
 # line printed is the message. 2 wrong usage. Bash 3.2 and Git Bash safe.
 
 stop() { printf '%s\n' "$1"; exit 1; }
@@ -53,22 +54,34 @@ done < "$DIR/steps.table"
 # ---- preflight ----------------------------------------------------------------------------------
 PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" || stop "This folder is not a git repo."
 [ -z "$PREFIX" ] || stop "Run cleanup from the repo root."
-gh auth status >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, then re-run."
-git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. Cleanup needs GitHub's current state."
+git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. Cleanup needs the code host's current state."
+# Every pull-request read goes through the code host contract (GitHub or Azure Repos).
+CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
+[ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
+KIND="$(bash "$CODEHOST" kind 2>&1)" || stop "$KIND"
+case "$KIND" in github) HOST="GitHub" ;; *) HOST="Azure Repos" ;; esac
+case "$(git config --get remote.origin.url 2>/dev/null)/$KIND" in
+  *dev.azure.com[:/]*/github | *.visualstudio.com[:/]*/github)
+    stop "origin is on Azure Repos, but .cuevik/config.json on main does not name it. Merge the setup PR first." ;;
+esac
+AUTH="$(bash "$CODEHOST" auth 2>&1 >/dev/null)" || {
+  if [ "$KIND" = "github" ]; then stop "gh is not signed in. Run gh auth login, then re-run."; fi
+  stop "$(printf '%s\n' "$AUTH" | sed 's/^codehost.sh: //' | head -n 1)"
+}
 
 CURRENT="$(git branch --show-current 2>/dev/null)"
 tree_clean() { [ -z "$(git status --porcelain 2>/dev/null)" ]; }
 
 # merged <branch>: sets MERGED_OUT to the merged PRs into main from that branch,
-# "number<TAB>headRefOid<TAB>mergedAt" per line, newest first. Stops the script when GitHub cannot be
+# "number<TAB>head commit<TAB>merged date" per line, newest first. Stops the script when the code host cannot be
 # asked: no answer must never read as "no merged PR", which would skip a branch silently. Called
 # without a command substitution, so that stop ends the script and not a subshell.
 merged() {
   local out
-  out="$(gh pr list --head "$1" --base main --state merged --limit 30 --json number,headRefOid,mergedAt \
-    --jq 'sort_by(.mergedAt) | reverse | .[] | [(.number | tostring), .headRefOid, .mergedAt] | @tsv' 2>&1)" \
-    || stop "Could not read pull requests for $1 from GitHub: $(printf '%s' "$out" | head -n 1)"
-  MERGED_OUT="$(printf '%s\n' "$out" | tr -d '\r')"
+  out="$(bash "$CODEHOST" pr list --head "$1" --base main --state merged --limit 30 2>&1)" \
+    || stop "Could not read pull requests for $1 from $HOST: $(printf '%s' "$out" | head -n 1)"
+  # pr list: state number date head_oid head base title. Keep number, head_oid, date; newest first.
+  MERGED_OUT="$(printf '%s\n' "$out" | tr -d '\r' | awk -F'\t' 'NF >= 4 && $1 == "MERGED" { print $2 "\t" $4 "\t" $3 }' | sort -t "$(printf '\t')" -k3,3r)"
 }
 
 # classify <branch>: sets C_VERDICT (delete or skip), C_PR and C_REASON.
@@ -80,7 +93,7 @@ classify() {
   prs="$MERGED_OUT"
   if [ -z "$prs" ]; then
     C_REASON="no merged PR"
-    open="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty' 2>/dev/null | tr -d '\r')"
+    open="$(bash "$CODEHOST" pr list --head "$branch" --state open --limit 1 2>/dev/null | tr -d '\r' | head -n 1 | cut -f2)"
     if [ -n "$open" ]; then C_REASON="no merged PR (open PR #$open)"; fi
     return
   fi

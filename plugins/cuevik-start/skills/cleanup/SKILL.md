@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Tidies up after cuevik-start. Deletes the local init/* branches whose step PR is merged (GitHub already deleted the remote ones), skipping and reporting any that are not, and once 09-finalize is merged records the End date of the last initiation story and of the initiation epic on the board and offers to relax the initiation ruleset on main. Lists everything and asks first. Run it in the project folder, any time, typically after 09-finalize merges.
+description: Tidies up after cuevik-start. Deletes the local init/* branches whose step PR is merged (the code host already deleted the remote ones), skipping and reporting any that are not, and once 09-finalize is merged records the End date of the last initiation story and of the initiation epic on the board and offers to relax the up-to-date rule on main. Lists everything and asks first. Run it in the project folder, any time, typically after 09-finalize merges.
 disable-model-invocation: true
 ---
 
@@ -31,7 +31,7 @@ Run it once, silently.
 | The script | Do |
 | --- | --- |
 | exits 0 | Go on to §2 with its output. |
-| exits 1 | Its last line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, `gh` not signed in, no fetch) or a GitHub query that failed. |
+| exits 1 | Its last line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, the code host's CLI not signed in, no fetch) or a code host query that failed. |
 | cannot be run, or exits with anything else | Output `Error: cleanup.sh could not be run: <what the shell said>` and stop. There is no other way to decide what is safe to delete. |
 
 It fetches `origin`, then looks at every local `init/*` branch, whether or not `steps.yml` names
@@ -45,7 +45,7 @@ last push are never deleted. Its output has these sections:
   out with uncommitted changes).
 - `== current`: the checked-out branch and whether the working tree is clean. A safe branch that is
   checked out is deleted after `git checkout main`, which the script does itself.
-- `== remote`: `init/*` branches still on GitHub, left by a closed, unmerged PR. Report them; this
+- `== remote`: `init/*` branches still on `origin`, left by a closed, unmerged PR. Report them; this
   command never deletes one.
 - `== last_step`: the last step's id, the branch its merged PR was on and the date it merged
   (`YYYY-MM-DD`), or `-` when it has not merged.
@@ -68,8 +68,8 @@ not complete yet.
 
 Only when `merged:` in `== last_step` is a date: initiation is complete, so no `init/*` PR is left
 for the `init-order` check to gate. Otherwise skip this section silently. Skip it silently too when
-`.cuevik/config.json` has `codeHost.kind` `azure-devops`: the ruleset is a GitHub one, and only
-`00-bootstrap` and `express` set it up (`adopt` adds none).
+`.cuevik/config.json` has `origin` `adopted`: only `00-bootstrap` and `express` set the check up.
+On Azure Repos (`codeHost.kind` `azure-devops`) follow §3a instead.
 
 `00-bootstrap` set up the `cuevik-init-main` ruleset on `main` (`references/ruleset-main.json`). It
 requires the `init-order` check and a branch that is up to date with `main` (`strict`). After
@@ -101,6 +101,22 @@ also a safety property: each PR is checked against the latest `main`.
    Removing it is an ordinary PR the operator may open. A failed call never stops cleanup: report
    GitHub's error (admin rights are needed) and carry on.
 
+## 3a. The init-order policy on Azure Repos
+
+`00-bootstrap` (§R.6) set up the required `init-order` build-validation policy on `main`, running
+the `cuevik-init-order` pipeline. Its build goes stale as soon as `main` is updated: the
+up-to-date rule. Do not delete the policy: it is also what keeps direct pushes off `main` (any
+required policy does). Read it with `codehost.sh branch-policy main` (`codehost.sh` is
+`bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"`): no `init-order` in
+`requiredChecks` means there is nothing to relax; skip silently. Otherwise print what the rule
+does, as for GitHub above, and say that relaxing it is one setting a project administrator changes:
+Project settings > Repositories > the repo > Policies > `main` > `init-order`, Build expiration
+`Never`. The policy then still requires a passing run, which every non-`init/*` PR gets. This
+command changes nothing on Azure Repos: it adds no step to the §4 plan. Also say that the
+pipeline's default branch was the setup branch (`init/bootstrap` or `init/express`), and that an
+administrator can point it at `main` with `az pipelines update --id <id> --branch main` (its id:
+`az pipelines list --name cuevik-init-order`).
+
 ## 4. Confirm, then act
 
 Print one plan: the branches to delete (with their PR numbers), any `git checkout main`, the End
@@ -125,5 +141,5 @@ board update never stops cleanup; report it and carry on.
 ## 5. Report
 
 One short summary: branches deleted, branches skipped with why, End dates set or skipped, remote
-`init/*` branches left on GitHub. End with: `Revise a document any time with /cuevik-docs:update
+`init/*` branches left on `origin`. End with: `Revise a document any time with /cuevik-docs:update
 <document>.`

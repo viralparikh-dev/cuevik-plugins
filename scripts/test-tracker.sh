@@ -115,6 +115,8 @@ ta "ado missing item"; run view 999; code 1; has "TF401232"
 ta "ado query: WIQL with mapped type, area and open states"; run query --type story --state open --area 'Fabrikam Web\Pay' --limit 1; code 0; has "[123]"
 grep -qF "[System.WorkItemType] = 'Product Story' AND [System.AreaPath] UNDER 'Fabrikam Web\Pay' AND [System.State] NOT IN ('Shipped', 'Dropped')" "$AZ_LOG" || fail "unexpected WIQL: $(cat "$AZ_LOG")"
 grep -q -- "--project Fabrikam Web" "$AZ_LOG" || fail "project not passed"
+ta "ado query --tag"; run query --tag initiation --state all; code 0
+grep -qF "[System.TeamProject] = 'Fabrikam Web' AND [System.Tags] CONTAINS 'initiation' ORDER BY" "$AZ_LOG" || fail "unexpected WIQL: $(cat "$AZ_LOG")"
 ta "ado list: normalised"; run list --label story --state all; code 0; has '"id":123,"title":"Pay by card","state":"closed"'
 # ---- Azure Boards writes
 printf 'As a buyer I pay by card.\n\n## Acceptance criteria\n\n- card works\n' > "$WORK/story.md"

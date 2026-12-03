@@ -47,19 +47,21 @@ steps:
       - .cuevik/lineage.json
       - .markdownlint.json
       - .github/workflows/cuevik-init-order.yml
+      - .azure-pipelines/cuevik-init-order.yml
+    conditionalOutputs: true
     commitMessage: "docs: add repo governance baseline and .cuevik config (00-bootstrap)"
     prSummary: "Summarize the branching + self-review governance, the repo connected or created, the project board state (connected or created, or why there is none), the initiation issues filed, and the repo settings changed."
     finalReminder: "Repo governance becomes final only when the Architect merges the PR (self-review checklist complete). Then run /cuevik-start:01-product-concept in a new session."
     specialPreconditions:
-      - "gh is authenticated with the repo scope, plus the project scope for a board; without it, or in a cloud session (which cannot reach Projects v2), bootstrap goes on without a board."
+      - "gh is authenticated with the repo scope, plus the project scope for a board; without it, or in a cloud session (which cannot reach Projects v2), bootstrap goes on without a board. On Azure Repos: az signed in, and git able to reach the repo (§R)."
     specialActions:
-      - "Make the current folder a git repo if it is not one, and connect or create the GitHub repo as origin (skills/00-bootstrap/SKILL.md §B). List and confirm every create first."
+      - "Make the current folder a git repo if it is not one, and connect or create the GitHub or Azure Repos repo as origin (skills/00-bootstrap/SKILL.md §B, §R). List and confirm every create first."
       - "Optionally connect or create and link the project board (references/board-adapter.md, with the board core it names); a board failure never stops bootstrap. Record boardState in .cuevik/config.json, with the board's ids read back (project) and any incomplete parts (missing) as that state requires."
       - "File the initiation issues (label initiation only): an Initiation epic and one story per later step, as sub-issues of the epic, and on the board when there is one. Record their numbers in .cuevik/config.json."
       - "When a board is recorded, check its seven workflows are on and guide the operator to turn on any that are off, including Auto-add to project with this repo in its filter (no API can)."
       - "Write .cuevik/lineage.json with the default lineage."
       - "Write .markdownlint.json at the repo root (default rules, MD013 off, MD024 siblings_only) so _writing-rules' lint rule has a config to run against."
-      - "Turn on the repo's auto-delete head branches setting."
+      - "Turn on the repo's auto-delete head branches setting (GitHub), and set up the init-order merge-order check: the ruleset and the Actions workflow on GitHub, or on Azure Repos the pipeline and the required build-validation policy (degrading without the rights, §R.6). Write only the check file for the code host."
       - "Write the governance layer of CONTRIBUTING.md, with the initiation-only rules inside the INITIATION-ONLY fence. Do not add stack-specific commands yet."
       - "Never copy plugin machinery (runner, registry, templates, roles) into the repo."
 
@@ -210,7 +212,7 @@ steps:
     specialActions:
       - "Derive epics and stories from PRODUCT.md and PRD.md before creating GitHub issues."
       - "Present the derived backlog and wait for approval before any GitHub or file writes."
-      - "Create GitHub issues one at a time with gh and capture their numbers."
+      - "Create the issues one at a time (GitHub issues with gh, or Azure Boards work items with tracker.sh) and capture their numbers."
 
   - id: 09-finalize
     slug: finalize
