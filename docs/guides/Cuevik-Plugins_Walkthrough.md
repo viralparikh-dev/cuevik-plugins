@@ -63,7 +63,13 @@ Small teams and solo developers. On a team this size, one person is usually the 
 
 ---
 
-## 2. The whole picture
+## 2. The whole cycle
+
+![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
+
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are written by people; the plugins add only tags and comments, and the finished code closes them.
+
+Who runs each step, and how often:
 
 | Step | Hat | Command | How often |
 |---|---|---|---|
@@ -71,6 +77,8 @@ Small teams and solo developers. On a team this size, one person is usually the 
 | 2. Set up | Architect and Product Owner | One lane: the full setup, `express` or `adopt` | Once per project |
 | 3. Ready | Product Owner | `/cuevik-ship:ready` | Optional, before stories are picked up |
 | 4. Ship | Developer | `01-brainstorm` for a new idea (GitHub issues, not adopted), or `04-plan-intent` for an existing story | Once per story |
+
+Kickoff and Docs sit outside the four steps; see section 8.
 
 ### A new project
 
