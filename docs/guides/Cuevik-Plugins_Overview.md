@@ -71,7 +71,8 @@ User stories in Azure DevOps Boards. Code in Azure Repos.
 ![New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship](img/flow-new-project.svg)
 
 - **All on GitHub.** The full setup documents the project in ten reviewed steps. Express does a lean version in one session for an MVP or spike, and the remaining steps can follow later.
-- **Stories in Azure DevOps Boards.** The ten steps and Express are GitHub only, and adopt needs code to read. So the project starts with a first commit of its skeleton, and is then adopted from that code.
+- **Stories in Azure DevOps Boards, code on GitHub.** The full setup or Express, as on GitHub, with the initiation items and the backlog filed in Azure Boards.
+- **All on Azure DevOps.** Adopt needs code to read, so the project starts with a first commit of its skeleton, and is then adopted from that code.
 
 ## An existing project
 

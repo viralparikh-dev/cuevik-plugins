@@ -123,10 +123,14 @@ and backlog (express)`. Body, in order: the `express.yml` `prSummary`; **Archite
 `00-bootstrap` reviewer checklist; **Product Owner** — the `01`, `02` and `08` reviewer
 checklists; **Express** — the block below; the lists the covered steps ask for (Deferred to the
 Architect, Proposed PRODUCT.md changes, NFRs without targets), once; `Board: none, issues filed
-only`; the Issue types line (each type set, or `Issue types: not set (<reason>)`); `Closes
-#<story>` for each step in `closes`.
+only` (`Board: Azure Boards` on an Azure Boards tracker); the Issue types line (each type set, or `Issue types: not set (<reason>)`); `Closes
+#<story>` for each step in `closes` (`Fixes AB#<story>` on Azure Boards, runner §6).
 
 ## Issue types
+
+On an Azure Boards tracker (`00-bootstrap` §T) skip this section: work items are typed already
+(`Task` for `INIT-*`, the story type for `PRD-*`), and the PR body says `Issue types: Azure Boards
+work item types`.
 
 Express files no epics and instead gives each issue a native GitHub issue type. Resolve
 availability once, the first time issues are filed (bootstrap, §D), and reuse the result for the
@@ -171,7 +175,8 @@ Express block:
 - [ ] No epic issue was filed (neither an initiation epic nor a backlog epic) and no sub-issue link
       was created. Epics appear only as logical rows in `docs/BACKLOG.md`, Issue column `—`.
 - [ ] `INIT-*` issues carry the `Task` type and `PRD-*` issues the `Feature` type where the owner
-      supports issue types; otherwise the PR body records `Issue types: not set (<reason>)`. The
+      supports issue types; otherwise the PR body records `Issue types: not set (<reason>)`. On
+      Azure Boards: `INIT-*` are `Task` work items and `PRD-*` the story type, tagged as above. The
       labels (`initiation`; `story` + `priority:*`) are unchanged.
 - [ ] Every mandatory section of `PRODUCT.md` and `PRD.md` is filled. Every other heading is
       present, in template order, and holds only its Express stub line. No `[placeholder]` is left.

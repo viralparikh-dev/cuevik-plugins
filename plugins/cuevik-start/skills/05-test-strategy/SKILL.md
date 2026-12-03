@@ -43,7 +43,8 @@ each section must contain. Fill every section; add or drop none.
 5. **Quality Ownership** — the role accountable for each level and for this strategy. Roles from
    `.cuevik/lineage.json` and the team's own, not accounts.
 6. **Defect Management** — how defects are classified, who triages them, and where they are
-   tracked: GitHub issues with the `bug` label that `cuevik-ship` already uses. Any response or
+   tracked: the tracker `cuevik-ship` already uses — GitHub issues with the `bug` label, or Bug
+   work items when the stories are in Azure Boards (`tracker` in `.cuevik/config.json`). Any response or
    fix target is a number from the operator.
 
 Requirements use RFC 2119 keywords and are measurable (`_writing-rules.md`).
@@ -114,6 +115,6 @@ Before approving the PR, verify every item. An unchecked item is a reason to req
 - [ ] Every NFR row copies its threshold from `PRD.md` §7 and names a verification method and a
       level defined in §1.
 - [ ] Environments and data sources trace to `ARCHITECTURE.md` or `TECH-STACK.md`.
-- [ ] Every owner is a role. Defect tracking uses GitHub issues, with no tracker invented.
+- [ ] Every owner is a role. Defect tracking uses the project's tracker (GitHub `bug` issues or Azure Boards Bugs), with no tracker invented.
 - [ ] No test code, and no tool that `TECH-STACK.md` does not list.
 - [ ] Statements are measurable and use RFC 2119 keywords (`_writing-rules.md`).

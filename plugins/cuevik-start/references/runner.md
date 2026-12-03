@@ -8,7 +8,10 @@ The current folder is the project repo. Every git command, `gh` call and output 
 relative to it. Plugin files (this runner, `steps.yml`, templates, role files) are read from
 `${CLAUDE_PLUGIN_ROOT}/references/` and are never copied into the repo.
 
-GitHub only: run `gh` through the Bash tool.
+The code is on GitHub: run `gh` through the Bash tool. The stories are GitHub issues, or Azure
+Boards work items when `.cuevik/config.json` has `tracker` `azure-devops` (setup C); every call on
+those goes through the tracker core, `${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.md`
+(`tracker.sh`).
 
 ## 0. Session Boundary (Required)
 
@@ -314,7 +317,10 @@ After approval:
    `SKILL.md`.
 5. End the body with `Closes #<story>` for this step's story (Inputs §4), so the story closes and
    its board card moves when the PR merges. The last step in `steps.yml` also adds
-   `Closes #<epic>`. A `bootstrap: true` step has no story and no line. Any other step with no
+   `Closes #<epic>`. With an Azure Boards tracker write `Fixes AB#<story>` (and `Fixes AB#<epic>`)
+   instead: a plain `#<n>` would link an unrelated GitHub issue or PR. It closes the work item only
+   when the repo is connected to Azure Boards (the Azure Boards app for GitHub); say so once in
+   the PR body. A `bootstrap: true` step has no story and no line. Any other step with no
    story in the config: leave the line out and say so in the PR body. Never write `Closes` for
    any other issue.
 
@@ -407,7 +413,7 @@ replaces; every runner rule it does not mention applies as written.
 | §3 | One branch, the lane's `branch`, created after the §2 approval; the reuse-or-delete rule applies. |
 | §4 | The covered steps in the order of `covers`; each part follows its step's `SKILL.md`, Express profile included. In every header block, `Derived from` and `Downstream` list only documents that exist on the branch; the lineage file keeps the full lists. Each output is shown and approved before its commit. |
 | §5 | One commit per covered step, in order, each with that step's `commitMessage`. |
-| §6 | One push on approval and one PR to `main`. The title names the lane and its outputs. The body has the lane's `prSummary`, the `00` checklist as the Architect's group, the `01`, `02` and `08` checklists as the Product Owner's group (each with its Express profile changes), the Express block from `skills/express/SKILL.md`, and each covered step's PR-body lists once. It ends with `Closes #<story>` for each step in `closes`, one line each, from `initiation.stories`: never the epic, never another issue. Then the `finalReminder`. |
+| §6 | One push on approval and one PR to `main`. The title names the lane and its outputs. The body has the lane's `prSummary`, the `00` checklist as the Architect's group, the `01`, `02` and `08` checklists as the Product Owner's group (each with its Express profile changes), the Express block from `skills/express/SKILL.md`, and each covered step's PR-body lists once. It ends with `Closes #<story>` (`Fixes AB#<story>` on Azure Boards, §6) for each step in `closes`, one line each, from `initiation.stories`: never the epic, never another issue. Then the `finalReminder`. |
 | §7 | Not applicable: the lane writes `boardState` `none` and makes no board call. |
 
 **Graduation.** After the Express PR merges, the standard `03`–`07` run as usual: §1 check 4's
