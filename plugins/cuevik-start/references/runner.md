@@ -8,8 +8,11 @@ The current folder is the project repo. Every git command, `gh` call and output 
 relative to it. Plugin files (this runner, `steps.yml`, templates, role files) are read from
 `${CLAUDE_PLUGIN_ROOT}/references/` and are never copied into the repo.
 
-The code is on GitHub: run `gh` through the Bash tool. The stories are GitHub issues, or Azure
-Boards work items when `.cuevik/config.json` has `tracker` `azure-devops` (setup C); every call on
+The code is on GitHub (setups A and C), or on Azure Repos when `.cuevik/config.json` has `codeHost`
+`azure-devops` (setup B). Pull requests go through the code host core,
+`${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.md` (`codehost.sh`), and GitHub's
+repo settings through `gh`, all through the Bash tool. The stories are GitHub issues, or Azure
+Boards work items when the config has `tracker` `azure-devops` (setups B and C); every call on
 those goes through the tracker core, `${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.md`
 (`tracker.sh`).
 
@@ -122,7 +125,7 @@ Confirmations and choices in that step still use `AskUserQuestion`.
 Run these checks before creating a branch or writing files. Do not proceed on assumption.
 
 A step with `bootstrap: true` runs only checks 1, 2 and 7, and only once its `SKILL.md` has made
-the folder a git repo with a GitHub `origin`. Every other step runs all of them.
+the folder a git repo with a GitHub or Azure Repos `origin`. Every other step runs all of them.
 
 1. **Clean working tree** — run `git status --porcelain`.
    - Empty output: proceed.
@@ -154,8 +157,9 @@ the folder a git repo with a GitHub `origin`. Every other step runs all of them.
 4. **Previous step open or merged, earlier steps merged** — a step may start once its immediate
    predecessor's PR is **open or merged**, provided every step before that predecessor is already
    **merged**. This lets you work one step ahead of the review queue; the all-earlier-merged clamp
-   keeps you at most one step ahead. Merge order itself is enforced by the repo's `main` ruleset
-   and the `init-order` status check, not here (`CONTRIBUTING.md`).
+   keeps you at most one step ahead. Merge order itself is enforced by the `init-order` check on
+   `main` (GitHub: a ruleset and an Actions workflow; Azure Repos: a build-validation policy and a
+   pipeline), not here (`CONTRIBUTING.md`).
 
    The check is made by `${CLAUDE_PLUGIN_ROOT}/scripts/init-state.sh`, not by you: read the
    `== gate` section of the run §0 made with this step's id (if that section is missing, run
@@ -211,7 +215,7 @@ do. Nothing is created, written or pushed before it.
    - the documents this step reads are on `main`;
    - this step's document is not on `main` yet (or the step replaces it);
    - no uncommitted changes, and `main` is up to date;
-   - GitHub sign-in works, plus any `specialPreconditions`.
+   - code host sign-in works (`codehost.sh auth`), plus any `specialPreconditions`.
 
    Any check that fails: **STOP** with what to fix. There is no question to answer.
 2. **Plan.** Print what the step will do as a short table: the branch it creates, the files it
@@ -311,7 +315,11 @@ Never push without explicit operator approval.
 After approval:
 
 1. Push the step branch: `git push -u origin <branch>`.
-2. Open a PR targeting `main`: `gh pr create --base main --head <branch>`.
+2. Open a PR targeting `main`: `codehost.sh pr create --base main --head <branch> --title <t>
+   --body-file <f>`, where `codehost.sh` stands for
+   `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"`. On Azure Repos add
+   `--delete-branch` (Azure Repos has no auto-delete setting) and a `--work-item <id>` for each
+   item the body would close (item 5).
 3. Use a title that names the step id and its primary output.
 4. In the body, include the step's `prSummary` and the reviewer checklist from the step's
    `SKILL.md`.
@@ -320,13 +328,15 @@ After approval:
    `Closes #<epic>`. With an Azure Boards tracker write `Fixes AB#<story>` (and `Fixes AB#<epic>`)
    instead: a plain `#<n>` would link an unrelated GitHub issue or PR. It closes the work item only
    when the repo is connected to Azure Boards (the Azure Boards app for GitHub); say so once in
-   the PR body. A `bootstrap: true` step has no story and no line. Any other step with no
+   the PR body. On Azure Repos write no such line: the `--work-item` links do it, and Azure
+   Boards closes each linked item when the PR completes, as the project's work item settings
+   allow (on by default). A `bootstrap: true` step has no story and no line. Any other step with no
    story in the config: leave the line out and say so in the PR body. Never write `Closes` for
    any other issue.
 
 End with the step's `finalReminder`: the output becomes final only when the reviewer gate approves
 and merges the PR. The next step may *start* while this PR is open (§1 check 4, one step ahead),
-but the repo's `main` ruleset blocks it from *merging* until this PR merges and forces it to
+but the `init-order` check on `main` blocks it from *merging* until this PR merges and forces it to
 re-sync with `main` afterward — so if this document changes during review, regenerate the next
 step against the new version before merging it.
 
@@ -409,11 +419,11 @@ replaces; every runner rule it does not mention applies as written.
 | §0 | One session for the four covered steps; any other step still needs its own. The status call is skipped: the repo is not bootstrapped yet. |
 | Inputs §3, §4 | The lane writes `.cuevik/lineage.json` and `.cuevik/config.json` itself, so owners and reviewers come from the default lineage it is about to write (as for `bootstrap: true`). Upstream documents for `02` and `08` are read from the working branch, not `main`. |
 | §1 | Checks 1 and 2 once, at the start. Checks 3, 4 and 5 do not apply. Check 6 runs for `docs/PRODUCT.md`, `docs/PRD.md` and `docs/BACKLOG.md`. Check 7: the preconditions of `00` (§C), the `superpowers` precondition of `01` and `02`, and no open PR from the lane's `branch`. |
-| §2 | One checks table, one plan, one approval. The plan lists the branch, the files, and the GitHub changes of `00` §E.3 and §E.4; it says `08`'s labels and issues are listed for approval at that part. |
+| §2 | One checks table, one plan, one approval. The plan lists the branch, the files, and the remote changes of `00` §E.3 and §E.4 (§R.4 on Azure Repos); it says `08`'s labels and issues are listed for approval at that part. |
 | §3 | One branch, the lane's `branch`, created after the §2 approval; the reuse-or-delete rule applies. |
 | §4 | The covered steps in the order of `covers`; each part follows its step's `SKILL.md`, Express profile included. In every header block, `Derived from` and `Downstream` list only documents that exist on the branch; the lineage file keeps the full lists. Each output is shown and approved before its commit. |
 | §5 | One commit per covered step, in order, each with that step's `commitMessage`. |
-| §6 | One push on approval and one PR to `main`. The title names the lane and its outputs. The body has the lane's `prSummary`, the `00` checklist as the Architect's group, the `01`, `02` and `08` checklists as the Product Owner's group (each with its Express profile changes), the Express block from `skills/express/SKILL.md`, and each covered step's PR-body lists once. It ends with `Closes #<story>` (`Fixes AB#<story>` on Azure Boards, §6) for each step in `closes`, one line each, from `initiation.stories`: never the epic, never another issue. Then the `finalReminder`. |
+| §6 | One push on approval and one PR to `main`. The title names the lane and its outputs. The body has the lane's `prSummary`, the `00` checklist as the Architect's group, the `01`, `02` and `08` checklists as the Product Owner's group (each with its Express profile changes), the Express block from `skills/express/SKILL.md`, and each covered step's PR-body lists once. It ends with `Closes #<story>` (`Fixes AB#<story>` on Azure Boards, a `--work-item` instead on Azure Repos, §6) for each step in `closes`, one line each, from `initiation.stories`: never the epic, never another issue. Then the `finalReminder`. |
 | §7 | Not applicable: the lane writes `boardState` `none` and makes no board call. |
 
 **Graduation.** After the Express PR merges, the standard `03`–`07` run as usual: §1 check 4's

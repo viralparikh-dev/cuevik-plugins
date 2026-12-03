@@ -98,16 +98,38 @@ chmod +x "$WORK/bin/gh"
 # ---- the stub az (an Azure Boards tracker) ---------------------------------------------------------
 #   az extension show / az account show    succeed unless $AZ_NO_LOGIN is set
 #   az boards work-item show --id <n>      $AZ_ITEM when it holds that id; fails otherwise
-#   az repos pr list                       no PRs
+#   az repos pr list                       the PRs in $GH_FIXTURE, as Azure Repos returns them; honours
+#                                          --source-branch, --target-branch, --status (active when
+#                                          absent, as the real az does); fails for --source-branch $GH_FAIL_HEAD
 cat > "$WORK/bin/az" <<'STUB'
 #!/usr/bin/env bash
+az_prs() {
+  local src="" tgt="" st="active" a=("$@") i=0 h state number date oid base title s
+  while [ "$i" -lt "${#a[@]}" ]; do
+    case "${a[$i]}" in
+      --source-branch) src="${a[$((i + 1))]}" ;; --target-branch) tgt="${a[$((i + 1))]}" ;; --status) st="${a[$((i + 1))]}" ;;
+    esac
+    i=$((i + 1))
+  done
+  if [ -n "$GH_FAIL_HEAD" ] && [ "$src" = "$GH_FAIL_HEAD" ]; then echo "ERROR: TF400898: An internal error occurred." >&2; exit 1; fi
+  while IFS='|' read -r h state number date oid base title || [ -n "$h" ]; do
+    [ -n "$h" ] || continue
+    [ -z "$src" ] || [ "$h" = "$src" ] || continue
+    [ -z "$tgt" ] || [ "${base:-main}" = "$tgt" ] || continue
+    case "$state" in MERGED) s=completed ;; CLOSED) s=abandoned ;; *) s=active ;; esac
+    [ "$st" = "all" ] || [ "$st" = "$s" ] || continue
+    jq -nc --arg h "$h" --arg s "$s" --argjson n "$number" --arg d "$date" --arg t "$title" --arg o "$oid" --arg b "${base:-main}" \
+      '{pullRequestId: $n, status: $s, title: $t, creationDate: $d, closedDate: (if $s == "active" then null else $d end),
+        sourceRefName: ("refs/heads/" + $h), targetRefName: ("refs/heads/" + $b), lastMergeSourceCommit: {commitId: $o}}'
+  done < "$GH_FIXTURE" | jq -sc .
+}
 case "$1 $2 $3" in
   "extension show --name") exit 0 ;;
   "account show ") [ -z "$AZ_NO_LOGIN" ]; exit $? ;;
   "boards work-item show")
     { [ -f "$AZ_ITEM" ] && [ "$(jq -rb .id "$AZ_ITEM")" = "$5" ]; } || { echo "ERROR: TF401232: Work item $5 does not exist" >&2; exit 1; }
     cat "$AZ_ITEM"; exit 0 ;;
-  "repos pr list") echo '[]'; exit 0 ;;
+  "repos pr list") shift 3; az_prs "$@"; exit 0 ;;
 esac
 echo "stub az: unexpected call: $*" >&2
 exit 64
@@ -180,6 +202,13 @@ work_item() {
   jq -n --argjson id "$1" --arg t "$2" --arg ti "$3" --arg st "$4" --arg p "${5:-}" --arg tags "${6:-}" \
     '{id: $id, fields: ({"System.WorkItemType": $t, "System.Title": $ti, "System.State": $st, "System.Description": "<p>As a buyer</p>"}
       + (if $p == "" then {} else {"System.Parent": ($p | tonumber)} end) + (if $tags == "" then {} else {"System.Tags": $tags} end))}' > "$AZ_ITEM"
+}
+
+# azure_origin: point origin at an Azure Repos URL (still the case's bare repo underneath).
+azure_origin() {
+  local url="https://dev.azure.com/contoso/Fabrikam/_git/fabrikam-web"
+  git -C "$REPO" config "url.$(native "$WORK/case$CASES/origin.git").insteadOf" "$url"
+  git -C "$REPO" remote set-url origin "$url"
 }
 
 # pr <head> <state> <number> <date> <title> [<oid> [<base>]]: a pull request GitHub holds.

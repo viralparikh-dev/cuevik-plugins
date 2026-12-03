@@ -116,7 +116,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.12.0, cuevik-ship 0.17.1, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
+</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
 
 
 <nav class="toc"><div class="ttl">Contents</div><ul>
@@ -245,7 +245,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </tr>
 <tr>
 <td class="nw">Express</td>
-<td>The lean lane for an MVP or spike: the work of steps <code>00</code>, <code>01</code>, <code>02</code> and <code>08</code> in one session and one PR. Code on GitHub.</td>
+<td>The lean lane for an MVP or spike: the work of steps <code>00</code>, <code>01</code>, <code>02</code> and <code>08</code> in one session and one PR. In any setup.</td>
 </tr>
 <tr>
 <td class="nw">Adopt</td>
@@ -482,7 +482,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <td>Fresh project</td>
 <td>The ten steps, or <code>express</code></td>
 <td>The ten steps, or <code>express</code></td>
-<td>First commit, then <code>adopt</code></td>
+<td>The ten steps, or <code>express</code></td>
 </tr>
 <tr>
 <td>Existing project</td>
@@ -667,12 +667,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <p>Wear the Architect hat for the architecture and tech stack, and the Product Owner hat for the product concept. After the PR merges, revise any of the three with <code>/cuevik-docs:update</code>.</p>
 <div class="keep k3"><h3 id="fresh-project-with-stories-in-azure-boards">Fresh project with stories in Azure Boards</h3><p><strong>Code on GitHub:</strong> run the ten steps or <code>express</code> as above. <code>00-bootstrap</code> asks for the Azure DevOps organisation, project and any renamed process names, and records them. It files the initiation items in Azure Boards: an Epic and one Task per step, tagged <code>initiation</code>, so they never count as stories. There is no board to choose, because Azure Boards is the board. <code>08-backlog</code> files Epics and User Stories, each story a child of its epic, with its acceptance criterion in the criteria field. Each step PR ends with <code>Fixes AB#&lt;n&gt;</code>. That closes the item only when the repo is connected to Azure Boards.</p></div>
 
-<p><strong>Code on Azure Repos:</strong> the fresh lanes do not set up an Azure Repos repo yet, and <code>adopt</code> needs code on <code>main</code>:</p>
-<ol>
-<li>Create the repo on Azure Repos and clone it into the project folder.</li>
-<li>Push a first commit with the project skeleton to <code>main</code>: code, not only docs.</li>
-<li>Run <code>/cuevik-start:init</code> again. It now runs <code>adopt</code> and records Azure Boards as the tracker.</li>
-</ol>
+<p><strong>Code on Azure Repos:</strong> the same, plus the repo. <code>00-bootstrap</code> asks for the repo's name, then creates it on Azure Repos or connects the one there, pushes the empty first commit and checks that <code>main</code> is the default branch. Creating a repo needs the <em>Create repository</em> permission. <code>git</code> needs its own sign-in: <code>az login</code> does not give one, so use Git Credential Manager (part of Git for Windows) or a personal access token. The merge-order check is a pipeline, <code>.azure-pipelines/cuevik-init-order.yml</code>, made required on <code>main</code> by the <code>init-order</code> build-validation policy. Adding the policy needs <em>Edit policies</em>, and the pipeline needs an agent: a new organisation must ask Microsoft for its free hosted parallel job. Without either, bootstrap leaves the check off, says <code>Governance: not enforced</code> in the PR with the commands an administrator runs later, and the local gate still stops a step from starting out of order. Each PR links its work items and deletes its branch when it completes.</p>
 <div class="keep k3"><h3 id="older-projects">Older projects</h3><p>If a command stops with <code>.cuevik/config.json is schemaVersion &lt;n&gt;</code>, the settings are from an older plugin version. Run <code>/cuevik-start:migrate</code> and merge its PR. <code>init</code> spots this and suggests it.</p></div>
 
 <hr/>
@@ -781,11 +776,11 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <p>Start here, in the project folder, whether the project is new or already has code. <code>/cuevik-start:init</code> works out where the project stands and runs only what is missing:</p>
 <ul>
 <li><strong>Validate.</strong> It reads the folder, <code>origin</code> (GitHub or Azure Repos) and <code>main</code>: no settings yet, a setup PR still open, settings from an older version, initiation in progress, or an adopted repo.</li>
-<li><strong>Set up.</strong> A new project is asked where its stories will live (GitHub issues or Azure DevOps Boards) and where its code will live (GitHub or Azure Repos), then, on GitHub, full (<code>00-bootstrap</code>) or lean (<code>express</code>). A repo with code runs <code>adopt</code>; older settings run <code>migrate</code>. The lane runs as if you had typed it, with its own plan and approval. A brand-new project on Azure DevOps is told to push a first commit with its skeleton and run <code>init</code> again, which then adopts it.</li>
+<li><strong>Set up.</strong> A new project is asked where its stories will live (GitHub issues or Azure DevOps Boards) and where its code will live (GitHub or Azure Repos), then full (<code>00-bootstrap</code>) or lean (<code>express</code>). A repo with code runs <code>adopt</code>; older settings run <code>migrate</code>. The lane runs as if you had typed it, with its own plan and approval. This holds in all three setups.</li>
 <li><strong>Check, show, suggest.</strong> It checks sign-in and the settings on <code>main</code>, shows initiation progress (or, once set up, the documents present and the open stories and PRs), and ends with one recommended command and up to two alternatives.</li>
 </ul>
 <p><code>init</code> writes nothing itself: every change is the lane's, in the lane's PR. Run it again any time.</p>
-<div class="keep k3"><h3 id="00-bootstrap">00-bootstrap</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> —  ·  <strong>Writes:</strong> <code>CONTRIBUTING.md</code>, <code>.cuevik/config.json</code>, <code>.cuevik/lineage.json</code>, <code>.markdownlint.json</code>, <code>.github/workflows/cuevik-init-order.yml</code>  ·  <strong>Then:</strong> <code>/cuevik-start:01-product-concept</code></p></div>
+<div class="keep k3"><h3 id="00-bootstrap">00-bootstrap</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> —  ·  <strong>Writes:</strong> <code>CONTRIBUTING.md</code>, <code>.cuevik/config.json</code>, <code>.cuevik/lineage.json</code>, <code>.markdownlint.json</code>, <code>.github/workflows/cuevik-init-order.yml</code>, <code>.azure-pipelines/cuevik-init-order.yml</code>  ·  <strong>Then:</strong> <code>/cuevik-start:01-product-concept</code></p></div>
 
 <p>Connects or creates the GitHub repo and, if you want one, a project board, then lands the governance baseline. Run it first, in the project folder. It is the only step that creates things outside your repo, so it shows its checks, lists every change with its commands, and asks once to make them all.</p>
 <ul>
@@ -1134,7 +1129,7 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <tr>
 <td><code>/cuevik-start:status</code></td>
 <td class="nw">Status</td>
-<td>Shows how far initiation has got, from what is merged on GitHub. Read-only.</td>
+<td>Shows how far initiation has got, from what is merged on GitHub or Azure Repos. Read-only.</td>
 <td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
@@ -1494,12 +1489,16 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <td>The repo is not connected to Azure Boards. In Azure DevOps: Project settings, Boards, GitHub connections, and add the repo.</td>
 </tr>
 <tr>
-<td>Told to push a first commit</td>
-<td>The fresh lanes do not set up an Azure Repos repo yet, and <code>adopt</code> needs code. Push a skeleton to <code>main</code>, then run <code>/cuevik-start:init</code> again.</td>
+<td><code>git cannot reach &lt;url&gt;</code></td>
+<td>On Azure Repos, <code>az login</code> does not sign <code>git</code> in. Use Git Credential Manager or a personal access token with Code (Read &amp; write), then re-run.</td>
+</tr>
+<tr>
+<td><code>Governance: not enforced</code> in the setup PR</td>
+<td>On Azure Repos the <code>init-order</code> policy could not be added (it needs <em>Edit policies</em>) or its pipeline could not run (no parallel job). Run the commands the PR gives once that is fixed.</td>
 </tr>
 <tr>
 <td><code>Could not read pull requests for &lt;branch&gt; from GitHub</code></td>
-<td>A GitHub query failed, so there is no report: a guess would show merged steps as not started. Check the network and <code>gh auth status</code>, then re-run.</td>
+<td>A code host query failed (<code>from Azure Repos</code> there), so there is no report: a guess would show merged steps as not started. Check the network and <code>gh auth status</code>, then re-run.</td>
 </tr>
 <tr>
 <td><code>gh cannot read Projects for &lt;owner&gt;</code></td>
@@ -1566,7 +1565,7 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <li><strong>Agile only on Azure DevOps.</strong> Scrum and CMMI are not supported yet.</li>
 <li><strong>Not yet run against a real Azure DevOps organisation.</strong> The Azure Boards and Azure Repos support is tested with a stand-in for the Azure CLI. Expect fixes after first use.</li>
 <li><strong>Built, not yet run live:</strong> <code>cuevik-start</code> steps <code>03</code> to <code>09</code>, <code>cleanup</code>, <code>express</code>, <code>adopt</code>, <code>init</code> and <code>migrate</code>, and every <code>cuevik-ship</code>, <code>cuevik-docs</code> and <code>cuevik-deck</code> command. Only <code>00</code> to <code>02</code> and <code>status</code> have run end to end on a real repo.</li>
-<li><strong>Fresh projects on Azure Repos</strong> need a first commit with code before <code>adopt</code> can take them on.</li>
+<li><strong>The merge-order check on Azure Repos</strong> needs a pipeline agent and <em>Edit policies</em>. Without them it stays off until an administrator adds it.</li>
 <li><strong>GitHub Projects boards</strong> need a local session. Linking a user-owned board to an organisation-owned repo, and copying another user's template board, are not yet tested.</li>
 <li><strong>Approval is process-enforced.</strong> For solo work your own review is the gate. Nothing in GitHub enforces it.</li>
 <li><strong><code>docs/BACKLOG.md</code> is a snapshot.</strong> After setup, the tracker is the backlog.</li>
@@ -1582,6 +1581,11 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 </tr>
 </thead>
 <tbody>
+<tr>
+<td class="nw">start 0.13.0</td>
+<td class="nw">2026-12-03</td>
+<td><code>cuevik-start</code> 0.13.0: a new project with code on Azure Repos runs the full setup or <code>express</code>, so the first-commit and <code>adopt</code> route is gone. <code>00-bootstrap</code> creates or connects the Azure Repos repo and sets up the <code>init-order</code> check as a pipeline and a required build-validation policy, leaving it off with an administrator's commands when it lacks the rights or an agent. <code>status</code> and <code>cleanup</code> read pull requests on Azure Repos; step PRs link their work items and delete their branch. <code>cuevik-ship</code> 0.17.2: the code host contract creates pipelines and build policies and reads a PR's policy checks.</td>
+</tr>
 <tr>
 <td class="nw">0.12.0</td>
 <td class="nw">2026-12-03</td>

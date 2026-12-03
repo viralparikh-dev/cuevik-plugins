@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# cuevik-start: where project initiation stands, read from git and GitHub.
+# cuevik-start: where project initiation stands, read from git and the code host (GitHub or Azure Repos).
 #
 # Usage:  bash init-state.sh              the status report
 #         bash init-state.sh <step id>    the report, plus whether that step may start (its gate)
 #
 # Run it from the project repo's root. It changes nothing: it fetches origin (remote-tracking refs
-# only) and reads. Needs git and gh (signed in). The steps come from steps.table beside this file,
+# only) and reads. Needs git and the code host's CLI, signed in (codehost.md): gh, or az and jq. The steps come from steps.table beside this file,
 # which is generated from steps.yml and express.yml.
 #
 # Output, in "== <name>" sections:
@@ -18,7 +18,7 @@
 #   == gate     Only with <step id>: result (pass or stop), the previous step's PR, and the message
 #               for the operator on a stop.
 #
-# Exit: 0 the report was written. 1 a preflight check or a GitHub query failed: the one line printed
+# Exit: 0 the report was written. 1 a preflight check or a code host query failed: the one line printed
 # is the message for the operator. 2 wrong usage.
 #
 # Kept to what bash 3.2 (macOS) and Git Bash (Windows) both run: no associative arrays, no mapfile.
@@ -68,7 +68,7 @@ PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" \
   || stop "This folder is not a git repo. Run /cuevik-start:init first."
 [ -z "$PREFIX" ] || stop "Run status from the repo root."
 # An adopted repo (origin "adopted" in .cuevik/config.json) has no initiation steps. Checked on the
-# refs at hand first (its origin may be Azure Repos, which the checks below reject), then after the fetch.
+# refs at hand first (before any network call), then after the fetch.
 adopted() {
   local ref
   for ref in origin/main main; do
@@ -80,18 +80,46 @@ adopted() {
 adopted
 ORIGIN="$(git config --get remote.origin.url 2>/dev/null)"
 case "$ORIGIN" in
-  *github.com[:/]*) ;;
-  *) stop "No GitHub origin. Run /cuevik-start:init first." ;;
+  *github.com[:/]*) HOST="GitHub" ;;
+  *dev.azure.com[:/]* | *.visualstudio.com[:/]*) HOST="Azure Repos" ;;
+  *) stop "No GitHub or Azure Repos origin. Run /cuevik-start:init first." ;;
 esac
-gh auth status >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, then re-run."
-git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. Status needs GitHub's current state."
+git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. Status needs $HOST's current state."
 SHA="$(git rev-parse --verify -q origin/main 2>/dev/null)" \
   || stop "origin has no main branch. Run /cuevik-start:init first."
 adopted
 
-# ---- one PR query per branch, a few at a time ---------------------------------------------------
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create a temporary folder."
 trap 'rm -rf "$TMP"' EXIT
+
+# Every pull-request read goes through the code host contract. On Azure Repos the settings that
+# name the repo reach main only when the setup PR merges: until then they are read from that PR's
+# branch (init/bootstrap, else init/express).
+CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
+[ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
+if [ "$HOST" = "Azure Repos" ] && ! git show "$SHA:.cuevik/config.json" 2>/dev/null | grep -q '"codeHost"'; then
+  for ref in origin/init/bootstrap origin/init/express; do
+    s="$(git rev-parse --verify -q "$ref" 2>/dev/null)" || continue
+    if git show "$s:.cuevik/config.json" 2>/dev/null | grep -q '"codeHost"'; then
+      git show "$s:.cuevik/config.json" > "$TMP/config.json" 2>/dev/null
+      export CUEVIK_CONFIG="$TMP/config.json"
+      break
+    fi
+  done
+  [ -n "${CUEVIK_CONFIG:-}" ] \
+    || stop "origin is on Azure Repos, but no .cuevik/config.json names it yet. Run /cuevik-start:init first."
+fi
+KIND="$(bash "$CODEHOST" kind 2>"$TMP/kind.err")" || stop "$(head -n 1 "$TMP/kind.err")"
+case "$KIND/$HOST" in
+  github/GitHub | azure-devops/"Azure Repos") ;;
+  *) stop "origin is on $HOST, but .cuevik/config.json says the code host is $KIND. Run /cuevik-start:init first." ;;
+esac
+if ! bash "$CODEHOST" auth >/dev/null 2>"$TMP/auth.err"; then
+  if [ "$KIND" = "github" ]; then stop "gh is not signed in. Run gh auth login, then re-run."; fi
+  stop "$(sed 's/^codehost.sh: //' "$TMP/auth.err" | head -n 1)"
+fi
+
+# ---- one PR query per branch, a few at a time ---------------------------------------------------
 
 Q=0
 add_query() { QBRANCH[$Q]="$1"; Q=$((Q + 1)); }
@@ -106,9 +134,7 @@ done
 q=0
 while [ "$q" -lt "$Q" ]; do
   (
-    gh pr list --head "${QBRANCH[$q]}" --base main --state all --limit 30 \
-      --json number,state,title,mergedAt,createdAt \
-      --jq '.[] | [.state, (.number | tostring), (.mergedAt // .createdAt), .title] | @tsv' \
+    bash "$CODEHOST" pr list --head "${QBRANCH[$q]}" --base main --state all --limit 30 \
       > "$TMP/$q.out" 2> "$TMP/$q.err" || : > "$TMP/$q.failed"
   ) &
   q=$((q + 1))
@@ -118,7 +144,7 @@ wait
 q=0
 while [ "$q" -lt "$Q" ]; do
   if [ -e "$TMP/$q.failed" ]; then
-    stop "Could not read pull requests for ${QBRANCH[$q]} from GitHub: $(head -n 1 "$TMP/$q.err" 2>/dev/null)"
+    stop "Could not read pull requests for ${QBRANCH[$q]} from $HOST: $(head -n 1 "$TMP/$q.err" 2>/dev/null)"
   fi
   q=$((q + 1))
 done
@@ -127,13 +153,13 @@ done
 # open one, else the newest closed one. Sets P_STATE (MERGED, OPEN, CLOSED or NONE), P_NUM, P_DATE,
 # P_TITLE and P_BRANCH.
 pick() {
-  local b q state num date title rank best_rank=0 best_date=""
+  local b q state num date oid head base title rank best_rank=0 best_date=""
   P_STATE="NONE"; P_NUM=""; P_DATE=""; P_TITLE=""; P_BRANCH=""
   for b in "$@"; do
     q=0
     while [ "$q" -lt "$Q" ]; do
       if [ "${QBRANCH[$q]}" = "$b" ]; then
-        while IFS=$'\t' read -r state num date title || [ -n "$state" ]; do
+        while IFS=$'\t' read -r state num date oid head base title || [ -n "$state" ]; do
           state="${state%$'\r'}"; title="${title%$'\r'}"
           case "$state" in MERGED) rank=3 ;; OPEN) rank=2 ;; CLOSED) rank=1 ;; *) continue ;; esac
           if [ "$rank" -gt "$best_rank" ] || { [ "$rank" -eq "$best_rank" ] && [[ "$date" > "$best_date" ]]; }; then
@@ -213,7 +239,7 @@ while [ "$i" -lt "$N" ]; do
   if [ "$P_STATE" = "MERGED" ] && [ "$fc" != "fail" ]; then
     state="merged"; cell="✓ merged"; detail="$label"
     if [ -n "$loc" ]; then detail="$detail; local branch left — /cuevik-start:cleanup"; fi
-    if [ -n "$rem" ]; then detail="$detail; branch left on GitHub"; fi
+    if [ -n "$rem" ]; then detail="$detail; branch left on $HOST"; fi
   elif [ "$P_STATE" = "MERGED" ]; then
     state="mismatch"; cell="⚠ mismatch"; detail="$label merged, but $what on origin/main"
   elif [ "$fc" = "pass" ]; then
@@ -223,9 +249,9 @@ while [ "$i" -lt "$N" ]; do
     state="open"; cell="⟳ PR open"; detail="$label — \"$P_TITLE\""
   elif [ -n "$loc$rem" ]; then
     state="branch"; cell="⊙ branch"
-    if [ -n "$loc" ] && [ -n "$rem" ]; then detail="local + GitHub"
+    if [ -n "$loc" ] && [ -n "$rem" ]; then detail="local + $HOST"
     elif [ -n "$loc" ]; then detail="local"
-    else detail="GitHub"; fi
+    else detail="$HOST"; fi
     if [ "$P_STATE" = "CLOSED" ]; then detail="$detail, closed PR #$P_NUM"; fi
   else
     state="none"; cell="— not started"; detail=""
@@ -251,7 +277,7 @@ while [ "$i" -lt "$N" ]; do
 done
 
 # ---- == report ----------------------------------------------------------------------------------
-REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null)"
+REPO="$(bash "$CODEHOST" repo full 2>/dev/null | tr -d '\r')"
 [ -n "$REPO" ] || REPO="$ORIGIN"
 BAR=""
 i=0

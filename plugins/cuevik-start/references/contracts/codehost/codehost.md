@@ -52,6 +52,10 @@ Repos pairs only with an Azure Boards tracker (tracker core).
 | `pr.view` | `pr view <n>` | `state base head_oid`, tab-separated |
 | `pr.body` | `pr body <n>` | the description |
 | `pr.create` | `pr create --base <b> --head <b> --title <t> --body-file <f> [--draft] [--work-item <id>]… [--delete-branch]` | the new PR's URL. `--work-item` (repeatable) links Azure Boards items on Azure Repos, and `--delete-branch` deletes the source branch when the PR completes; both are dropped on GitHub, where the body's `Fixes AB#<id>` line links an item and the repo's auto-delete setting removes the branch |
+| `pr.checks` | `pr checks <n>` | Azure Repos: one line per policy evaluated on the PR, tab-separated: `status name` (`status` is Azure's: `queued`, `running`, `approved`, `rejected`, `broken`, `notApplicable`). GitHub: exit 3 |
+| `pipeline.create` | `pipeline create --name <n> --yml-path <p> --branch <b>` | Azure Repos: the YAML pipeline `<n>` for this repo, reading `<p>` from `<b>`; reused when one has that name, else created without a first run. Prints its id. GitHub: exit 3 (00-bootstrap commits an Actions workflow) |
+| `policy.addBuild` | `policy add-build --name <n> --pipeline-id <id> --branch <b>` | Azure Repos: a required (blocking) build-validation policy named `<n>` on `<b>`, which goes stale as soon as `<b>` is updated; reused when one has that name. Prints its id. Needs *Edit policies*. GitHub: exit 3 (00-bootstrap adds a ruleset) |
+| `policy.removeBuild` | `policy remove-build --name <n> --branch <b>` | Azure Repos: deletes the build-validation policies named `<n>` on `<b>`; prints how many. Needs *Edit policies*. GitHub: exit 3 |
 | `branch.policy` | `branch-policy <branch>` | JSON, report only: `source`, `requiredReviewers`, `requiredChecks[]`, `linearHistory`, `allowForcePush` |
 
 `branch.policy` never changes a rule. On GitHub it reads the rules in force on the branch from the

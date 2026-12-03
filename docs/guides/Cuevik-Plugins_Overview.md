@@ -72,7 +72,7 @@ User stories in Azure DevOps Boards. Code in Azure Repos.
 
 - **All on GitHub.** The full setup documents the project in ten reviewed steps. Express does a lean version in one session for an MVP or spike, and the remaining steps can follow later.
 - **Stories in Azure DevOps Boards, code on GitHub.** The full setup or Express, as on GitHub, with the initiation items and the backlog filed in Azure Boards.
-- **All on Azure DevOps.** Adopt needs code to read, so the project starts with a first commit of its skeleton, and is then adopted from that code.
+- **All on Azure DevOps.** The full setup or Express too. `00-bootstrap` creates or connects the Azure Repos repo and sets up the same review-order check, run by Azure Pipelines.
 
 ## An existing project
 

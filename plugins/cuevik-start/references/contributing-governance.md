@@ -23,12 +23,14 @@ Layers written later, never here:
 - Every change reaches `main` through a pull request (PR) from its own branch, created from an
   up-to-date `main`.
 - A change is final only when its PR is merged to `main`. Branch content is a draft.
-- GitHub deletes a PR's branch when the PR merges (the repo's auto-delete head branches setting).
-- `main` is protected by the `cuevik-init-main` ruleset: changes arrive only through PRs, and
-  direct push, deletion and force-push are blocked. During initiation it also requires each PR to
-  be up to date with `main` and to pass the `init-order` check, which gates `init/*` branches
-  only. Once initiation is complete, `/cuevik-start:cleanup` offers to drop those two
-  requirements; the ruleset on GitHub shows which apply now.
+- A PR's branch is deleted when the PR merges (on GitHub the repo's auto-delete head branches
+  setting; on Azure Repos each PR is created to delete its source branch when it completes).
+- `main` is protected, on GitHub by the `cuevik-init-main` ruleset and on Azure Repos by the
+  required `init-order` build-validation policy: changes arrive only through PRs, and direct push,
+  deletion and force-push are blocked. During initiation each PR must also be up to date with
+  `main` and pass the `init-order` check, which gates `init/*` branches only. Once initiation is
+  complete, `/cuevik-start:cleanup` offers to relax the up-to-date requirement; the branch's rules
+  on the code host show which apply now.
 
 ## Commit convention
 
@@ -66,17 +68,18 @@ Project initiation runs as ten `/cuevik-start` steps, one session and one PR per
 - A step may **start** while the previous step's PR is still open — you can work one step ahead of
   the review queue. You may not start more than one step ahead: every step before the previous one
   must already be merged.
-- Merge order is enforced by the repo's `main` ruleset and the `init-order` status check: a step's
-  PR cannot merge until the previous step's PR has merged. The ruleset also requires each branch to
-  be up to date with `main` before merging.
+- Merge order is enforced on `main` by the `init-order` check (a GitHub ruleset and workflow, or an
+  Azure Repos branch policy and pipeline): a step's PR cannot merge until the previous step's PR
+  has merged. Each branch must also be up to date with `main` before merging (on Azure Repos the
+  check's run goes stale when `main` moves, and runs again).
 - Block and regenerate: if an upstream document changes on `main` after you branched (for example
   the previous step's PR was revised in review), regenerate this step against the new version
   before merging it. The up-to-date requirement surfaces the change; regenerating is your call.
 
 ### Self-review gate
 
-Initiation is solo and process-enforced: GitHub does not let an author approve their own PR, so
-this checklist is the approval. Complete it in the PR before merging any `init/*` PR:
+Initiation is solo and process-enforced: no second reviewer is required (on GitHub an author cannot
+approve their own PR), so this checklist is the approval. Complete it in the PR before merging any `init/*` PR:
 
 - [ ] At least a few hours, ideally a full day, have passed since writing the document
       (fresh-eyes pass).
@@ -106,8 +109,8 @@ branch `init/express`, which writes `CONTRIBUTING.md`, `.cuevik/`, `.markdownlin
 
 ### Self-review gate
 
-Initiation is solo and process-enforced: GitHub does not let an author approve their own PR, so
-this checklist is the approval. Complete it in the PR before merging any `init/*` PR:
+Initiation is solo and process-enforced: no second reviewer is required (on GitHub an author cannot
+approve their own PR), so this checklist is the approval. Complete it in the PR before merging any `init/*` PR:
 
 - [ ] At least a few hours, ideally a full day, have passed since writing the document
       (fresh-eyes pass).
