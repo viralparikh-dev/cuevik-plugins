@@ -1,6 +1,6 @@
 # Cuevik Plugins — Walkthrough
 
-**Plugins:** cuevik-start 0.11.1, cuevik-ship 0.15.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.11.2, cuevik-ship 0.16.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.
 
@@ -73,7 +73,7 @@ Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init
 | Ship starts at | `04-plan-intent #123`. A new idea: `01-brainstorm` on a fresh project; on an adopted one, file it as a story issue first | `04-plan-intent AB#123` | `04-plan-intent AB#123` |
 | Story closes by | `Closes #123` in the code PR | `Fixes AB#123` in the code PR, when the Azure Boards app for GitHub is connected to the repo | The code PR's linked work item, when the PR completes with *Complete associated work items* ticked |
 
-- **Azure Boards is read-only.** The plugins read stories and never write to them: no new work items, no state changes, no comments. Stories are written in Azure Boards by people. Each step lists what it would have written under `Not written to Azure Boards:`.
+- **Azure Boards gets the same writes as GitHub issues.** Labels become tags, comments become discussion comments, and text is written as Markdown. The References block is not written into a work item yet; each step shows it in its report and PR.
 - **Adopted projects have no PRD.** `adopt` treats the stories in the tracker as the requirements and never writes `docs/PRD.md`. So on an adopted project, in any setup, ship starts at `04-plan-intent`: `01`, `02` and `03`, which work on the PRD, stop and say so.
 - **Agile process.** Azure Boards support is built for the Agile process, including an inherited copy of it. Renamed work item types, states and fields go in the project's own settings (see [Step 1: init](#4-step-1-init)).
 - **Not supported:** GitHub issues with code on Azure Repos. `init` says so and asks again.
@@ -544,7 +544,7 @@ Takes one story from idea to a merged code PR. Run it in a project set up by `in
 - **Merged means final.** Each step checks that the previous step's PR is merged before it does anything. Unlike `cuevik-start`, an open PR does not count.
 - **References.** The issue description carries a `## References` section between `<!-- cuevik-ship:references -->` markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.
 - **Labels only.** `idea`, `epic`, `story` and `priority:*`. GitHub issue types are not used, because user-owned repos do not have them.
-- **Azure Boards stories.** With stories in Azure Boards, `01`, `02` and `03` stop, and work starts at `04-plan-intent AB#<n>`. Nothing is written back: labels, comments and the References block are shown in each step's report instead. PR text uses `AB#<n>` where GitHub uses `#<n>`.
+- **Azure Boards stories.** With stories in Azure Boards, `01`, `02` and `03` stop, and work starts at `04-plan-intent AB#<n>`. Labels go on as tags and comments as discussion comments; the References block is shown in each step's report instead. PR text uses `AB#<n>` where GitHub uses `#<n>`.
 - **Adopted projects.** On a project set up by `adopt` there is no `docs/PRD.md`: the stories are the requirements. `01`, `02` and `03` stop, and work starts at `04-plan-intent #<n>` (or `AB#<n>`). `04` writes a problem statement, since there is no `PRD-NNN` to slice. `04` and `05` say once which documents the project lacks (`PRD.md`, and `AI-TOOL-GUIDE.md` or `TEST-STRATEGY.md` unless the team added them) and carry on without them.
 
 ### init
@@ -884,7 +884,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 
 ## 16. Known limits
 
-- **Azure Boards is read-only.** Nothing is written back: no new work items, state changes, comments or links. The story moves only through the code PR.
+- **Azure Boards writes are new.** They follow the GitHub ones (tags for labels, discussion comments, Markdown text) and are tested only against a stand-in for the Azure CLI. Text that a person wrote in HTML is never rewritten.
 - **Agile only on Azure DevOps.** Scrum and CMMI are not supported yet.
 - **Not yet run against a real Azure DevOps organisation.** The Azure Boards and Azure Repos support is tested with a stand-in for the Azure CLI. Expect fixes after first use.
 - **Built, not yet run live:** `cuevik-start` steps `03` to `09`, `cleanup`, `express`, `adopt`, `init` and `migrate`, and every `cuevik-ship`, `cuevik-docs` and `cuevik-deck` command. Only `00` to `02` and `status` have run end to end on a real repo.
@@ -899,6 +899,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 
 | Version | Date | Change |
 |---|---|---|
+| 0.16.0 | 2026-12-03 | `cuevik-ship` 0.16.0 and `cuevik-start` 0.11.2: Azure Boards is no longer read-only. The tracker contract creates, edits, tags, comments on, closes and links work items, writing text as Markdown, with the acceptance criteria in their own field. `04` to `07` now put their labels (as tags) and 07's deviation comment on the work item. The code host contract can check, create and set the default branch of an Azure Repos repo, and link several work items to one PR. |
 | 0.15.2 | 2026-12-02 | `cuevik-ship` 0.15.2: `04-plan-intent` resumed on a bug, a refactor or a split story (its `.../issue` branch made by `04` itself) no longer stops asking for an `Epic:` line or `story` label. The gate now takes a merged `01-brainstorm` PR, not the issue branch, as the sign that a story came through `03` |
 | 0.15.1 | 2026-12-02 | `cuevik-ship` 0.15.1: on a GitHub project set up by `adopt`, whose stories carry no `story` label, `init` lists the open issues not labelled `epic` and suggests `04-plan-intent` for the first, instead of reporting no stories. `cuevik-start` 0.11.1: the tracker contract it ships says `list` may leave out `--label` on GitHub when `--search` is given |
 | 0.15.0 | 2026-12-01 | `cuevik-ship` 0.15.0: on a project set up by `adopt`, which has no `docs/PRD.md`, `01`, `02` and `03` stop and point to `04-plan-intent #<n>` (a new idea is filed as a story issue first), and `init` suggests that path. `04` gates an adopted story without an `Epic:` line or `story` label, takes an `idea` issue and removes its label, and always writes a problem statement; `04` and `05` say once which documents the project lacks and carry on without them. `01` on a new idea and `03` on IDs now stop on Azure Boards too, as the gate already did for an issue number |

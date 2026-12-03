@@ -33,8 +33,8 @@ behind it.
 
 ### An Azure Boards tracker
 
-`tracker.kind` `azure-devops` in the config (the gate prints it as `tracker:`) makes the tracker
-read-only. What changes:
+`tracker.kind` `azure-devops` in the config (the gate prints it as `tracker:`) puts the work items
+in Azure Boards. What changes:
 
 - **Entry:** `04-plan-intent AB#<n>` on a story or bug the team already wrote. 01, 02 and 03 stop;
   a free description in 04 stops too: `File it in Azure Boards first, then run
@@ -42,10 +42,11 @@ read-only. What changes:
 - **PR text:** `AB#<n>` for `#<n>`, and `Fixes AB#<n>` on the code PR (`process.md`). It links and
   closes the story only when the repo is connected to Azure Boards (the Azure Boards app for
   GitHub); without the connection it is plain text. Say so once in 07's report.
-- **Writes:** every `tracker.sh` write exits 3. Skip it and list it in the step's report under
-  `Not written to Azure Boards:` (the `shaping` and `decision-needed` labels, 07's deviation
-  comment). Never stop for it.
-- **References block:** shown, never written (`references-block.md`).
+- **Writes:** `tracker.sh` writes to Azure Boards (tracker core, Writing to Azure Boards): a
+  label is a tag (the `shaping` and `decision-needed` labels; tags need no create, so skip the
+  `gh label create`), and a comment is a discussion comment (07's deviation comment). A write that
+  fails is reported in the step's report, as on GitHub.
+- **References block:** shown, not written yet (`references-block.md`).
 - **The board:** GitHub Projects holds GitHub issues, not work items: make no board call.
 - **Code on Azure Repos** (`codeHost.kind` `azure-devops`, only with an Azure Boards tracker): 07
   opens the code PR with `codehost.sh pr create … --work-item <n>`, which links the story; it moves

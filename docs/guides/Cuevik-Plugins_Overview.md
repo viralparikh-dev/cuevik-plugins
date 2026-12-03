@@ -46,7 +46,7 @@ Each story moves through intent, design, plan and code, each a small PR linked t
 
 ![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
 
-Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are written by people; the plugins add only tags and comments, and the finished code closes them.
 
 ## Who it is for
 

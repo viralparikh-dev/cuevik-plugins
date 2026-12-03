@@ -116,7 +116,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.11.1, cuevik-ship 0.15.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
+</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.11.2, cuevik-ship 0.16.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
 
 
 <nav class="toc"><div class="ttl">Contents</div><ul>
@@ -505,7 +505,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </tbody>
 </table></div>
 <ul>
-<li><strong>Azure Boards is read-only.</strong> The plugins read stories and never write to them: no new work items, no state changes, no comments. Stories are written in Azure Boards by people. Each step lists what it would have written under <code>Not written to Azure Boards:</code>.</li>
+<li><strong>Azure Boards gets the same writes as GitHub issues.</strong> Labels become tags, comments become discussion comments, and text is written as Markdown. The References block is not written into a work item yet; each step shows it in its report and PR.</li>
 <li><strong>Adopted projects have no PRD.</strong> <code>adopt</code> treats the stories in the tracker as the requirements and never writes <code>docs/PRD.md</code>. So on an adopted project, in any setup, ship starts at <code>04-plan-intent</code>: <code>01</code>, <code>02</code> and <code>03</code>, which work on the PRD, stop and say so.</li>
 <li><strong>Agile process.</strong> Azure Boards support is built for the Agile process, including an inherited copy of it. Renamed work item types, states and fields go in the project's own settings (see <a href="#4-step-1-init">Step 1: init</a>).</li>
 <li><strong>Not supported:</strong> GitHub issues with code on Azure Repos. <code>init</code> says so and asks again.</li>
@@ -897,7 +897,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Merged means final.</strong> Each step checks that the previous step's PR is merged before it does anything. Unlike <code>cuevik-start</code>, an open PR does not count.</li>
 <li><strong>References.</strong> The issue description carries a <code>## References</code> section between <code>&lt;!-- cuevik-ship:references --&gt;</code> markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.</li>
 <li><strong>Labels only.</strong> <code>idea</code>, <code>epic</code>, <code>story</code> and <code>priority:*</code>. GitHub issue types are not used, because user-owned repos do not have them.</li>
-<li><strong>Azure Boards stories.</strong> With stories in Azure Boards, <code>01</code>, <code>02</code> and <code>03</code> stop, and work starts at <code>04-plan-intent AB#&lt;n&gt;</code>. Nothing is written back: labels, comments and the References block are shown in each step's report instead. PR text uses <code>AB#&lt;n&gt;</code> where GitHub uses <code>#&lt;n&gt;</code>.</li>
+<li><strong>Azure Boards stories.</strong> With stories in Azure Boards, <code>01</code>, <code>02</code> and <code>03</code> stop, and work starts at <code>04-plan-intent AB#&lt;n&gt;</code>. Labels go on as tags and comments as discussion comments; the References block is shown in each step's report instead. PR text uses <code>AB#&lt;n&gt;</code> where GitHub uses <code>#&lt;n&gt;</code>.</li>
 <li><strong>Adopted projects.</strong> On a project set up by <code>adopt</code> there is no <code>docs/PRD.md</code>: the stories are the requirements. <code>01</code>, <code>02</code> and <code>03</code> stop, and work starts at <code>04-plan-intent #&lt;n&gt;</code> (or <code>AB#&lt;n&gt;</code>). <code>04</code> writes a problem statement, since there is no <code>PRD-NNN</code> to slice. <code>04</code> and <code>05</code> say once which documents the project lacks (<code>PRD.md</code>, and <code>AI-TOOL-GUIDE.md</code> or <code>TEST-STRATEGY.md</code> unless the team added them) and carry on without them.</li>
 </ul>
 <div class="keep k3"><h3 id="init_1">init</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only; the worktree root in your git config on your yes)  ·  <strong>You:</strong> Run the command it suggests</p></div>
@@ -1569,7 +1569,7 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <hr/>
 <h2 id="16-known-limits"><span class="num">16</span>Known limits</h2>
 <ul>
-<li><strong>Azure Boards is read-only.</strong> Nothing is written back: no new work items, state changes, comments or links. The story moves only through the code PR.</li>
+<li><strong>Azure Boards writes are new.</strong> They follow the GitHub ones (tags for labels, discussion comments, Markdown text) and are tested only against a stand-in for the Azure CLI. Text that a person wrote in HTML is never rewritten.</li>
 <li><strong>Agile only on Azure DevOps.</strong> Scrum and CMMI are not supported yet.</li>
 <li><strong>Not yet run against a real Azure DevOps organisation.</strong> The Azure Boards and Azure Repos support is tested with a stand-in for the Azure CLI. Expect fixes after first use.</li>
 <li><strong>Built, not yet run live:</strong> <code>cuevik-start</code> steps <code>03</code> to <code>09</code>, <code>cleanup</code>, <code>express</code>, <code>adopt</code>, <code>init</code> and <code>migrate</code>, and every <code>cuevik-ship</code>, <code>cuevik-docs</code> and <code>cuevik-deck</code> command. Only <code>00</code> to <code>02</code> and <code>status</code> have run end to end on a real repo.</li>
@@ -1589,6 +1589,11 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 </tr>
 </thead>
 <tbody>
+<tr>
+<td class="nw">0.16.0</td>
+<td class="nw">2026-12-03</td>
+<td><code>cuevik-ship</code> 0.16.0 and <code>cuevik-start</code> 0.11.2: Azure Boards is no longer read-only. The tracker contract creates, edits, tags, comments on, closes and links work items, writing text as Markdown, with the acceptance criteria in their own field. <code>04</code> to <code>07</code> now put their labels (as tags) and 07's deviation comment on the work item. The code host contract can check, create and set the default branch of an Azure Repos repo, and link several work items to one PR.</td>
+</tr>
 <tr>
 <td class="nw">0.15.2</td>
 <td class="nw">2026-12-02</td>

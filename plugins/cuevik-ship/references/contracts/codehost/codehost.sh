@@ -14,9 +14,13 @@
 #                                            IFS, so an empty field would shift the ones after it.
 #   pr view <n>                              state, base and head_oid, tab-separated
 #   pr body <n>                              the PR's description
-#   pr create --base <b> --head <b> --title <t> --body-file <f> [--draft] [--work-item <id>]
-#                                            prints the new PR's URL; --work-item links an Azure
-#                                            Boards item (Azure Repos only; ignored on GitHub)
+#   repo view                                JSON: exists, empty, defaultBranch, url
+#   repo create                              Azure Repos: create codeHost.repository; prints its git URL
+#   repo default-branch <b>                  Azure Repos: make <b> the default branch
+#   pr create --base <b> --head <b> --title <t> --body-file <f> [--draft] [--work-item <id>]...
+#             [--delete-branch]              prints the new PR's URL; --work-item (repeatable) links
+#                                            Azure Boards items and --delete-branch deletes the source
+#                                            branch on completion (Azure Repos only; ignored on GitHub)
 #   branch-policy <branch>                   what protects <branch>, as JSON (report only):
 #                                            source, requiredReviewers, requiredChecks[],
 #                                            linearHistory, allowForcePush
@@ -65,6 +69,8 @@ if [ "$KIND" = "azure-devops" ]; then
     || { printf 'codehost.sh: codeHost.organization, codeHost.project and codeHost.repository are required for azure-devops.\n' >&2; exit 1; }
   command -v az >/dev/null 2>&1 || { printf 'codehost.sh: the Azure CLI (az) is not installed. Install it, then: az extension add --name azure-devops\n' >&2; exit 1; }
   AT=(--org "$ORG" --project "$PROJECT" --output json)
+  ERR="$(mktemp 2>/dev/null || mktemp -t cuevik)" || exit 1
+  trap 'rm -f "$ERR"' EXIT
   enc() { jq -rn --arg v "$1" '$v | @uri'; }
   BASE_URL="$ORG/$(enc "$PROJECT")/_git/$(enc "$REPO")"
   # One PR, as pr list prints it. Azure Repos states: active, completed (merged), abandoned.
@@ -79,8 +85,31 @@ if [ "$KIND" = "azure-devops" ]; then
       [ -n "${AZURE_DEVOPS_EXT_PAT:-}" ] || az account show >/dev/null 2>&1 \
         || { printf 'codehost.sh: az is not signed in. Run az login (or set AZURE_DEVOPS_EXT_PAT), then re-run.\n' >&2; exit 1; } ;;
     repo)
-      [ "$#" -eq 1 ] || usage
-      case "$1" in name) printf '%s\n' "$REPO" ;; full) printf '%s/%s\n' "$PROJECT" "$REPO" ;; *) usage ;; esac ;;
+      [ "$#" -ge 1 ] || usage
+      case "$1" in
+        name) [ "$#" -eq 1 ] || usage; printf '%s\n' "$REPO" ;;
+        full) [ "$#" -eq 1 ] || usage; printf '%s/%s\n' "$PROJECT" "$REPO" ;;
+        view)
+          [ "$#" -eq 1 ] || usage
+          # A missing repo is an answer ({"exists": false}), not a failure; any other error is.
+          if out="$(az repos show --repository "$REPO" "${AT[@]}" 2>"$ERR")"; then
+            printf '%s' "$out" | jq -c '{exists: true, empty: ((.size // 0) == 0 and .defaultBranch == null),
+              defaultBranch: (.defaultBranch // "" | sub("^refs/heads/"; "") | if . == "" then null else . end),
+              url: .remoteUrl}'
+          elif grep -qiE 'TF401019|does not exist|could not be found' "$ERR"; then
+            printf '{"exists":false,"empty":null,"defaultBranch":null,"url":null}\n'
+          else
+            cat "$ERR" >&2; exit 1
+          fi ;;
+        create)
+          [ "$#" -eq 1 ] || usage
+          out="$(az repos create --name "$REPO" "${AT[@]}")" || exit 1
+          printf '%s' "$out" | jq -r .remoteUrl ;;
+        default-branch)
+          [ "$#" -eq 2 ] || usage
+          az repos update --repository "$REPO" --default-branch "$2" "${AT[@]}" >/dev/null ;;
+        *) usage ;;
+      esac ;;
     permalink)
       [ "$#" -eq 2 ] || usage
       printf '%s?path=/%s&version=GC%s\n' "$BASE_URL" "$(enc "$2" | sed 's/%2F/\//g')" "$1" ;;
@@ -112,20 +141,22 @@ if [ "$KIND" = "azure-devops" ]; then
           out="$(az repos pr show --id "$1" --org "$ORG" --output json)" || exit 1
           printf '%s' "$out" | jq -r '.description // ""' ;;
         create)
-          BASE=""; HEAD=""; TITLE=""; BODY=""; DRAFT="false"; WI=""
+          BASE=""; HEAD=""; TITLE=""; BODY=""; DRAFT="false"; DEL=""; WI=()
           while [ "$#" -gt 0 ]; do
             case "$1" in
               --draft) DRAFT="true"; shift; continue ;;
+              --delete-branch) DEL="true"; shift; continue ;;
               --base | --head | --title | --body-file | --work-item) [ "$#" -ge 2 ] || usage ;;
               *) usage ;;
             esac
-            case "$1" in --base) BASE="$2" ;; --head) HEAD="$2" ;; --title) TITLE="$2" ;; --body-file) BODY="$2" ;; --work-item) WI="${2##*#}" ;; esac
+            case "$1" in --base) BASE="$2" ;; --head) HEAD="$2" ;; --title) TITLE="$2" ;; --body-file) BODY="$2" ;; --work-item) WI+=("${2##*#}") ;; esac
             shift 2
           done
           { [ -n "$BASE" ] && [ -n "$HEAD" ] && [ -n "$TITLE" ] && [ -r "$BODY" ]; } || usage
           A=(--repository "$REPO" --source-branch "$HEAD" --target-branch "$BASE" --title "$TITLE"
              --description "$(cat "$BODY")" --draft "$DRAFT")
-          [ -z "$WI" ] || A+=(--work-items "$WI")
+          [ "${#WI[@]}" -eq 0 ] || A+=(--work-items "${WI[@]}")
+          [ -z "$DEL" ] || A+=(--delete-source-branch true)
           out="$(az repos pr create "${A[@]}" "${AT[@]}")" || exit 1
           printf '%s/pullrequest/%s\n' "$BASE_URL" "$(printf '%s' "$out" | jq -r .pullRequestId)" ;;
         *) usage ;;
@@ -150,10 +181,16 @@ fi
 case "$OP" in
   auth) [ "$#" -eq 0 ] || usage; exec gh auth status ;;
   repo)
-    [ "$#" -eq 1 ] || usage
+    [ "$#" -ge 1 ] || usage
     case "$1" in
-      name) exec gh repo view --json name --jq .name ;;
-      full) exec gh repo view --json nameWithOwner --jq .nameWithOwner ;;
+      name) [ "$#" -eq 1 ] || usage; exec gh repo view --json name --jq .name ;;
+      full) [ "$#" -eq 1 ] || usage; exec gh repo view --json nameWithOwner --jq .nameWithOwner ;;
+      view)
+        [ "$#" -eq 1 ] || usage
+        exec gh repo view --json isEmpty,defaultBranchRef,url --jq '{exists: true, empty: .isEmpty,
+          defaultBranch: (.defaultBranchRef.name // null | if . == "" then null else . end), url}' ;;
+      create | default-branch)   # GitHub: 00-bootstrap §B runs gh repo create itself (it needs --source --push)
+        printf 'codehost.sh: repo %s is for Azure Repos; on GitHub 00-bootstrap creates the repo with gh.\n' "$1" >&2; exit 3 ;;
       *) usage ;;
     esac ;;
   permalink)
@@ -170,9 +207,10 @@ case "$OP" in
       view) [ "$#" -eq 1 ] || usage; number "$1"; exec gh pr view "$1" --json state,baseRefName,headRefOid --jq '[.state, .baseRefName, .headRefOid] | map(if . == null or . == "" then "-" else . end) | @tsv' ;;
       body) [ "$#" -eq 1 ] || usage; number "$1"; exec gh pr view "$1" --json body --jq '.body' ;;
       create)
-        # --work-item is for Azure Repos: on GitHub the PR body's Closes / Fixes line links the item.
+        # --work-item and --delete-branch are for Azure Repos: on GitHub the PR body's Closes / Fixes
+        # line links the item, and the repo's auto-delete setting removes the head branch.
         A=(); while [ "$#" -gt 0 ]; do
-          case "$1" in --work-item) [ "$#" -ge 2 ] || usage; shift 2 ;; *) A+=("$1"); shift ;; esac
+          case "$1" in --work-item) [ "$#" -ge 2 ] || usage; shift 2 ;; --delete-branch) shift ;; *) A+=("$1"); shift ;; esac
         done
         exec gh pr create "${A[@]}" ;;
       *) usage ;;

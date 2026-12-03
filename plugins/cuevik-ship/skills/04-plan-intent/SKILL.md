@@ -48,8 +48,8 @@ Run the gate (`gate.md`): `ship-state.sh <n> 04-plan-intent` for an issue number
 | **C. Free description** | text, not a number | none | as B, once the issue exists |
 
 - **Azure Boards** (the gate's `tracker: azure-devops`): path B, or A on a re-run. Path C stops:
-  `File it in Azure Boards first, then run /cuevik-ship:04-plan-intent AB#<id>.` Labels and the
-  issue filing below are skipped and reported (`config.md`).
+  `File it in Azure Boards first, then run /cuevik-ship:04-plan-intent AB#<id>.` Labels are
+  tags there (`config.md`).
 - An `idea` issue (the script's gate stops it; on a `flat` repo too): it has not been through 02
   and 03. An `epic`, or a closed issue: the gate stops those as well.
 - **An adopted repo** (the gate's `origin: adopted`): 02 and 03 never run there, so an `idea`
