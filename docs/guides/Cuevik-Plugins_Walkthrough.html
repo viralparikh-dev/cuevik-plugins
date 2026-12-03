@@ -398,7 +398,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <tr>
 <td class="nw">4. Ship</td>
 <td class="nw">Developer</td>
-<td><code>01-brainstorm</code> for a new idea (GitHub issues, not adopted), or <code>04-plan-intent</code> for an existing story</td>
+<td><code>01-brainstorm</code> for a new idea (fresh project, not adopted), or <code>04-plan-intent</code> for an existing story</td>
 <td>Once per story</td>
 </tr>
 </tbody>
@@ -789,7 +789,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <tr>
 <td><code>01-brainstorm "&lt;idea&gt;"</code></td>
 <td>Explore the idea, then approve or reject it</td>
-<td>A GitHub issue labelled <code>idea</code>, checked for duplicates first, and the brainstorm notes</td>
+<td>The idea filed as a story (a GitHub issue labelled <code>idea</code>, or an Azure Boards User Story tagged <code>idea</code>), checked for duplicates first, and the brainstorm notes</td>
 </tr>
 <tr>
 <td class="nw"><code>02-audit-prd</code></td>
@@ -803,7 +803,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </tr>
 </tbody>
 </table></div>
-<p>Then carry on at <code>04-plan-intent #123</code>, as above.</p>
+<p>Then carry on at <code>04-plan-intent #123</code> (or <code>AB#123</code>), as above.</p>
 <div class="keep k3"><h3 id="where-the-work-goes">Where the work goes</h3><ul>
 <li><strong>The story's own working files</strong> (<code>intent.md</code>, <code>spec.md</code>, <code>plan.md</code>, the brainstorm notes) live under <code>docs/ship/&lt;n&gt;-&lt;slug&gt;/</code> on the story's own branch. They never reach <code>main</code>, so <code>main</code> holds only code and the project's documents.</li>
 <li><strong>Steps 01, 04, 05 and 06</strong> open their PRs into the story's branch. <strong>Steps 02 and 07</strong> open their PRs to <code>main</code>.</li>
@@ -965,7 +965,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Suggests</strong> one command: merge the waiting PR, resume an issue at its next step, check stories with <code>ready</code>, start the next story with <code>04-plan-intent</code>, or brainstorm a new idea (on an adopted project: file it as a story issue first).</li>
 </ul>
 <p>It creates no branch, worktree, issue or PR, and changes nothing in the tracker.</p>
-<div class="keep k3"><h3 id="01-brainstorm">01-brainstorm</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/01-brainstorm</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> GitHub issue and brainstorming folder  ·  <strong>You:</strong> Approve or reject, then merge</p></div>
+<div class="keep k3"><h3 id="01-brainstorm">01-brainstorm</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/01-brainstorm</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> Idea story (GitHub issue or Azure Boards work item) and brainstorming folder  ·  <strong>You:</strong> Approve or reject, then merge</p></div>
 
 <p>Takes an idea or an existing issue number. Not on an adopted project: there it stops and points to <code>04-plan-intent</code>.</p>
 <ul>
@@ -1323,7 +1323,7 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <td><code class="wrap">/<wbr/>cuevik-ship:01-brainstorm</code></td>
 <td><code class="wrap">ship/<wbr/>&lt;n&gt;-&lt;slug&gt;/<wbr/>01-brainstorm</code></td>
 <td><code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code></td>
-<td>GitHub issue and brainstorming folder</td>
+<td>Idea story (GitHub issue or Azure Boards work item) and brainstorming folder</td>
 <td>Approve or reject, then merge</td>
 </tr>
 <tr>
