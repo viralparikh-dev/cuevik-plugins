@@ -91,9 +91,6 @@ td code.wrap{white-space:normal;overflow-wrap:anywhere}
 .tbl.wide th,.tbl.wide td{padding-left:5px;padding-right:5px}  /* dense 5-column command tables: tighter sides to fit the portrait page box (vertical padding left to each page) */
 tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:600}
 
-.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:var(--text-xs);font-weight:600;border:1px solid var(--border);white-space:nowrap}
-.tag.available{background:var(--info-muted);border-color:var(--info-border);color:var(--info)}
-.tag.planned{background:var(--card);border-style:dashed;border-color:var(--muted-foreground);color:var(--muted-foreground)}
 .facts{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 12px;font-size:var(--text-sm);line-height:var(--leading-snug)}
 
 /* overview cards */
@@ -116,20 +113,11 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-child,td:last-child{width:88px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Overview</div><h1 id="cuevik-plugins-overview">Cuevik Plugins — Overview</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to merged code. Claude drafts each document and change, and a person approves it before it counts.</p></header>
+table{table-layout:fixed} th:first-child,td:first-child{width:285px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Overview</div><h1 id="cuevik-plugins-overview">Cuevik Plugins — Overview</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to merged code. Claude drafts each document and change, and a person approves it before it counts.</p></header>
 
 
 <hr/>
 <div class="keep k2"><h2 id="what-you-get">What you get</h2><div class="cards two"><div class="card-box"><div class="keep k3"><h3 id="cuevik-start">Cuevik Start</h3><p>Set a project up once. One command asks where your user stories and code live, then runs the right setup: ten guided steps or a lean version for a new project, or one step that takes an existing project on and documents it from its code.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-ship">Cuevik Ship</h3><p>Deliver one user story at a time, from idea or existing story to reviewed code: intent, design, plan and build, each approved before the next starts.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-docs">Cuevik Docs</h3><p>Keep the documents that define the project honest: audit them for gaps, contradictions and repeats, and change any of them through the same review.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-deck">Cuevik Deck</h3><p>Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.</p></div></div></div></div>
-
-
-
-
-
-
-
-
-<div class="keep k2"><h2 id="how-it-helps-your-team">How it helps your team</h2><div class="cards two"><div class="card-box"><div class="keep k3"><h3 id="decisions-before-code">Decisions before code</h3><p>An AI assistant writes code from whatever it is given. Here setup writes down and approves the decisions first: the product concept, and the requirements, architecture and tech stack that its lane covers. Every later step reads them, so the code follows decisions the team signed off.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="a-person-approves-every-change">A person approves every change</h3><p>Claude drafts. Nothing is filed, committed or pushed without an explicit yes, and every document and code change lands through a reviewed PR. The code PR also gets a mandatory code review before it goes up.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="one-rulebook-for-every-ai-assistant">One rulebook for every AI assistant</h3><p>The full setup writes the project's AI coding rules once, plus the instruction file each assistant the team uses reads, so every assistant works to the same conventions, tests and boundaries.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="a-story-you-can-trace-to-its-code">A story you can trace to its code</h3><p>Each story moves through intent, design, plan and code, each a small PR linked to the story, and the code PR closes it. The project's documents stay true through audits and reviewed updates.</p></div></div></div></div>
 
 
 
@@ -162,7 +150,7 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 <rect fill="#0c385a" height="16" rx="8" width="88" x="324" y="10"></rect>
 <text class="f-t f-p" text-anchor="middle" x="368.0" y="21.5">CUEVIK START</text>
 <text class="f-t f-h" x="324" y="42">2 · Set up</text>
-<text class="f-t f-s" x="324" y="59">Ten steps, Express</text>
+<text class="f-t f-s" x="324" y="59">Full setup, Express</text>
 <text class="f-t f-s" x="324" y="74">or adopt: writes the</text>
 <text class="f-t f-s" x="324" y="89">project's documents</text>
 <text class="f-t f-n" x="324" y="136">Once per project</text>
@@ -191,10 +179,10 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 <text class="f-t f-s" x="324" y="201">Once set up: <tspan class="f-m">audit</tspan> the documents, <tspan class="f-m">update</tspan> one through a reviewed PR</text>
 </svg></figure></div>
 
-<p>Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are written by people; the plugins add only tags and comments, and the finished code closes them.</p>
+<p>Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.</p>
 <div class="keep k2"><h2 id="who-it-is-for">Who it is for</h2><p>Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.</p></div>
 
-<div class="keep k2"><h2 id="the-three-setups">The three setups</h2><div class="cards"><div class="card-box"><div class="keep k3"><h3 id="all-on-github">All on GitHub</h3><p>User stories in GitHub issues, with an optional project board. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="azure-boards-and-github">Azure Boards and GitHub</h3><p>User stories in Azure DevOps Boards. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="all-on-azure-devops">All on Azure DevOps</h3><p>User stories in Azure DevOps Boards. Code in Azure Repos.</p></div></div></div></div>
+<div class="keep k2"><h2 id="the-three-setups">The three setups</h2><div class="cards"><div class="card-box"><div class="keep k3"><h3 id="all-on-github">All on GitHub</h3><p>User stories in GitHub issues, with an optional project board. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="all-on-azure-devops">All on Azure DevOps</h3><p>User stories in Azure DevOps Boards. Code in Azure Repos.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="azure-boards-and-github-repo">Azure Boards and GitHub Repo</h3><p>User stories in Azure DevOps Boards. Code on GitHub.</p></div></div></div></div>
 
 
 
@@ -233,7 +221,7 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 <text class="f-t f-s" x="207" y="239">the backlog</text>
 <rect fill="#e7ebf0" height="124" rx="10" stroke="#0c385a" stroke-width="1.4" width="370" x="390" y="142"></rect>
 <text class="f-t f-h" x="402" y="162">2 · First commit, then adopt</text>
-<text class="f-t f-s" x="402" y="179">The ten steps and Express are GitHub only, so:</text>
+<text class="f-t f-s" x="402" y="179">The full setup and Express are GitHub only, so:</text>
 <text class="f-t f-s" x="402" y="194">push a first commit with the project skeleton,</text>
 <text class="f-t f-s" x="402" y="209">then run <tspan class="f-m">init</tspan> again. It runs <tspan class="f-m">adopt</tspan>, which drafts</text>
 <text class="f-t f-s" x="402" y="224">the product, architecture and tech stack</text>
@@ -268,8 +256,8 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 
 <ul>
 <li><strong>All on GitHub.</strong> The full setup documents the project in ten reviewed steps. Express does a lean version in one session for an MVP or spike, and the remaining steps can follow later.</li>
-<li><strong>Stories in Azure DevOps Boards, code on GitHub.</strong> The full setup or Express, as on GitHub, with the initiation items and the backlog filed in Azure Boards.</li>
 <li><strong>All on Azure DevOps.</strong> The full setup or Express too. <code>00-bootstrap</code> creates or connects the Azure Repos repo and sets up the same review-order check, run by Azure Pipelines.</li>
+<li><strong>Azure DevOps Boards with code on GitHub.</strong> The full setup or Express, as on GitHub, with the initiation items and the backlog filed in Azure Boards.</li>
 </ul>
 <div class="keep k2"><h2 id="an-existing-project">An existing project</h2><figure class="fig"><svg aria-label="Existing project: init reads what is there; adopt, migrate or carry on; then ready and ship" height="504" role="img" viewbox="-2 -2 764 504" width="764" xmlns="http://www.w3.org/2000/svg">
 <style>.f-t{font-family:Archivo,Arial,Helvetica,sans-serif;fill:#1a1a1a}.f-h{font-size:13px;font-weight:600}.f-s{font-size:11px}.f-m{font-family:'IBM Plex Mono',Consolas,Menlo,monospace;font-size:10.5px;fill:#0c385a}.f-n{font-size:10.5px;fill:#676767}.f-p{font-size:9px;font-weight:700;letter-spacing:.06em;fill:#ffffff}.f-ln{stroke:#676767;stroke-width:1.4;fill:none}</style>
@@ -337,97 +325,79 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 <li><strong>Already set up.</strong> Each developer runs the ship init to see what is in flight and what to pick up next.</li>
 <li><strong>A new idea on an adopted project</strong> is written as a story first, then starts at the intent step: the brainstorm path runs only on a project set up from scratch.</li>
 </ul>
-<div class="keep k2"><h2 class="pb" id="every-command">Every command</h2><p>Every command below is available. A command not yet built would be tagged <strong>Planned</strong>.</p></div>
+<div class="keep k2"><h2 class="pb" id="every-command">Every command</h2><h3 id="cuevik-start_1">Cuevik Start</h3></div>
 
-<h3 id="cuevik-start_1">Cuevik Start</h3>
 <div class="tbl"><table>
 <thead>
 <tr>
 <th>Command</th>
 <th>What it does</th>
-<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>/cuevik-start:init</code></td>
 <td>The one command to start a project, new or existing: asks where stories and code live, runs the right setup and suggests what to do next.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:00-bootstrap</code></td>
 <td>Connects your GitHub repo and sets working rules.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:01-product-concept</code></td>
 <td>Captures what the product is, who it is for and why.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:02-product-requirements</code></td>
 <td>Turns the concept into testable requirements.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:03-architecture</code></td>
 <td>Designs how the system fits together, and why.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:04-tech-stack</code></td>
 <td>Chooses and locks the technologies to be used.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:05-test-strategy</code></td>
 <td>Sets how the product will be tested and who owns quality.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:06-ai-tool-guide</code></td>
 <td>Sets the rules AI coding assistants must follow.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:07-readme</code></td>
 <td>Writes the project's front page, ready to share.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:08-backlog</code></td>
 <td>Breaks the requirements into a prioritised backlog.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:09-finalize</code></td>
 <td>Hands over permanent rules and closes out setup.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:express</code></td>
 <td>The lean setup for an MVP or spike: working rules, a lean concept and requirements, and a backlog in one session.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:adopt</code></td>
 <td>Takes an existing project on: records where its stories and code live, and drafts its product concept, architecture and tech stack from what is already there.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:status</code></td>
 <td>Shows how far project setup has got.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:cleanup</code></td>
 <td>Tidies up after setup is complete.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:migrate</code></td>
 <td>Brings an older project up to date with the current plugin versions.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -437,59 +407,48 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 <tr>
 <th>Command</th>
 <th>What it does</th>
-<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>/cuevik-ship:init</code></td>
 <td>Gets a developer ready and shows what to work on next.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:ready</code></td>
 <td>Checks that user stories are clear and testable before development starts.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:01-brainstorm</code></td>
 <td>Explores a new idea and decides if it goes ahead.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:02-audit-prd</code></td>
 <td>Checks the idea against the requirements.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:03-create-backlog</code></td>
 <td>Turns approved requirements into tracked work.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:04-plan-intent</code></td>
 <td>States the problem and scope before any solution.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:05-design-spec</code></td>
 <td>Writes the design: behaviour, data and tests.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:06-build-plan</code></td>
 <td>Turns the design into an ordered list of tasks.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:07-execute-plan</code></td>
 <td>Builds the plan and delivers it for review.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:cleanup</code></td>
 <td>Tidies up once the work is delivered.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -498,19 +457,16 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 <tr>
 <th>Command</th>
 <th>What it does</th>
-<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>/cuevik-docs:audit</code></td>
 <td>Reviews documents for gaps, contradictions and repeats.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-docs:update</code></td>
 <td>Changes a core document through the same review.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 </tbody>
 </table></div></div>
@@ -520,14 +476,12 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} th:last-chi
 <tr>
 <th>Command</th>
 <th>What it does</th>
-<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>/cuevik-deck:kickoff-meeting</code></td>
 <td>Turns a Statement of Work into a project kickoff deck.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 </tbody>
 </table></div></div>

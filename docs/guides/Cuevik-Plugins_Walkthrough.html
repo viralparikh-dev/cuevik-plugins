@@ -91,9 +91,6 @@ td code.wrap{white-space:normal;overflow-wrap:anywhere}
 .tbl.wide th,.tbl.wide td{padding-left:5px;padding-right:5px}  /* dense 5-column command tables: tighter sides to fit the portrait page box (vertical padding left to each page) */
 tr.grp td{background:var(--primary-muted);color:var(--primary-text);font-weight:600}
 
-.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:var(--text-xs);font-weight:600;border:1px solid var(--border);white-space:nowrap}
-.tag.available{background:var(--info-muted);border-color:var(--info-border);color:var(--info)}
-.tag.planned{background:var(--card);border-style:dashed;border-color:var(--muted-foreground);color:var(--muted-foreground)}
 .facts{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 12px;font-size:var(--text-sm);line-height:var(--leading-snug)}
 
 /* overview cards */
@@ -116,11 +113,12 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories in Azure DevOps Boards with code on GitHub, and stories and code both on Azure DevOps. The second half is the reference for every command.</p></header>
+</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories and code both on Azure DevOps, and stories in Azure DevOps Boards with code on GitHub. The second half is the reference for every command.</p></header>
 
 
 <nav class="toc"><div class="ttl">Contents</div><ul>
 <li><a href="#1-who-this-is-for">1. Who this is for</a><ul>
+<li><a href="#how-it-helps-your-team">How it helps your team</a></li>
 <li><a href="#terms-used-in-this-guide">Terms used in this guide</a></li>
 </ul>
 </li>
@@ -137,7 +135,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </ul>
 </li>
 <li><a href="#5-step-2-set-up-one-lane">5. Step 2: set up, one lane</a><ul>
-<li><a href="#fresh-project-all-on-github-the-ten-steps">Fresh project, all on GitHub: the ten steps</a></li>
+<li><a href="#fresh-project-all-on-github-the-full-setup">Fresh project, all on GitHub: the full setup</a></li>
 <li><a href="#existing-project-with-code-adopt">Existing project with code: adopt</a></li>
 <li><a href="#fresh-project-with-stories-in-azure-boards">Fresh project with stories in Azure Boards</a></li>
 <li><a href="#older-projects">Older projects</a></li>
@@ -149,7 +147,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><a href="#no-story-yet-start-at-brainstorm-setup-a-fresh-project">No story yet: start at brainstorm (setup A, fresh project)</a></li>
 <li><a href="#where-the-work-goes">Where the work goes</a></li>
 <li><a href="#finish">Finish</a></li>
-<li><a href="#a-day-in-setup-b">A day in setup B</a></li>
+<li><a href="#a-day-in-setup-c">A day in setup C</a></li>
 </ul>
 </li>
 <li><a href="#8-keep-the-documents-true-and-kickoff-decks">8. Keep the documents true, and kickoff decks</a></li>
@@ -214,6 +212,13 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>One step, one session, one PR.</strong> Run each command in a new Claude Code session. The exceptions: <code>04-tech-stack</code> may run in the same session as <code>03-architecture</code> (still two PRs), and <code>express</code> and <code>adopt</code> do several steps' work in one session. Each step works on its own branch and opens one PR. Nothing is committed to <code>main</code> directly.</li>
 <li><strong>Merged means final.</strong> A document or a step counts only once its PR is merged.</li>
 </ul>
+<div class="keep k3"><h3 id="how-it-helps-your-team">How it helps your team</h3><ul>
+<li><strong>Decisions before code.</strong> An AI assistant writes code from whatever it is given. Here setup writes down and approves the decisions first: the product concept, and the requirements, architecture and tech stack that its lane covers. Every later step reads them, so the code follows decisions the team signed off.</li>
+<li><strong>A person approves every change.</strong> Claude drafts. Nothing is filed, committed or pushed without an explicit yes, and every document and code change lands through a reviewed PR. The code PR also gets a mandatory code review before it goes up.</li>
+<li><strong>One rulebook for every AI assistant.</strong> The full setup writes the project's AI coding rules once, plus the instruction file each assistant the team uses reads, so every assistant works to the same conventions, tests and boundaries.</li>
+<li><strong>A story you can trace to its code.</strong> Each story moves through intent, design, plan and code, each a small PR linked to the story, and the code PR closes it. The project's documents stay true through audits and reviewed updates.</li>
+</ul></div>
+
 <h3 id="terms-used-in-this-guide">Terms used in this guide</h3>
 <div class="tbl"><table>
 <thead>
@@ -233,11 +238,11 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </tr>
 <tr>
 <td>Setup A, B, C</td>
-<td>Where stories and code live: all on GitHub; Azure Boards and GitHub; all on Azure DevOps. See <a href="#3-the-three-setups">The three setups</a>.</td>
+<td>Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See <a href="#3-the-three-setups">The three setups</a>.</td>
 </tr>
 <tr>
 <td class="nw">Lane</td>
-<td>The one way a project is set up: the ten steps, <code>express</code> or <code>adopt</code>.</td>
+<td>The one way a project is set up: the full setup, <code>express</code> or <code>adopt</code>.</td>
 </tr>
 <tr>
 <td class="nw">Step</td>
@@ -283,10 +288,6 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <td class="nw"><code>main</code> ruleset</td>
 <td>The GitHub rule <code>00-bootstrap</code> sets on <code>main</code>: changes land only through PRs, and setup PRs merge in step order. <code>cleanup</code> offers to relax it after <code>09-finalize</code>.</td>
 </tr>
-<tr>
-<td>Available, Planned</td>
-<td>A command's tag. Available: you can install and run it today. Planned: described from the design, not installable yet.</td>
-</tr>
 </tbody>
 </table></div>
 <hr/>
@@ -309,7 +310,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <tr>
 <td class="nw">2. Set up</td>
 <td>Architect and Product Owner</td>
-<td>One lane: the ten steps, <code>express</code> or <code>adopt</code></td>
+<td>One lane: the full setup, <code>express</code> or <code>adopt</code></td>
 <td>Once per project</td>
 </tr>
 <tr>
@@ -359,7 +360,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <text class="f-t f-s" x="207" y="239">the backlog</text>
 <rect fill="#e7ebf0" height="124" rx="10" stroke="#0c385a" stroke-width="1.4" width="370" x="390" y="142"></rect>
 <text class="f-t f-h" x="402" y="162">2 · First commit, then adopt</text>
-<text class="f-t f-s" x="402" y="179">The ten steps and Express are GitHub only, so:</text>
+<text class="f-t f-s" x="402" y="179">The full setup and Express are GitHub only, so:</text>
 <text class="f-t f-s" x="402" y="194">push a first commit with the project skeleton,</text>
 <text class="f-t f-s" x="402" y="209">then run <tspan class="f-m">init</tspan> again. It runs <tspan class="f-m">adopt</tspan>, which drafts</text>
 <text class="f-t f-s" x="402" y="224">the product, architecture and tech stack</text>
@@ -461,8 +462,8 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <tr>
 <th></th>
 <th>A. All on GitHub</th>
-<th>B. Azure Boards + GitHub</th>
-<th>C. All on Azure DevOps</th>
+<th>B. All on Azure DevOps</th>
+<th>C. Azure Boards + GitHub Repo</th>
 </tr>
 </thead>
 <tbody>
@@ -475,14 +476,14 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <tr>
 <td class="nw">Code and PRs</td>
 <td class="nw">GitHub</td>
-<td class="nw">GitHub</td>
 <td class="nw">Azure Repos</td>
+<td class="nw">GitHub</td>
 </tr>
 <tr>
 <td>Fresh project</td>
-<td>The ten steps, or <code>express</code></td>
-<td>The ten steps, or <code>express</code></td>
-<td>The ten steps, or <code>express</code></td>
+<td>The full setup, or <code>express</code></td>
+<td>The full setup, or <code>express</code></td>
+<td>The full setup, or <code>express</code></td>
 </tr>
 <tr>
 <td>Existing project</td>
@@ -493,14 +494,14 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <tr>
 <td>Ship starts at</td>
 <td><code>04-plan-intent #123</code>. A new idea: <code>01-brainstorm</code> on a fresh project; on an adopted one, file it as a story issue first</td>
-<td><code>04-plan-intent AB#123</code>. A new idea: <code>01-brainstorm</code> on a fresh project</td>
 <td><code>04-plan-intent AB#123</code></td>
+<td><code>04-plan-intent AB#123</code>. A new idea: <code>01-brainstorm</code> on a fresh project</td>
 </tr>
 <tr>
 <td>Story closes by</td>
 <td><code>Closes #123</code> in the code PR</td>
-<td><code>Fixes AB#123</code> in the code PR, when the Azure Boards app for GitHub is connected to the repo</td>
 <td>The code PR's linked work item, when the PR completes with <em>Complete associated work items</em> ticked</td>
+<td><code>Fixes AB#123</code> in the code PR, when the Azure Boards app for GitHub is connected to the repo</td>
 </tr>
 </tbody>
 </table></div>
@@ -557,14 +558,14 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Suggests</strong> one next command, with up to two alternatives.</li>
 </ol>
 <p><code>init</code> writes nothing itself: every change is the lane's, in the lane's PR. Run it again any time.</p>
-<p><strong>What it records.</strong> The answers land in <code>.cuevik/config.json</code>, committed by the lane's PR. Setup A needs no extra keys. Setup B adds a <code>tracker</code>:</p>
+<p><strong>What it records.</strong> The answers land in <code>.cuevik/config.json</code>, committed by the lane's PR. Setup A needs no extra keys. Setups B and C add a <code>tracker</code>:</p>
 <pre><code class="language-json">"tracker": {
   "kind": "azure-devops",
   "organization": "https://dev.azure.com/contoso",
   "project": "Fabrikam"
 }
 </code></pre>
-<p>Setup C adds a <code>codeHost</code> too:</p>
+<p>Setup B adds a <code>codeHost</code> too:</p>
 <pre><code class="language-json">"codeHost": {
   "kind": "azure-devops",
   "organization": "https://dev.azure.com/contoso",
@@ -591,7 +592,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <hr/>
 <div class="keep k2"><h2 id="5-step-2-set-up-one-lane"><span class="num">5</span>Step 2: set up, one lane</h2><p>Pick one lane. <code>init</code> picks it for you from what it finds; you can also run the lane's command directly.</p></div>
 
-<div class="keep k3"><h3 id="fresh-project-all-on-github-the-ten-steps">Fresh project, all on GitHub: the ten steps</h3><p>Ten steps, run in order, one session and one PR each. Each step reads the approved documents before it, so the order matters. You can start the next step while the previous step's PR is still open, one step ahead at most.</p></div>
+<div class="keep k3"><h3 id="fresh-project-all-on-github-the-full-setup">Fresh project, all on GitHub: the full setup</h3><p>The full setup is ten steps, run in order, one session and one PR each. Each step reads the approved documents before it, so the order matters. You can start the next step while the previous step's PR is still open, one step ahead at most.</p></div>
 
 <div class="tbl"><table>
 <thead>
@@ -665,9 +666,9 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Leaves the rest alone.</strong> No <code>PRD.md</code> (your stories are the requirements), no change to <code>README.md</code>, and no change to branch rules, workflows, settings, boards or work items.</li>
 </ul>
 <p>Wear the Architect hat for the architecture and tech stack, and the Product Owner hat for the product concept. After the PR merges, revise any of the three with <code>/cuevik-docs:update</code>.</p>
-<div class="keep k3"><h3 id="fresh-project-with-stories-in-azure-boards">Fresh project with stories in Azure Boards</h3><p><strong>Code on GitHub:</strong> run the ten steps or <code>express</code> as above. <code>00-bootstrap</code> asks for the Azure DevOps organisation, project and any renamed process names, and records them. It files the initiation items in Azure Boards: an Epic and one Task per step, tagged <code>initiation</code>, so they never count as stories. There is no board to choose, because Azure Boards is the board. <code>08-backlog</code> files Epics and User Stories, each story a child of its epic, with its acceptance criterion in the criteria field. Each step PR ends with <code>Fixes AB#&lt;n&gt;</code>. That closes the item only when the repo is connected to Azure Boards.</p></div>
+<div class="keep k3"><h3 id="fresh-project-with-stories-in-azure-boards">Fresh project with stories in Azure Boards</h3><p><strong>Code on GitHub (setup C):</strong> run the full setup or <code>express</code> as above. <code>00-bootstrap</code> asks for the Azure DevOps organisation, project and any renamed process names, and records them. It files the initiation items in Azure Boards: an Epic and one Task per step, tagged <code>initiation</code>, so they never count as stories. There is no board to choose, because Azure Boards is the board. <code>08-backlog</code> files Epics and User Stories, each story a child of its epic, with its acceptance criterion in the criteria field. Each step PR ends with <code>Fixes AB#&lt;n&gt;</code>. That closes the item only when the repo is connected to Azure Boards.</p></div>
 
-<p><strong>Code on Azure Repos:</strong> the same, plus the repo. <code>00-bootstrap</code> asks for the repo's name, then creates it on Azure Repos or connects the one there, pushes the empty first commit and checks that <code>main</code> is the default branch. Creating a repo needs the <em>Create repository</em> permission. <code>git</code> needs its own sign-in: <code>az login</code> does not give one, so use Git Credential Manager (part of Git for Windows) or a personal access token. The merge-order check is a pipeline, <code>.azure-pipelines/cuevik-init-order.yml</code>, made required on <code>main</code> by the <code>init-order</code> build-validation policy. Adding the policy needs <em>Edit policies</em>, and the pipeline needs an agent: a new organisation must ask Microsoft for its free hosted parallel job. Without either, bootstrap leaves the check off, says <code>Governance: not enforced</code> in the PR with the commands an administrator runs later, and the local gate still stops a step from starting out of order. Each PR links its work items and deletes its branch when it completes.</p>
+<p><strong>Code on Azure Repos (setup B):</strong> the same, plus the repo. <code>00-bootstrap</code> asks for the repo's name, then creates it on Azure Repos or connects the one there, pushes the empty first commit and checks that <code>main</code> is the default branch. Creating a repo needs the <em>Create repository</em> permission. <code>git</code> needs its own sign-in: <code>az login</code> does not give one, so use Git Credential Manager (part of Git for Windows) or a personal access token. The merge-order check is a pipeline, <code>.azure-pipelines/cuevik-init-order.yml</code>, made required on <code>main</code> by the <code>init-order</code> build-validation policy. Adding the policy needs <em>Edit policies</em>, and the pipeline needs an agent: a new organisation must ask Microsoft for its free hosted parallel job. Without either, bootstrap leaves the check off, says <code>Governance: not enforced</code> in the PR with the commands an administrator runs later, and the local gate still stops a step from starting out of order. Each PR links its work items and deletes its branch when it completes.</p>
 <div class="keep k3"><h3 id="older-projects">Older projects</h3><p>If a command stops with <code>.cuevik/config.json is schemaVersion &lt;n&gt;</code>, the settings are from an older plugin version. Run <code>/cuevik-start:migrate</code> and merge its PR. <code>init</code> spots this and suggests it.</p></div>
 
 <hr/>
@@ -754,7 +755,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 
 <div class="keep k3"><h3 id="finish">Finish</h3><p>Merge the code PR from <code>07-execute-plan</code>. On GitHub issues, <code>Closes #123</code> closes the story. On Azure Boards, see <a href="#3-the-three-setups">the three setups</a> for how the story moves. Then run <code>/cuevik-ship:cleanup &lt;n&gt;</code> from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.</p></div>
 
-<h3 id="a-day-in-setup-b">A day in setup B</h3>
+<h3 id="a-day-in-setup-c">A day in setup C</h3>
 <ol>
 <li>The Product Owner writes stories in Azure Boards and runs <code>/cuevik-ship:ready --iteration "Fabrikam\Sprint 12"</code>, then fixes what it flags.</li>
 <li>A developer runs <code>/cuevik-ship:init</code>. It suggests <code>/cuevik-ship:04-plan-intent AB#123</code>.</li>
@@ -771,7 +772,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <div class="keep k2"><h2 id="9-reference-cuevik-start"><span class="num">9</span>Reference: cuevik-start</h2><p>Every command is <code>/cuevik-start:&lt;name&gt;</code>. The numbered steps run on branch <code>init/&lt;name&gt;</code>: <code>/cuevik-start:03-architecture</code> works on <code>init/architecture</code>. The number only shows the order; everything a repo keeps about a step uses the name alone. The line under each heading is generated from the plugin's own step registry and lineage.</p></div>
 
 <p>Two small files describe the project to the plugins, and the setup lane writes both. <code>.cuevik/config.json</code> records where stories and code live and, on GitHub, whether there is a project board. <code>.cuevik/lineage.json</code> holds who owns and reviews each document and what it is built from. The plugins never copy their own files into your repo.</p>
-<div class="keep k3"><h3 id="init">init</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> The lane's  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> Nothing itself; the lane it runs writes its own files  ·  <strong>You:</strong> Answer its questions, then the lane's</p></div>
+<div class="keep k3"><h3 id="init">init</h3><p class="facts"><strong>Branch:</strong> The lane's  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> Nothing itself; the lane it runs writes its own files  ·  <strong>You:</strong> Answer its questions, then the lane's</p></div>
 
 <p>Start here, in the project folder, whether the project is new or already has code. <code>/cuevik-start:init</code> works out where the project stands and runs only what is missing:</p>
 <ul>
@@ -780,7 +781,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Check, show, suggest.</strong> It checks sign-in and the settings on <code>main</code>, shows initiation progress (or, once set up, the documents present and the open stories and PRs), and ends with one recommended command and up to two alternatives.</li>
 </ul>
 <p><code>init</code> writes nothing itself: every change is the lane's, in the lane's PR. Run it again any time.</p>
-<div class="keep k3"><h3 id="00-bootstrap">00-bootstrap</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> —  ·  <strong>Writes:</strong> <code>CONTRIBUTING.md</code>, <code>.cuevik/config.json</code>, <code>.cuevik/lineage.json</code>, <code>.markdownlint.json</code>, <code>.github/workflows/cuevik-init-order.yml</code>, <code>.azure-pipelines/cuevik-init-order.yml</code>  ·  <strong>Then:</strong> <code>/cuevik-start:01-product-concept</code></p></div>
+<div class="keep k3"><h3 id="00-bootstrap">00-bootstrap</h3><p class="facts"><strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> —  ·  <strong>Writes:</strong> <code>CONTRIBUTING.md</code>, <code>.cuevik/config.json</code>, <code>.cuevik/lineage.json</code>, <code>.markdownlint.json</code>, <code>.github/workflows/cuevik-init-order.yml</code>, <code>.azure-pipelines/cuevik-init-order.yml</code>  ·  <strong>Then:</strong> <code>/cuevik-start:01-product-concept</code></p></div>
 
 <p>Connects or creates the GitHub repo and, if you want one, a project board, then lands the governance baseline. Run it first, in the project folder. It is the only step that creates things outside your repo, so it shows its checks, lists every change with its commands, and asks once to make them all.</p>
 <ul>
@@ -802,10 +803,10 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li>No plugin files (runner, registry, templates, roles) in the diff.</li>
 </ul>
 <p>Not yet tested: linking a user-owned board to an organisation-owned repo.</p>
-<div class="keep k3"><h3 id="01-product-concept">01-product-concept</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Product Owner  ·  <strong>Reviewers:</strong> Product Owner  ·  <strong>Reads:</strong> —  ·  <strong>Writes:</strong> <code>docs/PRODUCT.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:02-product-requirements</code></p></div>
+<div class="keep k3"><h3 id="01-product-concept">01-product-concept</h3><p class="facts"><strong>Owner:</strong> Product Owner  ·  <strong>Reviewers:</strong> Product Owner  ·  <strong>Reads:</strong> —  ·  <strong>Writes:</strong> <code>docs/PRODUCT.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:02-product-requirements</code></p></div>
 
 <p>Defines what the product is, who it is for and why it exists. Claude interviews you as the Product Owner with the <code>superpowers</code> brainstorming skill: one open question at a time, anchored in real moments, with a short playback of what it heard after each part for you to correct. It pushes back: every feature must answer <em>what user problem does this solve?</em>, and nothing technical belongs here. The result is <code>docs/PRODUCT.md</code> with seven sections: Overview, Target Users (including Stakeholders), Features, Scope (In / Out), Success Criteria, Key Assumptions &amp; Validation, Anti-Patterns. You can paste a one-paragraph pitch first: Claude drafts a strawman where every statement traces to your pitch, then interviews you over it.</p>
-<div class="keep k3"><h3 id="02-product-requirements">02-product-requirements</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Product Owner  ·  <strong>Reviewers:</strong> Product Owner  ·  <strong>Reads:</strong> <code>docs/PRODUCT.md</code>  ·  <strong>Writes:</strong> <code>docs/PRD.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:03-architecture</code></p></div>
+<div class="keep k3"><h3 id="02-product-requirements">02-product-requirements</h3><p class="facts"><strong>Owner:</strong> Product Owner  ·  <strong>Reviewers:</strong> Product Owner  ·  <strong>Reads:</strong> <code>docs/PRODUCT.md</code>  ·  <strong>Writes:</strong> <code>docs/PRD.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:03-architecture</code></p></div>
 
 <p>Turns the concept into numbered, testable requirements. Claude brainstorms each section with you as the Product Owner, one at a time: it drafts Overview to Features from <code>docs/PRODUCT.md</code>, then asks what is missing; for each capability it asks first, may offer labelled possible behaviours to pick from, attacks the drafted requirements (failures, limits, invalid input), and only then asks you to approve. Every number comes from you. The result is <code>docs/PRD.md</code> with twelve sections: Overview, Target Users, Problem Statements, Features / Capabilities, User Stories, Functional Requirements, Non-Functional Requirements, Acceptance Criteria, Out of Scope (This Release), Dependencies &amp; Assumptions, Constraints (Non-Architectural), Risks &amp; Edge Cases.</p>
 <p>The Product Owner blocks the PR if:</p>
@@ -817,45 +818,45 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li>out-of-scope items are implied instead of listed</li>
 <li>requirements lack unique IDs</li>
 </ul>
-<div class="keep k3"><h3 id="03-architecture">03-architecture</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect, Product Owner  ·  <strong>Reads:</strong> <code>docs/PRD.md</code>  ·  <strong>Writes:</strong> <code>docs/ARCHITECTURE.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:04-tech-stack</code></p></div>
+<div class="keep k3"><h3 id="03-architecture">03-architecture</h3><p class="facts"><strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect, Product Owner  ·  <strong>Reads:</strong> <code>docs/PRD.md</code>  ·  <strong>Writes:</strong> <code>docs/ARCHITECTURE.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:04-tech-stack</code></p></div>
 
 <p>Designs the system from the requirements. Claude works through it with you as the Architect, one section at a time: it asks first, may offer two or three labelled possible designs with their trade-offs to pick from, attacks each draft (a failing component, load at the PRD's targets, a breach), and only then asks you to approve. Every number comes from the PRD or from you, and product names go to the next step. The result is <code>docs/ARCHITECTURE.md</code> with eight sections: System Architecture, Data Design, Data Flow &amp; Interactions, Key Design Decisions, Implementation Conventions, Integration Points, Security Posture &amp; Data Classification, Non-Functional Approach.</p>
 <p>Every significant decision is written as <strong>Context, Decision, Alternatives rejected, Trade-offs</strong>. The Product Owner co-reviews the scope only. If the architecture contradicts or widens the scope in the PRD, they block the PR with a written scope conflict. Resolving it takes a PRD update through its own PR first, then the architecture is revised.</p>
-<div class="keep k3"><h3 id="04-tech-stack">04-tech-stack</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>  ·  <strong>Writes:</strong> <code>docs/TECH-STACK.md</code>, <code>CONTRIBUTING.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:05-test-strategy</code></p></div>
+<div class="keep k3"><h3 id="04-tech-stack">04-tech-stack</h3><p class="facts"><strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>  ·  <strong>Writes:</strong> <code>docs/TECH-STACK.md</code>, <code>CONTRIBUTING.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:05-test-strategy</code></p></div>
 
 <p>Locks the approved technologies and the trade-offs behind them. Claude starts from the products named during the architecture step, offers labelled candidates with their trade-offs for each open choice, and takes every version from you or from the technology's own release page, never from memory. The result is <code>docs/TECH-STACK.md</code> with six sections: Languages &amp; Frameworks, Datastores, Cloud &amp; Infrastructure Services, Key Libraries / Tools, Selection Trade-offs, Versions &amp; Constraints.</p>
 <p>It then appends a tooling layer (versions; install, run, test, lint and build commands; hooks) to the end of <code>CONTRIBUTING.md</code> between <code>TOOLING-LAYER</code> markers, writing <code>Not set yet</code> for any command not known before the code exists, using only technologies approved in <code>TECH-STACK.md</code> and leaving the governance layer from <code>00-bootstrap</code> untouched. The Architect blocks the PR if a technology choice has no justification against the alternatives.</p>
-<div class="keep k3"><h3 id="05-test-strategy">05-test-strategy</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect, Product Owner  ·  <strong>Reads:</strong> <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>  ·  <strong>Writes:</strong> <code>docs/TEST-STRATEGY.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:06-ai-tool-guide</code></p></div>
+<div class="keep k3"><h3 id="05-test-strategy">05-test-strategy</h3><p class="facts"><strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect, Product Owner  ·  <strong>Reads:</strong> <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>  ·  <strong>Writes:</strong> <code>docs/TEST-STRATEGY.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:06-ai-tool-guide</code></p></div>
 
 <p>Sets how the product will be verified. Claude reads the PRD, the architecture and the tech stack, summarizes what needs verifying, and interviews the Architect one section at a time. The result is <code>docs/TEST-STRATEGY.md</code> with six sections: Test Levels, Coverage Target, Test Environment &amp; Data, NFR Verification, Quality Ownership, Defect Management.</p>
 <p>Every number, the coverage target above all, comes from you: with no coverage target the step cannot finish. NFR pass thresholds are copied from the PRD, never invented, and no test tool is named that <code>TECH-STACK.md</code> does not list. The Architect owns it and the Product Owner co-reviews, checking that every Must requirement maps to a test level. The AI tool guide, the README and the backlog are built after it and can refer to it.</p>
-<div class="keep k3"><h3 id="06-ai-tool-guide">06-ai-tool-guide</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>, <code>docs/TEST-STRATEGY.md</code>  ·  <strong>Writes:</strong> <code>docs/AI-TOOL-GUIDE.md</code>, <code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>, <code>.claude/settings.json</code>  ·  <strong>Then:</strong> <code>/cuevik-start:07-readme</code></p></div>
+<div class="keep k3"><h3 id="06-ai-tool-guide">06-ai-tool-guide</h3><p class="facts"><strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>, <code>docs/TEST-STRATEGY.md</code>  ·  <strong>Writes:</strong> <code>docs/AI-TOOL-GUIDE.md</code>, <code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>, <code>.claude/settings.json</code>  ·  <strong>Then:</strong> <code>/cuevik-start:07-readme</code></p></div>
 
 <p>Sets the rules AI coding assistants follow on this project. It asks which AI tools the team uses, then writes <code>docs/AI-TOOL-GUIDE.md</code> and only the adapter files for those tools (<code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>). The shared rules live in the guide; each adapter points to it and holds only tool-specific settings. If the team uses Claude Code, it also writes <code>.claude/settings.json</code> with the plugins you pick for the team (for example <code>superpowers</code> and <code>code-review</code>), so everyone who opens the repo is offered the same ones. Tools that are not plugins, such as graphify, are listed in the guide as a manual prerequisite.</p>
 <p>The guide has ten sections: Project Context, Coding Conventions, Scope Boundaries, Banned Patterns, Testing Rules, Documentation Rules, Decision Escalation, Agent Behavior Rules, Off-Limits Boundaries, Workflow Conventions. The Testing Rules are consistent with the levels and coverage target in <code>TEST-STRATEGY.md</code>.</p>
-<div class="keep k3"><h3 id="07-readme">07-readme</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/PRODUCT.md</code>, <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>, <code>docs/TEST-STRATEGY.md</code>, <code>docs/AI-TOOL-GUIDE.md</code>  ·  <strong>Writes:</strong> <code>README.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:08-backlog</code></p></div>
+<div class="keep k3"><h3 id="07-readme">07-readme</h3><p class="facts"><strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/PRODUCT.md</code>, <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>, <code>docs/TEST-STRATEGY.md</code>, <code>docs/AI-TOOL-GUIDE.md</code>  ·  <strong>Writes:</strong> <code>README.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:08-backlog</code></p></div>
 
 <p>Replaces the repo's boilerplate README with the project's real entry point, built from the documents before it: Project Overview, Key Concepts, Prerequisites, Environment Setup, Install &amp; Run, Run Tests, Project Structure, Further Reading. Leftover placeholder text is removed. If application code already exists, every command in the README is run before it is committed; if not (docs-first), Environment Setup is written as the intended setup and marked pending and unverified until the app is scaffolded, while prerequisites, install and test show pointers to <code>TECH-STACK.md</code> and <code>CONTRIBUTING.md</code> instead of copied versions or commands. You confirm which mode applies.</p>
-<div class="keep k3"><h3 id="08-backlog">08-backlog</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Product Owner  ·  <strong>Reviewers:</strong> Product Owner  ·  <strong>Reads:</strong> <code>docs/PRODUCT.md</code>, <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>, <code>docs/TEST-STRATEGY.md</code>, <code>docs/AI-TOOL-GUIDE.md</code>, <code>README.md</code>  ·  <strong>Writes:</strong> <code>docs/BACKLOG.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:09-finalize</code></p></div>
+<div class="keep k3"><h3 id="08-backlog">08-backlog</h3><p class="facts"><strong>Owner:</strong> Product Owner  ·  <strong>Reviewers:</strong> Product Owner  ·  <strong>Reads:</strong> <code>docs/PRODUCT.md</code>, <code>docs/PRD.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/TECH-STACK.md</code>, <code>docs/TEST-STRATEGY.md</code>, <code>docs/AI-TOOL-GUIDE.md</code>, <code>README.md</code>  ·  <strong>Writes:</strong> <code>docs/BACKLOG.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:09-finalize</code></p></div>
 
 <p>Derives epics and stories from the PRD (one epic per capability section, one story per requirement, titled <code>PRD-NNN: &lt;Title&gt; (&lt;Priority&gt;)</code>), asks you for the priority of each non-functional requirement, shows them, and writes nothing until you approve. It then creates the GitHub issues one at a time, labelled <code>epic</code>, <code>story</code> and <code>priority:*</code>, links each story to its epic as a sub-issue, adds them to the board when the repo has one, and records the initial backlog in <code>docs/BACKLOG.md</code>: Summary, Epics, Stories, Out-of-Scope Notes.</p>
 <p>After setup, GitHub is the backlog. <code>docs/BACKLOG.md</code> is a frozen point-in-time snapshot and the issues are authoritative. Issues are always filed. If the repo has no board you can pause to set one up (a PR on <code>.cuevik/config.json</code>) and re-run, which reuses the issues already filed, or continue without one.</p>
-<div class="keep k3"><h3 id="09-finalize">09-finalize</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/TECH-STACK.md</code>  ·  <strong>Writes:</strong> <code>CONTRIBUTING.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:cleanup</code></p></div>
+<div class="keep k3"><h3 id="09-finalize">09-finalize</h3><p class="facts"><strong>Owner:</strong> Architect  ·  <strong>Reviewers:</strong> Architect  ·  <strong>Reads:</strong> <code>docs/TECH-STACK.md</code>  ·  <strong>Writes:</strong> <code>CONTRIBUTING.md</code>  ·  <strong>Then:</strong> <code>/cuevik-start:cleanup</code></p></div>
 
 <p>Ends initiation. It reads <code>CONTRIBUTING.md</code> from <code>main</code>, removes the fenced <code>INITIATION-ONLY</code> block (the branching table and the self-review checklist), keeps the permanent governance and the tooling layer exactly as they are, and puts a short development-phase stub where the block was. It does not write a full development policy: the team expands the stub later with <code>/cuevik-docs:update</code>. If the markers are missing it stops rather than guess which lines to delete. Its PR also closes the initiation epic.</p>
 <p>Before the PR opens it runs <code>cuevik-docs:audit</code> read-only over the document set and puts the findings in the PR body. This is advice, never a gate; fix findings afterwards with <code>/cuevik-docs:update</code>.</p>
 <p>Initiation is complete when this PR is merged.</p>
-<div class="keep k3"><h3 id="status">status</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only)  ·  <strong>You:</strong> Read the report</p></div>
+<div class="keep k3"><h3 id="status">status</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only)  ·  <strong>You:</strong> Read the report</p></div>
 
 <p>Read-only. It shows how far setup has got from what is merged on GitHub, and writes nothing. The rows come from a script that ships with the plugin, so the same repo always gives the same report. Every step also runs it at the start of its session, and takes from the same run whether it may start. When a step starts, its story on the board (if the repo has one) moves to Working with today's start date, and the previous story gets the date its PR merged as its end date.</p>
 <p>It starts with a progress line, one cell per step, such as <code>██░░░░░░░░ 2/10 · next: 02-product-requirements</code>, then a row per step. The merged PR decides each row. If an initiation issue disagrees, for example a story closed with no merged PR, it adds a line saying so but does not change the row. For a repo with no board, or an incomplete one, it adds a <code>Board:</code> line saying so and how to add or repair it. If <code>.cuevik/config.json</code> is older than the current contract, it adds a line telling you to run <code>/cuevik-start:migrate</code>. For a repo set up with <code>express</code>, the four steps it covered show as merged by the Express PR.</p>
-<div class="keep k3"><h3 id="cleanup">cleanup</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Deletes merged local <code>init/*</code> branches; after <code>09</code>, can relax the <code>main</code> ruleset  ·  <strong>You:</strong> Confirm the list; keep or relax the ruleset</p></div>
+<div class="keep k3"><h3 id="cleanup">cleanup</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Deletes merged local <code>init/*</code> branches; after <code>09</code>, can relax the <code>main</code> ruleset  ·  <strong>You:</strong> Confirm the list; keep or relax the ruleset</p></div>
 
 <p>Deletes the local <code>init/*</code> branches whose PR is merged. It skips and reports any that are not merged, or that have local commits the PR never got, and lists what it will delete and asks first. Once <code>09-finalize</code> is merged it also records the End date of the last story and of the initiation epic on the board, if the repo has one. Run it any time, typically after <code>09-finalize</code> merges. GitHub has already deleted the remote branches.</p>
 <p>Once <code>09-finalize</code> is merged it also offers to relax the <code>main</code> ruleset that <code>00-bootstrap</code> set up. The ruleset's <code>init-order</code> check has nothing left to gate, but its up-to-date rule still makes every PR catch up with <code>main</code> before it merges, which costs a CI re-run each time another PR merges first. <code>Keep</code> (recommended) changes nothing; <code>Relax</code> drops the check and the up-to-date rule, and keeps the PR requirement and the bans on direct push, deletion and force-push.</p>
-<div class="keep k3"><h3 id="express">express</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>init/express</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> Governance files, <code>PRODUCT.md</code>, <code>PRD.md</code>, <code>BACKLOG.md</code>, issues  ·  <strong>You:</strong> Interviews, approve, review and merge</p></div>
+<div class="keep k3"><h3 id="express">express</h3><p class="facts"><strong>Branch:</strong> <code>init/express</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> Governance files, <code>PRODUCT.md</code>, <code>PRD.md</code>, <code>BACKLOG.md</code>, issues  ·  <strong>You:</strong> Interviews, approve, review and merge</p></div>
 
-<p>The lean path for an MVP or spike. Run it instead of the ten steps, in the project folder of a repo that is not bootstrapped yet. In one session and one PR, from branch <code>init/express</code>, it does the work of <code>00</code>, <code>01</code>, <code>02</code> and <code>08</code>:</p>
+<p>The lean path for an MVP or spike. Run it instead of the full setup, in the project folder of a repo that is not bootstrapped yet. In one session and one PR, from branch <code>init/express</code>, it does the work of <code>00</code>, <code>01</code>, <code>02</code> and <code>08</code>:</p>
 <ul>
 <li><strong>A pitch, if you have one.</strong> It asks first for an optional one-paragraph pitch. With one, <code>01</code> drafts a strawman in which every statement traces to the pitch; without, it interviews you as usual.</li>
 <li><strong>Bootstrap without a board.</strong> The repo, <code>CONTRIBUTING.md</code> (the permanent rules plus a short initiation block that holds only the self-review checklist), <code>.cuevik/config.json</code> (<code>boardState</code> <code>none</code>, <code>backlogModel</code> <code>flat</code>), the default <code>.cuevik/lineage.json</code>, <code>.markdownlint.json</code>, and the initiation issues: one story per step <code>01</code> to <code>09</code>, each a <code>Task</code> where the org has issue types, and <strong>no epic</strong>.</li>
@@ -865,9 +866,9 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </ul>
 <p>The PR has four commits (bootstrap, <code>PRODUCT.md</code>, <code>PRD.md</code>, <code>BACKLOG.md</code>) and both roles review it: the Architect for the governance files, the Product Owner for the three documents. It closes the stories for <code>01</code>, <code>02</code> and <code>08</code>; the other stories stay open (there is no epic).</p>
 <p>To graduate later, run <code>/cuevik-start:03-architecture</code> and the steps after it as usual. The merged Express PR counts as the PR of the steps it covered, and <code>/cuevik-docs:update</code> deepens the lean documents.</p>
-<div class="keep k3"><h3 id="adopt">adopt</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>init/adopt</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> <code>.cuevik/</code>, <code>PRODUCT.md</code>, <code>ARCHITECTURE.md</code>, <code>TECH-STACK.md</code>, tooling layer in <code>CONTRIBUTING.md</code>  ·  <strong>You:</strong> Interviews, approve, review and merge</p></div>
+<div class="keep k3"><h3 id="adopt">adopt</h3><p class="facts"><strong>Branch:</strong> <code>init/adopt</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> <code>.cuevik/</code>, <code>PRODUCT.md</code>, <code>ARCHITECTURE.md</code>, <code>TECH-STACK.md</code>, tooling layer in <code>CONTRIBUTING.md</code>  ·  <strong>You:</strong> Interviews, approve, review and merge</p></div>
 
-<p>For a repo that already has code. Run it instead of the ten steps, in the project folder. In one session and one PR, from branch <code>init/adopt</code>, it takes the repo under the plugins without changing how the team already works:</p>
+<p>For a repo that already has code. Run it instead of the full setup, in the project folder. In one session and one PR, from branch <code>init/adopt</code>, it takes the repo under the plugins without changing how the team already works:</p>
 <ul>
 <li><strong>Where things live.</strong> It reads the code host from <code>origin</code> (GitHub or Azure Repos) and asks where the user stories live (GitHub issues, or Azure DevOps Boards, with any renamed types, states or fields of a customised process). It records both in <code>.cuevik/config.json</code>, with <code>origin</code> <code>adopted</code>, and writes a lineage of the four documents it adopts. Organisation and project names go only there.</li>
 <li><strong><code>PRODUCT.md</code> from what exists.</strong> It drafts a strawman from the README, the docs and the open epics, with a source beside every statement, then interviews you only where there are gaps. The code alone is never a source for who the product is for or why.</li>
@@ -876,7 +877,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>What it leaves alone.</strong> No <code>PRD.md</code> (the stories are the requirements), no change to <code>README.md</code> or any other file, no branch ruleset, workflow, setting, board or work item. It reads the branch policy on <code>main</code> and reports it in the PR.</li>
 </ul>
 <p>The PR has four commits (settings, <code>PRODUCT.md</code>, <code>ARCHITECTURE.md</code>, <code>TECH-STACK.md</code>) and opens on GitHub or Azure Repos. After it merges, revise the documents with <code>/cuevik-docs:update</code>; the numbered steps and <code>status</code> say they do not apply to an adopted repo.</p>
-<div class="keep k3"><h3 id="migrate">migrate</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>init/migrate</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> The two <code>.cuevik/</code> files, and the merge-order workflow if the repo has one  ·  <strong>You:</strong> Approve, review and merge</p></div>
+<div class="keep k3"><h3 id="migrate">migrate</h3><p class="facts"><strong>Branch:</strong> <code>init/migrate</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> The two <code>.cuevik/</code> files, and the merge-order workflow if the repo has one  ·  <strong>You:</strong> Approve, review and merge</p></div>
 
 <p>Brings an older repo up to date. Run it when a step, <code>cuevik-ship</code> or <code>cuevik-docs</code> stops with <code>.cuevik/config.json is schemaVersion &lt;n&gt;</code> (or the same for <code>.cuevik/lineage.json</code>). It reads <code>.cuevik/config.json</code> and <code>.cuevik/lineage.json</code> from <code>main</code> and, after showing the exact edits and getting your yes, opens one PR from <code>init/migrate</code> that sets the config to version 7 and the lineage to version 2: it renames the stories' keys and the lineage's steps from numbered ids to step names (<code>04-tech-stack</code> becomes <code>tech-stack</code>), and adds whatever an older file lacks (<code>origin</code>, <code>boardState</code>, <code>backlogModel</code>, the <code>docs/TEST-STRATEGY.md</code> entry with its upstream links). If the repo has the merge-order workflow, it replaces it with the current one.</p>
 <p>Nothing else changes: no issue is filed, <code>CONTRIBUTING.md</code> is not touched (its initiation-only table keeps the old branch names until <code>09-finalize</code>), and it never merges. PRs already merged or open on the old numbered branches still count; the steps still to run use <code>init/&lt;name&gt;</code>. A repo that is already current gets <code>Nothing to migrate.</code> Merge the PR, then re-run the step you wanted. A repo migrated from before the test strategy step has no initiation story for <code>05-test-strategy</code>, so <code>status</code> lists that step as not started until you run it.</p>
@@ -896,7 +897,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Azure Boards stories.</strong> With stories in Azure Boards, every step runs as on GitHub. An idea is a User Story tagged <code>idea</code>, a story's epic is its parent link, and labels go on as tags and comments as discussion comments; the References block is shown in each step's report instead. PR text uses <code>AB#&lt;n&gt;</code> where GitHub uses <code>#&lt;n&gt;</code>.</li>
 <li><strong>Adopted projects.</strong> On a project set up by <code>adopt</code> there is no <code>docs/PRD.md</code>: the stories are the requirements. <code>01</code>, <code>02</code> and <code>03</code> stop, and work starts at <code>04-plan-intent #&lt;n&gt;</code> (or <code>AB#&lt;n&gt;</code>). <code>04</code> writes a problem statement, since there is no <code>PRD-NNN</code> to slice. <code>04</code> and <code>05</code> say once which documents the project lacks (<code>PRD.md</code>, and <code>AI-TOOL-GUIDE.md</code> or <code>TEST-STRATEGY.md</code> unless the team added them) and carry on without them.</li>
 </ul>
-<div class="keep k3"><h3 id="init_1">init</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only; the worktree root in your git config on your yes)  ·  <strong>You:</strong> Run the command it suggests</p></div>
+<div class="keep k3"><h3 id="init_1">init</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only; the worktree root in your git config on your yes)  ·  <strong>You:</strong> Run the command it suggests</p></div>
 
 <p>The developer's first command on a project that is already set up, and the one to run whenever you are unsure what to do next. <code>/cuevik-ship:init</code>:</p>
 <ul>
@@ -907,7 +908,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Suggests</strong> one command: merge the waiting PR, resume an issue at its next step, check stories with <code>ready</code>, start the next story with <code>04-plan-intent</code>, or brainstorm a new idea (on an adopted project: file it as a story issue first).</li>
 </ul>
 <p>It creates no branch, worktree, issue or PR, and changes nothing in the tracker.</p>
-<div class="keep k3"><h3 id="01-brainstorm">01-brainstorm</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/01-brainstorm</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> GitHub issue and brainstorming folder  ·  <strong>You:</strong> Approve or reject, then merge</p></div>
+<div class="keep k3"><h3 id="01-brainstorm">01-brainstorm</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/01-brainstorm</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> GitHub issue and brainstorming folder  ·  <strong>You:</strong> Approve or reject, then merge</p></div>
 
 <p>Takes an idea or an existing issue number. Not on an adopted project: there it stops and points to <code>04-plan-intent</code>.</p>
 <ul>
@@ -918,7 +919,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>The outcome</strong> is the PR into the issue branch. If you reject the idea, that PR is the record, and the issue is closed as <em>not planned</em> once you say yes. An abandoned idea is closed the same way and cleaned up like a rejection.</li>
 <li><strong>The board.</strong> If the repo has a board, an idea may land on it, and its card carries through when the idea becomes a story.</li>
 </ul>
-<div class="keep k3"><h3 id="02-audit-prd">02-audit-prd</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/02-audit-prd</code> (cut from <code>main</code>)  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> <code>PRODUCT.md</code> and <code>PRD.md</code> changes  ·  <strong>You:</strong> Review and merge</p></div>
+<div class="keep k3"><h3 id="02-audit-prd">02-audit-prd</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/02-audit-prd</code> (cut from <code>main</code>)  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> <code>PRODUCT.md</code> and <code>PRD.md</code> changes  ·  <strong>You:</strong> Review and merge</p></div>
 
 <p>Checks the approved idea against <code>docs/PRODUCT.md</code> and <code>docs/PRD.md</code>, and ratifies it into new or changed requirements. It uses <code>/cuevik-docs:audit</code> for the check.</p>
 <ul>
@@ -927,7 +928,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>The ratification record</strong> is a machine-readable block in this PR's body, plus a <code>Docs PR:</code> line in the issue's References. The brainstorm file keeps only step 01's decision.</li>
 <li><strong>Rejection here</strong> is a comment on the issue and closing it, with no PR.</li>
 </ul>
-<div class="keep k3"><h3 id="03-create-backlog">03-create-backlog</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> GitHub issues: epic and stories  ·  <strong>You:</strong> Approve the list</p></div>
+<div class="keep k3"><h3 id="03-create-backlog">03-create-backlog</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> GitHub issues: epic and stories  ·  <strong>You:</strong> Approve the list</p></div>
 
 <p>Turns the ratified requirements into GitHub issues. It writes to GitHub only; it does not write <code>docs/BACKLOG.md</code>, which is what <code>/cuevik-start:08-backlog</code> does once at setup.</p>
 <ul>
@@ -937,19 +938,19 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>The board.</strong> If the repo has a board, issues are added to it only from a local session.</li>
 <li><strong>The gate for step 04.</strong> Step 04 checks that the References have an <code>Epic:</code> line and that the issue no longer has the <code>idea</code> label.</li>
 </ul>
-<div class="keep k3"><h3 id="04-plan-intent">04-plan-intent</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/04-plan-intent</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> <code>intent.md</code> in the work folder  ·  <strong>You:</strong> Review and merge</p></div>
+<div class="keep k3"><h3 id="04-plan-intent">04-plan-intent</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/04-plan-intent</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> <code>intent.md</code> in the work folder  ·  <strong>You:</strong> Review and merge</p></div>
 
 <p>States the problem and scope before any solution is proposed, in <code>intent.md</code> in the issue's work folder. It creates the issue branch and worktree when the issue has none: a bug fix or refactor starts here, and so does each extra story from a split.</p>
-<div class="keep k3"><h3 id="05-design-spec">05-design-spec</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/05-design-spec</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> <code>spec.md</code> in the work folder  ·  <strong>You:</strong> Review and merge</p></div>
+<div class="keep k3"><h3 id="05-design-spec">05-design-spec</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/05-design-spec</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> <code>spec.md</code> in the work folder  ·  <strong>You:</strong> Review and merge</p></div>
 
 <p>Writes <code>spec.md</code> in the work folder: behaviour, data, rules and tests. When the project has a <code>docs/TEST-STRATEGY.md</code>, the tests follow its levels, its NFR verification methods and its coverage target; without one the step says so and carries on. If a later step changes an earlier file, the issue's References are refreshed.</p>
-<div class="keep k3"><h3 id="06-build-plan">06-build-plan</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/06-build-plan</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> <code>plan.md</code> in the work folder  ·  <strong>You:</strong> Review and merge</p></div>
+<div class="keep k3"><h3 id="06-build-plan">06-build-plan</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/06-build-plan</code>  ·  <strong>PR to:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/issue</code>  ·  <strong>Writes:</strong> <code>plan.md</code> in the work folder  ·  <strong>You:</strong> Review and merge</p></div>
 
 <p>Turns the spec into <code>plan.md</code>: a dependency-ordered task list that a fresh session can execute.</p>
-<div class="keep k3"><h3 id="07-execute-plan">07-execute-plan</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/07-execute-plan</code> (cut from <code>main</code>)  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> The code  ·  <strong>You:</strong> Review and merge the code PR</p></div>
+<div class="keep k3"><h3 id="07-execute-plan">07-execute-plan</h3><p class="facts"><strong>Branch:</strong> <code>ship/&lt;n&gt;-&lt;slug&gt;/07-execute-plan</code> (cut from <code>main</code>)  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> The code  ·  <strong>You:</strong> Review and merge the code PR</p></div>
 
 <p>Builds the plan on a code branch cut from <code>main</code>, reading <code>plan.md</code> from the issue branch. Before it pushes, it runs a mandatory code review with Claude Code's built-in <code>code-review</code> skill: the PR goes up only when the review is clean or every finding is recorded as a deviation. It checks for that skill before building anything, and stops if Claude Code does not have it. It then opens the code PR to <code>main</code>, on GitHub or Azure Repos. That PR carries only the code, so no <code>docs/ship/</code> file reaches <code>main</code>. Its last line closes the story: <code>Closes #n</code> on GitHub issues, <code>Fixes AB#n</code> on Azure Boards. On Azure Repos the PR is also linked to the work item, which moves when the PR completes with <em>Complete associated work items</em> ticked. The final References refresh happens here.</p>
-<div class="keep k3"><h3 id="cleanup_1">cleanup</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Worktree, local branches, archive tag  ·  <strong>You:</strong> Confirm the list</p></div>
+<div class="keep k3"><h3 id="cleanup_1">cleanup</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Worktree, local branches, archive tag  ·  <strong>You:</strong> Confirm the list</p></div>
 
 <p><code>/cuevik-ship:cleanup &lt;issue#&gt;</code> removes everything local for an issue and keeps what the links need.</p>
 <ul>
@@ -959,7 +960,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Does not close the issue.</strong> The code PR does. A split story is cleaned up on its own, per issue.</li>
 <li><strong>Lists everything</strong> it will delete and asks first. Run it from the main checkout, never from inside the worktree it removes.</li>
 </ul>
-<div class="keep k3"><h3 id="ready">ready</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only)  ·  <strong>You:</strong> Fix the stories it flags</p></div>
+<div class="keep k3"><h3 id="ready">ready</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> Nothing (report only)  ·  <strong>You:</strong> Fix the stories it flags</p></div>
 
 <p><code>/cuevik-ship:ready [&lt;id&gt;…]</code> is the Product Owner's check before a story enters development: can a developer build it, and can anyone tell when it is done, without asking the author? It reads stories from GitHub issues or Azure DevOps Boards (with <code>--iteration</code>, <code>--area</code> or <code>--state</code> on Azure DevOps) and reports each as <strong>Ready</strong>, <strong>Needs work</strong> or <strong>Blocked</strong>:</p>
 <ul>
@@ -971,7 +972,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <hr/>
 <div class="keep k2"><h2 id="11-reference-cuevik-docs"><span class="num">11</span>Reference: cuevik-docs</h2><p>Two commands for the source-of-truth documents named in <code>.cuevik/lineage.json</code>. <code>cuevik-start</code> and <code>cuevik-ship</code> both depend on this plugin, so it installs with them. Every command is <code>/cuevik-docs:&lt;name&gt;</code>.</p></div>
 
-<div class="keep k3"><h3 id="audit">audit</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> A findings report  ·  <strong>You:</strong> Read the report</p></div>
+<div class="keep k3"><h3 id="audit">audit</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> A findings report  ·  <strong>You:</strong> Read the report</p></div>
 
 <p>Reads the project's documents once and runs three lenses over them:</p>
 <ul>
@@ -983,7 +984,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 disagreement. Each finding comes with where both sides say it, which one is right, the impact and
 the exact fix. It changes nothing unless you add <code>fix</code>, which offers only the safe fixes (broken
 links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit-prd</code> calls it.</p>
-<div class="keep k3"><h3 id="update">update</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> <code>docs/update/&lt;doc&gt;</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> The document, via PR  ·  <strong>You:</strong> Review and merge</p></div>
+<div class="keep k3"><h3 id="update">update</h3><p class="facts"><strong>Branch:</strong> <code>docs/update/&lt;doc&gt;</code>  ·  <strong>PR to:</strong> <code>main</code>  ·  <strong>Writes:</strong> The document, via PR  ·  <strong>You:</strong> Review and merge</p></div>
 
 <p>Revises one source-of-truth document after its step has merged. Use it any time reality diverges from a document, instead of re-running the step.</p>
 <ul>
@@ -1044,7 +1045,7 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <hr/>
 <div class="keep k2"><h2 id="12-reference-cuevik-deck"><span class="num">12</span>Reference: cuevik-deck</h2><p>One command, standalone. It needs no repository and opens no PR: it reads a Statement of Work, interviews you, and writes two files, a reviewed brief and a slide deck, to a folder you choose. Every command is <code>/cuevik-deck:&lt;name&gt;</code>.</p></div>
 
-<div class="keep k3"><h3 id="kickoff-meeting">kickoff-meeting</h3><p class="facts"><strong>Status:</strong> <span class="tag available">Available</span>  ·  <strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> <code>KICKOFF-BRIEF.md</code> and the deck  ·  <strong>You:</strong> Answer the questionnaire, approve the brief</p></div>
+<div class="keep k3"><h3 id="kickoff-meeting">kickoff-meeting</h3><p class="facts"><strong>Branch:</strong> none  ·  <strong>PR to:</strong> none  ·  <strong>Writes:</strong> <code>KICKOFF-BRIEF.md</code> and the deck  ·  <strong>You:</strong> Answer the questionnaire, approve the brief</p></div>
 
 <p>Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, deliverables, scope, timeline and commercial model. It then runs a structured questionnaire one section at a time, pre-filled from the SoW so you confirm or correct rather than answer from scratch: engagement and scope, technical landscape, agile ways of working, non-functional requirements (with measurable targets), governance and expectations, and risks. It assembles the answers into <code>KICKOFF-BRIEF.md</code> for your approval, then renders a client-ready deck — PowerPoint by default, or Google Slides or Claude Design Slides on request. Both files land in the folder you name; nothing is committed, and no number is invented for a requirement — an unanswered target is marked <code>[TBD]</code> to resolve before the kickoff.</p>
 <hr/>
@@ -1056,7 +1057,6 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <th>Command</th>
 <th>Title</th>
 <th>What it does</th>
-<th>Status</th>
 </tr>
 </thead>
 <tbody>
@@ -1064,175 +1064,146 @@ links, stale dates, README transcription) as one PR. <code>/cuevik-ship:02-audit
 <td><code>/cuevik-start:00-bootstrap</code></td>
 <td class="nw">Bootstrap</td>
 <td>Connects or creates the GitHub repo and, optionally, a project board, then lands the governance baseline in a reviewed PR.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:01-product-concept</code></td>
 <td>Product Concept</td>
 <td>Drafts the product concept with you: what it is, who it is for and why it exists.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:02-product-requirements</code></td>
 <td class="nw">Requirements</td>
 <td>Turns the concept into numbered, testable requirements (the PRD).</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:03-architecture</code></td>
 <td class="nw">Architecture</td>
 <td>Designs the system: components, data, integrations and the decisions behind them.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:04-tech-stack</code></td>
 <td class="nw">Tech Stack</td>
 <td>Locks the approved technologies and the build, test and lint commands.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:05-test-strategy</code></td>
 <td>Test Strategy</td>
 <td>Sets the test levels, coverage target, environments, NFR verification, quality owners and defect handling.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:06-ai-tool-guide</code></td>
 <td>AI Tool Guide</td>
 <td>Sets the rules for AI coding assistants and generates the files each one reads.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:07-readme</code></td>
 <td class="nw">README</td>
 <td>Replaces the boilerplate README with the project's real entry point.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:08-backlog</code></td>
 <td>Initial Backlog</td>
 <td>Derives epics and stories from the product docs and files them as GitHub issues.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:09-finalize</code></td>
 <td>Finalize Governance</td>
 <td>Removes the initiation-only rules from CONTRIBUTING.md and hands over the permanent ones.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:init</code></td>
 <td class="nw">Init</td>
 <td>The one command to start: validates the folder, asks where stories and code live, runs the right setup lane, checks it and suggests the next command.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:status</code></td>
 <td class="nw">Status</td>
 <td>Shows how far initiation has got, from what is merged on GitHub or Azure Repos. Read-only.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:cleanup</code></td>
 <td class="nw">Clean up</td>
 <td>Deletes local <code>init/*</code> branches whose PR is merged, after listing them for your confirmation.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:express</code></td>
 <td class="nw">Express</td>
 <td>The lean path for an MVP or spike: governance, a lean product concept and PRD, and the backlog, in one session and one PR.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:adopt</code></td>
 <td class="nw">Adopt</td>
 <td>Takes an existing repo under the plugins: records the tracker and code host, and drafts the product concept, architecture and tech stack from what is already there.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-start:migrate</code></td>
 <td class="nw">Migrate</td>
 <td>Brings an older repo's <code>.cuevik/</code> files up to the current contract versions in one reviewed PR.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:01-brainstorm</code></td>
 <td class="nw">Brainstorm</td>
 <td>Takes an idea or an existing issue, checks it is not a duplicate, and explores it until you can approve or reject it.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:02-audit-prd</code></td>
 <td class="nw">Audit PRD</td>
 <td>Checks the approved idea against the product docs and ratifies it into new or changed requirements.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:03-create-backlog</code></td>
 <td>Create Backlog</td>
 <td>Files the requirements as an epic and stories on GitHub, splitting the idea when it covers several.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:04-plan-intent</code></td>
 <td class="nw">Plan Intent</td>
 <td>States the problem and scope, before any solution, in the issue's own work folder.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:05-design-spec</code></td>
 <td class="nw">Design Spec</td>
 <td>Writes the spec: behaviour, data, rules and tests.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:06-build-plan</code></td>
 <td class="nw">Build Plan</td>
 <td>Turns the spec into a dependency-ordered task list that a fresh session can execute.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:07-execute-plan</code></td>
 <td class="nw">Execute Plan</td>
 <td>Builds the plan on a code branch and opens the code PR to <code>main</code>.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:init</code></td>
 <td class="nw">Init</td>
 <td>The developer's entry: validates the project, sets up sign-in and the worktree root, shows work in flight and open stories, and suggests the next command. Read-only.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:ready</code></td>
 <td class="nw">Ready</td>
 <td>Checks user stories before development and reports Ready, Needs work or Blocked, with suggested rewrites of weak acceptance criteria. Read-only.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-ship:cleanup</code></td>
 <td class="nw">Clean up</td>
 <td>Removes the issue's worktree and local branches and archives the remote branch as a tag, after listing them for your confirmation.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-docs:audit</code></td>
 <td class="nw">Audit</td>
 <td>Reads your docs once and reports gaps (Align), contradictions (Drift) and duplication (Absorb).</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-docs:update</code></td>
 <td class="nw">Update</td>
 <td>Updates one source-of-truth document through a reviewed PR, using its owner and reviewers from the lineage, and flags downstream documents.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 <tr>
 <td><code>/cuevik-deck:kickoff-meeting</code></td>
 <td>Kickoff Meeting</td>
 <td>Turns a Statement of Work into a project kickoff deck via a discovery questionnaire and a reviewed brief.</td>
-<td class="nw"><span class="tag available">Available</span></td>
 </tr>
 </tbody>
 </table></div>
