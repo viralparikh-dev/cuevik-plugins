@@ -434,7 +434,7 @@ def shape(body_html, eyebrow, foot, overview=False):
             num = soup.new_tag("span", attrs={"class": "num"}); num.string = m[1]
             h2.append(num); h2.append(m[2])
     h2s = soup.find_all("h2")
-    for title in ("What you get", "The three setups") if overview else ("What you get",):  # each H3 + its paragraph becomes a card
+    for title in ("What you get", "Supported setups") if overview else ("What you get",):  # each H3 + its paragraph becomes a card
         head = next(h for h in h2s if h.get_text().startswith(title))
         sibs = []
         for s in head.find_next_siblings():

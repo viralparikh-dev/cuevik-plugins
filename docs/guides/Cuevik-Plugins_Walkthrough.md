@@ -47,7 +47,7 @@ Small teams and solo developers. On a team this size, one person is usually the 
 |---|---|
 | Hat, role | Product Owner (what gets built) or Architect (how). A role, not a GitHub or Azure DevOps account: one person can wear both. |
 | Owner, reviewers | Each document has one owner role, which drafts it with Claude, and reviewer roles, which approve its PR. See [Who owns which document](#14-who-owns-which-document). |
-| Setup A, B, C | Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See [The three setups](#3-the-three-setups). |
+| Setup A, B, C | Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See [Supported setups](#3-supported-setups). |
 | Lane | The one way a project is set up: the full setup, `express` or `adopt`. |
 | Step | One numbered command, run in its own session (`04-tech-stack` may share `03-architecture`'s). Most end in one PR; ship `03-create-backlog` files issues instead. |
 | Express | The lean lane for an MVP or spike: the work of steps `00`, `01`, `02` and `08` in one session and one PR. GitHub only. |
@@ -92,7 +92,7 @@ Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init
 
 ---
 
-## 3. The three setups
+## 3. Supported setups
 
 `init` asks two questions: where do the user stories live, and where does the code live? The answers pick one of three setups. Every later command reads them, so the ship commands are the same in all three.
 
@@ -299,7 +299,7 @@ Then carry on at `04-plan-intent #123`, as above.
 
 ### Finish
 
-Merge the code PR from `07-execute-plan`. On GitHub issues, `Closes #123` closes the story. On Azure Boards, see [the three setups](#3-the-three-setups) for how the story moves. Then run `/cuevik-ship:cleanup <n>` from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.
+Merge the code PR from `07-execute-plan`. On GitHub issues, `Closes #123` closes the story. On Azure Boards, see [supported setups](#3-supported-setups) for how the story moves. Then run `/cuevik-ship:cleanup <n>` from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.
 
 ### A day in setup C
 

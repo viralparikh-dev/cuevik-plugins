@@ -34,7 +34,7 @@ Every step ends in a change a person approves. Nothing happens without a yes, an
 
 Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.
 
-## The three setups
+## Supported setups
 
 ### All on GitHub
 
