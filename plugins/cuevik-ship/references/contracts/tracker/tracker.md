@@ -77,7 +77,7 @@ The write operations take the same arguments on both trackers. On Azure Boards:
 
 | Operation | What it does |
 | --- | --- |
-| `item.create` | The type is `--type` (a role, `story`, `epic`, `feature` or `bug`, mapped through `workItemTypes`, or any type name, e.g. `Task`); without it, the first label that is a role. Neither: exit 2. Every other label becomes a tag |
+| `item.create` | The type is `--type` (a role, `story`, `epic`, `feature` or `bug`, mapped through `workItemTypes`, or any type name, e.g. `Task`); without it, the first label that is a role; neither, the story type (Azure Boards has no `idea` type, so an idea is a story tagged `idea`). Every other label becomes a tag |
 | `item.create`, `item.edit` `--body-file` | Written as Markdown (`multilineFieldsFormat`). A body section headed `Acceptance criteria` (any heading level) goes to the acceptance criteria field (`fields.acceptanceCriteria`); the rest is the description |
 | labels | Tags. `--add-label` / `--remove-label` change the item's tags. A `priority:must`, `priority:should` or `priority:could` label also sets *Priority* to 1, 2 or 3 |
 | `item.edit --type` | Changes the work item type |

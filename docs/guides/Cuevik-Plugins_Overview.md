@@ -80,7 +80,7 @@ User stories in Azure DevOps Boards. Code in Azure Repos.
 - **Code, but not on Cuevik yet.** Adopt documents what is already there and changes nothing about how the team works: the stories stay the requirements, and the README, settings, boards and work items are left alone.
 - **Set up with an older plugin version.** Init spots it and names migrate.
 - **Already set up.** Each developer runs the ship init to see what is in flight and what to pick up next.
-- **A new idea on an adopted project** is written as a story first, then starts at the intent step: the brainstorm path runs only on a fresh GitHub project.
+- **A new idea on an adopted project** is written as a story first, then starts at the intent step: the brainstorm path runs only on a project set up from scratch.
 
 ## Every command
 

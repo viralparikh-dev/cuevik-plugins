@@ -120,13 +120,13 @@ first rule that matches gives Recommended; the next matching rules give the Also
 | --- | --- | --- |
 | 1 | A dirty tree | `Commit or stash your changes`, before anything below |
 | 2 | An in-flight issue has a waiting PR | `Review and merge PR #<pr>`, then the issue's next step |
-| 3 | An in-flight issue has no waiting PR | `/cuevik-ship:<next> <ref>`, run in its worktree when it has one (`cd <worktree>` first). `<next>` is the step after its position (`process.md` order; on Azure Boards and on an adopted repo 01–03 are skipped, so `not started` is `04-plan-intent`). Position `07-execute-plan` merged: `/cuevik-ship:cleanup <n>` from the main checkout |
+| 3 | An in-flight issue has no waiting PR | `/cuevik-ship:<next> <ref>`, run in its worktree when it has one (`cd <worktree>` first). `<next>` is the step after its position (`process.md` order; on an adopted repo 01–03 are skipped, so `not started` is `04-plan-intent`). Position `07-execute-plan` merged: `/cuevik-ship:cleanup <n>` from the main checkout |
 | 4 | An open story has no acceptance criteria (Azure DevOps), or there are stories and the operator wants a check first | `/cuevik-ship:ready <ids>` — the PO check before anyone picks them up |
 | 5 | Open stories (Azure DevOps) | `/cuevik-ship:04-plan-intent AB#<id>` for the first story in iteration order that has criteria |
 | 6 | Open stories (GitHub) | `/cuevik-ship:04-plan-intent #<n>` for the first story (on an adopted repo, the first open issue §3 listed) |
 | 7 | Open ideas not in flight (GitHub) | `/cuevik-ship:01-brainstorm <n>`. On an adopted repo, where 01–03 stop (`config.md`): `/cuevik-ship:04-plan-intent #<n>` (04 removes the `idea` label) |
 | 8 | Nothing open (GitHub) | `/cuevik-ship:01-brainstorm "<your idea>"`. On an adopted repo: `File the idea as a story issue, then /cuevik-ship:04-plan-intent #<n>` |
-| 9 | Nothing open (Azure DevOps) | `No open stories in Azure Boards. Ask your Product Owner, or start a bug fix or refactor with /cuevik-ship:04-plan-intent "<description>"` |
+| 9 | Nothing open (Azure DevOps) | `/cuevik-ship:01-brainstorm "<your idea>"`. On an adopted repo: `No open stories in Azure Boards. Ask your Product Owner, or start a bug fix or refactor with /cuevik-ship:04-plan-intent "<description>"` |
 
 When several in-flight issues match rule 2 or 3, Recommended is the one with the newest branch;
 list up to two others as Also. Never suggest a command for an issue `ship-state.sh` could not

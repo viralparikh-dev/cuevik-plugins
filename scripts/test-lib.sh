@@ -165,15 +165,21 @@ bootstrapped_ado() {
   on_main .cuevik/config.json '{"schemaVersion": 7, "origin": "adopted", "boardState": "none", "backlogModel": "flat", "tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}}'
   on_main .cuevik/lineage.json '{"schemaVersion": 2}'
 }
+# bootstrapped_ado_initiated: an Azure Boards tracker on a repo set up by the full setup (epic-grouped).
+bootstrapped_ado_initiated() {
+  on_main .cuevik/config.json '{"schemaVersion": 7, "origin": "initiated", "boardState": "none", "backlogModel": "epic-grouped", "initiation": {"epic": 1, "stories": {"product-concept": 2}}, "tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}}'
+  on_main .cuevik/lineage.json '{"schemaVersion": 2}'
+}
 # bootstrapped_ado_repos: Azure Boards and Azure Repos.
 bootstrapped_ado_repos() {
   on_main .cuevik/config.json '{"schemaVersion": 7, "boardState": "none", "backlogModel": "flat", "tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}, "codeHost": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam", "repository": "fabrikam-web"}}'
   on_main .cuevik/lineage.json '{"schemaVersion": 2}'
 }
-# work_item <id> <type> <title> <state>: the Azure Boards item az returns.
+# work_item <id> <type> <title> <state> [<parent id> [<tags>]]: the Azure Boards item az returns.
 work_item() {
-  jq -n --argjson id "$1" --arg t "$2" --arg ti "$3" --arg st "$4" \
-    '{id: $id, fields: {"System.WorkItemType": $t, "System.Title": $ti, "System.State": $st, "System.Description": "<p>As a buyer</p>"}}' > "$AZ_ITEM"
+  jq -n --argjson id "$1" --arg t "$2" --arg ti "$3" --arg st "$4" --arg p "${5:-}" --arg tags "${6:-}" \
+    '{id: $id, fields: ({"System.WorkItemType": $t, "System.Title": $ti, "System.State": $st, "System.Description": "<p>As a buyer</p>"}
+      + (if $p == "" then {} else {"System.Parent": ($p | tonumber)} end) + (if $tags == "" then {} else {"System.Tags": $tags} end))}' > "$AZ_ITEM"
 }
 
 # pr <head> <state> <number> <date> <title> [<oid> [<base>]]: a pull request GitHub holds.

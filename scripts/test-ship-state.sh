@@ -238,16 +238,26 @@ issue_branch 41 widget
 export GH_FAIL_HEAD="$W/05-design-spec"
 run 41 05-design-spec; code 1; has "Could not read pull requests for $W/05-design-spec from GitHub: HTTP 502: Bad Gateway"; hasnt '== issue'
 
-NAME="Azure Boards: 01 to 03 point to 04; a story starts 04 by AB#id"
+NAME="Azure Boards, adopted: 01 to 03 point to 04; a story starts 04 by AB#id"
 new_repo; bootstrapped_ado; work_item 123 "User Story" "Pay by card" "New"
-run AB#123 01-brainstorm; code 0; has 'result: stop'; has 'Stories come from Azure DevOps on this repo: run /cuevik-ship:04-plan-intent AB#123.'
+run AB#123 01-brainstorm; code 0; has 'result: stop'; has 'This repo was adopted'; has '04-plan-intent AB#123.'
 run 123 03-create-backlog; code 0; has 'result: stop'; has '04-plan-intent AB#123'
-run --preflight 01-brainstorm; code 1; has 'Stories come from Azure DevOps on this repo: write the story in Azure Boards'
-run --preflight 03-create-backlog; code 1; has '04-plan-intent AB#<id>'
+run --preflight 01-brainstorm; code 1; has 'This repo was adopted'
+run --preflight 03-create-backlog; code 1; has 'This repo was adopted'
 run AB#123 04-plan-intent; code 0; has 'number: 123'; has 'state: open'; has 'labels: story'
 has 'tracker: azure-devops'; has 'ref: AB#123'; has 'result: pass'
 issue_branch 123 pay-by-card
 run AB#123 04-plan-intent; code 0; has 'result: pass'; hasnt 'Epic: line'
+
+NAME="Azure Boards, initiated: 01 to 03 run; after 03 a story needs no idea tag and a parent epic"
+new_repo; bootstrapped_ado_initiated; work_item 123 "User Story" "Pay by card" "New" "" "idea"
+run --preflight 01-brainstorm; code 0; has 'preflight: ok'
+run --preflight 03-create-backlog; code 0; has 'preflight: ok'
+run AB#123 01-brainstorm; code 0; has 'labels: story,idea'; has 'result: pass'
+issue_branch 123 pay; pr "ship/123-pay/01-brainstorm" MERGED 5 2026-11-02T10:00:00Z "b" "" "ship/123-pay/issue"
+run AB#123 04-plan-intent; has 'result: stop'; has 'AB#123 is still an idea'
+work_item 123 "User Story" "Pay by card" "New"; run AB#123 04-plan-intent; has 'result: stop'; has 'AB#123 has no parent epic in Azure Boards'
+work_item 123 "User Story" "Pay by card" "New" 100; run AB#123 04-plan-intent; has 'result: pass'
 
 NAME="Azure Boards: 04 refuses an epic, a feature and a closed story"
 new_repo; bootstrapped_ado

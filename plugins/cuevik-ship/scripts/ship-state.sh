@@ -6,7 +6,7 @@
 #                                                 without an issue (01 on a new idea, 03 on IDs, 04
 #                                                 on a free description); prints "preflight: ok".
 #                                                 Given 01 or 03 it also stops (exit 1) where they
-#                                                 never run: an Azure Boards tracker or an adopted repo
+#                                                 never run: an adopted repo
 #         bash ship-state.sh <issue> [<step>]
 #           <issue>  41, #41 or the issue's URL
 #           <step>   01-brainstorm 02-audit-prd 03-create-backlog 04-plan-intent 05-design-spec
@@ -90,9 +90,7 @@ REF="#$ISSUE"; [ "$KIND" != "azure-devops" ] || REF="AB#$ISSUE"   # how PRs and 
 if [ "$STEP" != "cleanup" ] && [ -n "$STEP" ] && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   stop "Uncommitted changes detected — commit or stash before continuing."
 fi
-if [ -n "$PREFLIGHT_STEP" ]; then   # the gate's 01-03 stops, for 01 on a new idea and 03 on IDs (gate.md)
-  [ "$KIND" != "azure-devops" ] \
-    || stop "Stories come from Azure DevOps on this repo: write the story in Azure Boards, then run /cuevik-ship:04-plan-intent AB#<id>."
+if [ -n "$PREFLIGHT_STEP" ]; then   # the gate's 01-03 stop, for 01 on a new idea and 03 on IDs (gate.md)
   [ "$ORIGIN" != "adopted" ] \
     || stop "This repo was adopted: its stories are the requirements and there is no docs/PRD.md. File the idea as a story issue, then run /cuevik-ship:04-plan-intent #<n>."
 fi
@@ -258,6 +256,10 @@ ref_number() {  # the issue or PR number on a "- <label>: #<n>" line of the bloc
     f && index($0, "- " label ":") == 1 { if (match($0, /#[0-9]+/)) { print substr($0, RSTART + 1, RLENGTH - 1); exit } }' "$TMP/body.md" | head -n 1
 }
 EPIC="$(ref_number Epic)"; [ -n "$EPIC" ] || EPIC="-"
+# Azure Boards keeps no References block (references-block.md): the story's epic is its parent link.
+if [ "$KIND" = "azure-devops" ]; then
+  EPIC="$(bash "$TRACKER" parent "$ISSUE" 2>/dev/null | tr -d '\r')"; [ -n "$EPIC" ] || EPIC="-"
+fi
 DOCS_PR="$(ref_number "Docs PR")"; [ -n "$DOCS_PR" ] || DOCS_PR="-"
 BACKLOG_MODEL="$(git show "$MAIN_SHA:.cuevik/config.json" 2>/dev/null | grep -o '"backlogModel"[[:space:]]*:[[:space:]]*"[a-z-]*"' | head -n 1 | sed 's/.*"\([a-z-]*\)"$/\1/')"
 
@@ -309,12 +311,7 @@ need_previous() {
   esac
 }
 
-if [ "$KIND" = "azure-devops" ]; then
-  case "$STEP" in
-    01-brainstorm | 02-audit-prd | 03-create-backlog)
-      fail_gate "Stories come from Azure DevOps on this repo: run /cuevik-ship:04-plan-intent $REF." ;;
-  esac
-elif [ "$ORIGIN" = "adopted" ]; then
+if [ "$ORIGIN" = "adopted" ]; then
   case "$STEP" in
     01-brainstorm | 02-audit-prd | 03-create-backlog)
       fail_gate "This repo was adopted: its stories are the requirements and there is no docs/PRD.md. Run /cuevik-ship:04-plan-intent $REF." ;;
@@ -383,10 +380,9 @@ if [ "$RESULT" = "pass" ]; then
     04-plan-intent)
       if [ "$I_STATE" = "closed" ]; then fail_gate "$REF is closed."
       elif has_label epic; then fail_gate "$REF is an epic: plan one of its stories."
-      elif [ "$KIND" = "azure-devops" ]; then
-        # The story was written in Azure Boards: no idea, Epic: line or story label from 03 to check.
+      elif [ "$KIND" = "azure-devops" ] && ! has_label story && ! has_label bug; then
         # Its labels are the role of its type (tracker.md), so a feature is refused like an epic.
-        has_label story || has_label bug || fail_gate "$REF is not a story or a bug in Azure Boards: plan a story."
+        fail_gate "$REF is not a story or a bug in Azure Boards: plan a story."
       elif [ "$ORIGIN" = "adopted" ]; then
         # No 02 or 03 here: the issue is the story as filed, with no Epic: line or story label to check.
         # An idea label is accepted too: 04 removes it (04-plan-intent, path B).
@@ -396,6 +392,7 @@ if [ "$RESULT" = "pass" ]; then
         # a refactor or a split story too, and a resumed 04 on one would be refused.
         if has_label idea; then fail_gate "$REF is still an idea: it has not been through 02 and 03."
         elif [ "$BACKLOG_MODEL" = "flat" ]; then has_label story || fail_gate "$REF has no story label: it has not been through 03."
+        elif [ "$KIND" = "azure-devops" ]; then [ "$EPIC" != "-" ] || fail_gate "$REF has no parent epic in Azure Boards: it has not been through 03."
         else [ "$EPIC" != "-" ] || fail_gate "The References block of $REF has no Epic: line: it has not been through 03."; fi
       else
         has_label idea && fail_gate "$REF is still an idea: it has not been through 02 and 03."

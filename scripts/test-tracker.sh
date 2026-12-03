@@ -134,7 +134,8 @@ pis '[.[] | select(.path | startswith("/multilineFieldsFormat/")) | .value] | un
 pis '[.[] | select(.path == "/fields/System.Title")] | length' '0'
 ta "ado create: --type takes a type name"; run create --title "INIT-01: Concept" --body-file "$WORK/story.md" --label initiation --type Task; code 0
 azcalled "--type Task --title INIT-01: Concept"; pis '[.[] | select(.path == "/fields/System.Tags") | .value]' '["initiation"]'
-ta "ado create: no type and no role label"; run create --title t --body-file "$WORK/story.md" --label idea; code 2; has "needs --type"
+ta "ado create: no type and no role label is a story"; run create --title t --body-file "$WORK/story.md" --label idea; code 0
+azcalled "--type Product Story --title t"; pis '[.[] | select(.path == "/fields/System.Tags") | .value]' '["idea"]'
 ta "ado edit: tags merged with the item's, removed ones dropped, type changed"; rm -f "$WORK/patch.json"
 run edit 123 --add-label shaping --remove-label web --type bug; code 0
 pis '[.[] | select(.path == "/fields/System.Tags") | .value]' '["checkout; shaping"]'

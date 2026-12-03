@@ -10,8 +10,8 @@ a project set up with `/cuevik-start:init`: it reads `.cuevik/config.json` and
 GitHub Issues or in Azure Boards (`config.md`, The tracker and the code host). Run every command
 through the Bash tool.
 
-**On an Azure Boards tracker** the story already exists: the loop starts at `04-plan-intent
-AB#<n>`, and 01, 02 and 03 stop with that pointer. Every `#<n>` this process writes in a PR title
+**On an Azure Boards tracker** the loop is the same, with work items for issues (`config.md`, An
+Azure Boards tracker). Every `#<n>` this process writes in a PR title
 or body is written `AB#<n>` (the gate's `ref:`), and 07's `Closes #<n>` is `Fixes AB#<n>`: a plain
 `#<n>` on GitHub links whatever unrelated issue or PR has that number.
 
