@@ -24,16 +24,6 @@ Keep the documents that define the project honest: audit them for gaps, contradi
 
 Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.
 
-## The whole cycle
-
-![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
-
-Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
-
-## Built for small teams
-
-Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.
-
 ## Supported setups
 
 ### All on GitHub
@@ -47,6 +37,16 @@ User stories in Azure DevOps Boards. Code in Azure Repos.
 ### Azure Boards and GitHub Repo
 
 User stories in Azure DevOps Boards. Code on GitHub.
+
+## The whole cycle
+
+![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
+
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
+
+## Built for small teams
+
+Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.
 
 ## A new project
 
