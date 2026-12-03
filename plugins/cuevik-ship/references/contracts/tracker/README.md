@@ -5,7 +5,7 @@ apart on a command, and so a second tracker can be added behind the same names.
 
 | File | What it is |
 |---|---|
-| `tracker.md` | The operations (`item.view`, `item.field`, `item.list`, `item.create`, `item.edit`, `item.comment`, `item.close`, `item.parent`, `item.link`, `item.query`, `tracker.kind`, `tracker.auth`), the trackers (GitHub Issues; Azure Boards, read-only) and their settings. Skills load this file. |
+| `tracker.md` | The operations (`item.view`, `item.field`, `item.list`, `item.create`, `item.edit`, `item.comment`, `item.close`, `item.parent`, `item.link`, `item.query`, `tracker.kind`, `tracker.auth`), the trackers (GitHub Issues; Azure Boards) and their settings. Skills load this file. |
 | `tracker.sh` | The operations as one script. Skills and plugin scripts run it; nothing else calls `gh issue`. |
 
 Like the board core it has no schema: it describes calls, not a file in the project repo.

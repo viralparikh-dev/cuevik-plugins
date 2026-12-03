@@ -140,6 +140,6 @@ NAME="Azure Boards: the block is shown, never written"
 new_repo; bootstrapped_ado; work_item 123 "User Story" "Pay by card" "New"
 git -C "$REPO" branch "ship/123-pay/issue" main && git -C "$REPO" push -q origin "ship/123-pay/issue"
 pr "ship/123-pay/04-plan-intent" OPEN 9 2026-11-05 "docs(ship): intent for AB#123" abc "ship/123-pay/issue"
-run AB#123 apply; code 0; has 'action: skipped (read-only tracker)'; edited && fail "the tracker was written"
+run AB#123 apply; code 0; has 'action: skipped (Azure Boards)'; edited && fail "the tracker was written"
 
 finish "ship-refs"

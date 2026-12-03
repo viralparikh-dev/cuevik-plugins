@@ -4,9 +4,12 @@ The issue description carries a `## References` section: links to the issue's fi
 **never file content**. It is the issue's progress record. Every command refreshes it after its
 gate check and again when it opens its PR; operators do not edit between the markers.
 
-On an Azure Boards tracker (`config.md`) the block is never written: the tracker is read-only.
-`ship-refs.sh` still derives it and prints it with `action: skipped (read-only tracker)`; put it
-in the step's PR body instead, so the links stay findable.
+On an Azure Boards tracker (`config.md`) the block is not written into the work item: a
+person-written description is HTML, rewriting it as Markdown cannot be undone, and whether Azure
+keeps the block's HTML comment markers in Markdown is not verified. `ship-refs.sh` still derives it
+and prints it with `action: skipped (Azure Boards)`; put it in the step's PR body instead, so the
+links stay findable. The `Epic:` line has no block to live in: there the story's epic is its parent
+link (`tracker.sh parent`), which `03-create-backlog` sets.
 
 ## Format
 

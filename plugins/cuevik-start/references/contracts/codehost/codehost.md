@@ -45,10 +45,13 @@ Repos pairs only with an Azure Boards tracker (tracker core).
 | `codehost.kind` | `kind` | `github` or `azure-devops` |
 | `repo.name` | `repo name` · `repo full` | the repo's name, or `owner/name` (Azure Repos: `project/name`) |
 | `file.permalink` | `permalink <sha> <path>` | a browser link to the file at that commit |
+| `repo.view` | `repo view` | JSON: `exists`, `empty`, `defaultBranch` (or `null`), `url`. A missing Azure Repos repo is `{"exists": false, …}` with exit 0 |
+| `repo.create` | `repo create` | Azure Repos: creates `codeHost.repository`, prints its git URL. GitHub: exit 3 (00-bootstrap runs `gh repo create`) |
+| `repo.defaultBranch` | `repo default-branch <b>` | Azure Repos: makes `<b>` the default branch (needs *Edit policies* or project admin). GitHub: exit 3 |
 | `pr.list` | `pr list [--head <b>] [--base <b>] [--state open\|closed\|merged\|all] [--limit <n>]` | one line per PR, tab-separated, title last: `state number date head_oid head base title`. `state` is `MERGED`, `OPEN` or `CLOSED` (Azure Repos: completed, active, abandoned); `date` the merge date when merged, else the creation date (ISO 8601). An empty field is `-` |
 | `pr.view` | `pr view <n>` | `state base head_oid`, tab-separated |
 | `pr.body` | `pr body <n>` | the description |
-| `pr.create` | `pr create --base <b> --head <b> --title <t> --body-file <f> [--draft] [--work-item <id>]` | the new PR's URL. `--work-item` links an Azure Boards item on Azure Repos and is dropped on GitHub, where the body's `Fixes AB#<id>` line links it |
+| `pr.create` | `pr create --base <b> --head <b> --title <t> --body-file <f> [--draft] [--work-item <id>]… [--delete-branch]` | the new PR's URL. `--work-item` (repeatable) links Azure Boards items on Azure Repos, and `--delete-branch` deletes the source branch when the PR completes; both are dropped on GitHub, where the body's `Fixes AB#<id>` line links an item and the repo's auto-delete setting removes the branch |
 | `branch.policy` | `branch-policy <branch>` | JSON, report only: `source`, `requiredReviewers`, `requiredChecks[]`, `linearHistory`, `allowForcePush` |
 
 `branch.policy` never changes a rule. On GitHub it reads the rules in force on the branch from the

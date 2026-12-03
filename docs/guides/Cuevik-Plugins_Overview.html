@@ -113,7 +113,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-table{table-layout:fixed} th:first-child,td:first-child{width:285px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Overview</div><h1 id="cuevik-plugins-overview">Cuevik Plugins — Overview</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to merged code. Claude drafts each document and change, and a person approves it before it counts.</p></header>
+table{table-layout:fixed} th:first-child,td:first-child{width:285px} table{font-size:12.5px} th,td{padding:3px 10px} .tbl{margin:4px 0 8px} h3{margin:12px 0 4px}</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Overview</div><h1 id="cuevik-plugins-overview">Cuevik Plugins — Overview</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.11.3, cuevik-ship 0.17.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to a merged code PR, in four steps: init, set up, ready and ship. They work in three setups: A, stories and code on GitHub; B, stories and code on Azure DevOps; C, stories in Azure DevOps Boards with code on GitHub. Claude drafts each document and change, and a person approves it before it counts.</p></header>
 
 
 <hr/>
@@ -179,10 +179,10 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} table{font-
 <text class="f-t f-s" x="324" y="201">Once set up: <tspan class="f-m">audit</tspan> the documents, <tspan class="f-m">update</tspan> one through a reviewed PR</text>
 </svg></figure></div>
 
-<p>Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards are read, never changed: people write them there, and the finished code closes them.</p>
-<div class="keep k2"><h2 id="who-it-is-for">Who it is for</h2><p>Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.</p></div>
+<p>Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.</p>
+<div class="keep k2"><h2 id="built-for-small-teams">Built for small teams</h2><p>Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.</p></div>
 
-<div class="keep k2"><h2 id="the-three-setups">The three setups</h2><div class="cards"><div class="card-box"><div class="keep k3"><h3 id="all-on-github">All on GitHub</h3><p>User stories in GitHub issues, with an optional project board. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="all-on-azure-devops">All on Azure DevOps</h3><p>User stories in Azure DevOps Boards. Code in Azure Repos.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="azure-boards-and-github-repo">Azure Boards and GitHub Repo</h3><p>User stories in Azure DevOps Boards. Code on GitHub.</p></div></div></div></div>
+<div class="keep k2"><h2 id="supported-setups">Supported setups</h2><div class="cards"><div class="card-box"><div class="keep k3"><h3 id="all-on-github">All on GitHub</h3><p>User stories in GitHub issues, with an optional project board. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="all-on-azure-devops">All on Azure DevOps</h3><p>User stories in Azure DevOps Boards. Code in Azure Repos.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="azure-boards-and-github-repo">Azure Boards and GitHub Repo</h3><p>User stories in Azure DevOps Boards. Code on GitHub.</p></div></div></div></div>
 
 
 
@@ -322,7 +322,7 @@ table{table-layout:fixed} th:first-child,td:first-child{width:285px} table{font-
 <li><strong>Code, but not on Cuevik yet.</strong> Adopt documents what is already there and changes nothing about how the team works: the stories stay the requirements, and the README, settings, boards and work items are left alone.</li>
 <li><strong>Set up with an older plugin version.</strong> Init spots it and names migrate.</li>
 <li><strong>Already set up.</strong> Each developer runs the ship init to see what is in flight and what to pick up next.</li>
-<li><strong>A new idea on an adopted project</strong> is written as a story first, then starts at the intent step: the brainstorm path runs only on a fresh GitHub project.</li>
+<li><strong>A new idea on an adopted project</strong> is written as a story first, then starts at the intent step: the brainstorm path runs only on a project set up from scratch.</li>
 </ul>
 <div class="keep k2"><h2 class="pb" id="every-command">Every command</h2><h3 id="cuevik-start_1">Cuevik Start</h3></div>
 

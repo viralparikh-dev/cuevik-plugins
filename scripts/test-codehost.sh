@@ -79,7 +79,12 @@ case "$1 $2 $3" in
   "repos pr list") cat "$GH_DIR/az-prs.json" ;;
   "repos pr show") cat "$GH_DIR/az-pr.json" ;;
   "repos pr create") echo '{"pullRequestId": 77}' ;;
-  "repos show --repository") echo '{"id": "r-1"}' ;;
+  "repos show --repository")
+    [ -z "$AZ_NO_REPO" ] || { echo "TF401019: The Git repository with name or identifier x does not exist or you do not have permissions." >&2; exit 1; }
+    [ -z "$AZ_DENIED" ] || { echo "ERROR: Access denied" >&2; exit 1; }
+    cat "$GH_DIR/az-repo.json" 2>/dev/null || echo '{"id": "r-1"}' ;;
+  "repos create --name") echo '{"id": "r-2", "remoteUrl": "https://contoso@dev.azure.com/contoso/Fabrikam%20Web/_git/fabrikam%20web"}' ;;
+  "repos update --repository") ;;
   "repos policy list") cat "$GH_DIR/az-policies.json" ;;
   *) echo "stub az: unexpected call: $*" >&2; exit 64 ;;
 esac
@@ -99,7 +104,7 @@ cat > "$WORK/az-policies.json" <<'J'
  {"isEnabled": false, "isBlocking": true, "type": {"displayName": "Build"}, "settings": {"displayName": "off"}}]
 J
 ADO='{"codeHost": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso/", "project": "Fabrikam Web", "repository": "fabrikam web"}}'
-ta() { t "$1"; : > "$AZ_LOG"; unset AZ_NO_LOGIN; }
+ta() { t "$1"; : > "$AZ_LOG"; unset AZ_NO_LOGIN AZ_NO_REPO AZ_DENIED; rm -f "$WORK/az-repo.json"; }
 
 ta "kind: github without a codeHost key"; repo_with '{"schemaVersion": 6}'; run kind; code 0; has "github"
 repo_with "$ADO"
@@ -118,6 +123,16 @@ ta "ado pr create links the work item"; printf 'line 1\nline 2\n' > "$WORK/body.
 run pr create --base main --head ship/123-pay/07-execute-plan --title "feat: pay (AB#123)" --body-file "$WORK/body.md" --draft --work-item AB#123; code 0
 has "https://dev.azure.com/contoso/Fabrikam%20Web/_git/fabrikam%20web/pullrequest/77"
 grep -q -- "--draft true --work-items 123" "$AZ_LOG" || fail "draft or work item not passed: $(cat "$AZ_LOG")"
+ta "ado repo view: an empty repo"; run repo view; code 0; has '"exists":true,"empty":true,"defaultBranch":null'
+ta "ado repo view: main is the default"; echo '{"id": "r-1", "size": 120, "defaultBranch": "refs/heads/main", "remoteUrl": "u"}' > "$WORK/az-repo.json"
+run repo view; code 0; has '"exists":true,"empty":false,"defaultBranch":"main","url":"u"'
+ta "ado repo view: missing is an answer"; AZ_NO_REPO=1 run repo view; code 0; has '"exists":false'
+ta "ado repo view: other errors fail"; AZ_DENIED=1 run repo view; code 1; has "Access denied"
+ta "ado repo create"; run repo create; code 0; has "_git/fabrikam%20web"; grep -q -- "repos create --name fabrikam web" "$AZ_LOG" || fail "create not called"
+ta "ado repo default-branch"; run repo default-branch main; code 0; grep -q -- "repos update --repository fabrikam web --default-branch main" "$AZ_LOG" || fail "update not called"
+ta "ado pr create: several work items, delete the branch"
+run pr create --base main --head init/express --title t --body-file "$WORK/body.md" --work-item AB#1 --work-item 2 --delete-branch; code 0
+grep -q -- "--work-items 1 2 --delete-source-branch true" "$AZ_LOG" || fail "work items or delete not passed: $(cat "$AZ_LOG")"
 ta "ado branch-policy"; run branch-policy main; code 0
 has '"source":"branch-policies"'; has '"requiredReviewers":2'; has '"requiredChecks":["ci"]'; has '"linearHistory":true'; has '"allowForcePush":null'
 ta "ado auth: signed out"; AZ_NO_LOGIN=1 run auth; code 1; has "az login"
@@ -126,6 +141,10 @@ ta "CUEVIK_CONFIG unreadable"; CUEVIK_CONFIG="$WORK/none.json" run kind; code 1;
 ta "ado without repository"; repo_with '{"codeHost": {"kind": "azure-devops", "organization": "o", "project": "p"}}'; run repo name; code 1; has "codeHost.repository are required"
 ta "github pr create drops --work-item"; repo_with ""; run pr create --base main --head h --title t --body-file f --work-item 5
 grep -q "^pr create --base main --head h --title t --body-file f$" "$GH_LOG" || fail "unexpected gh call: $(cat "$GH_LOG")"
+t "github pr create drops --delete-branch"; run pr create --base main --head h --title t --body-file f --delete-branch
+grep -q "^pr create --base main --head h --title t --body-file f$" "$GH_LOG" || fail "unexpected gh call: $(cat "$GH_LOG")"
+t "github repo view"; run repo view; code 0
+t "github repo create is Azure only (exit 3)"; run repo create; code 3
 
 if [ "$FAILED" -gt 0 ]; then echo "codehost tests: $FAILED expectations failed in $CASES cases"; exit 1; fi
 echo "codehost tests passed ($CASES cases)"

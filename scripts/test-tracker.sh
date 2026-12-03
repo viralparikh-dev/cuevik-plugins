@@ -78,6 +78,10 @@ case "$1 $2 $3" in
   "account show ") [ -z "$AZ_NO_LOGIN" ] ;;
   "boards work-item show") id="$5"; [ -f "$GH_DIR/wi-$id.json" ] || { echo "ERROR: TF401232: Work item $id does not exist" >&2; exit 1; }; cat "$GH_DIR/wi-$id.json" ;;
   "boards query --org") cat "$GH_DIR/query.json" ;;
+  "boards work-item create") echo '{"id": 555}' ;;
+  "boards work-item update" | "boards work-item relation") ;;
+  "devops invoke --org")   # the JSON Patch, for the tests to read
+    prev=""; for a in "$@"; do [ "$prev" = "--in-file" ] && cp "$a" "$GH_DIR/patch.json"; prev="$a"; done ;;
   *) echo "stub az: unexpected call: $*" >&2; exit 64 ;;
 esac
 STUB
@@ -112,8 +116,39 @@ ta "ado query: WIQL with mapped type, area and open states"; run query --type st
 grep -qF "[System.WorkItemType] = 'Product Story' AND [System.AreaPath] UNDER 'Fabrikam Web\Pay' AND [System.State] NOT IN ('Shipped', 'Dropped')" "$AZ_LOG" || fail "unexpected WIQL: $(cat "$AZ_LOG")"
 grep -q -- "--project Fabrikam Web" "$AZ_LOG" || fail "project not passed"
 ta "ado list: normalised"; run list --label story --state all; code 0; has '"id":123,"title":"Pay by card","state":"closed"'
-ta "ado write ops are read-only (exit 3)"; for op in "create --title t --body-file f" "edit 123 --add-label x" "comment 123 --body x" "close 123 --reason completed" "link 123 --parent 100"; do
-  run $op; code 3; has "read-only"; done
+# ---- Azure Boards writes
+printf 'As a buyer I pay by card.\n\n## Acceptance criteria\n\n- card works\n' > "$WORK/story.md"
+patch() { jq -c "$1" "$WORK/patch.json" 2>/dev/null; }
+pis() { [ "$(patch "$1")" = "$2" ] || fail "patch $1: expected $2, got $(patch "$1")"; }
+azcalled() { grep -qF -- "$1" "$AZ_LOG" || { fail "expected az call: $1"; sed 's/^/      > /' "$AZ_LOG"; }; }
+ta "ado create: type from the role label, tags, priority, Markdown description and criteria"; rm -f "$WORK/patch.json"
+run create --title "PRD-001: Pay (Must)" --body-file "$WORK/story.md" --label story --label priority:must; code 0
+has "https://dev.azure.com/contoso/Fabrikam%20Web/_workitems/edit/555"
+azcalled "boards work-item create --org https://dev.azure.com/contoso --project Fabrikam Web --type Product Story --title PRD-001: Pay (Must) --output json"
+azcalled "devops invoke --org https://dev.azure.com/contoso --area wit --resource workitems --route-parameters id=555 --http-method PATCH --media-type application/json-patch+json"
+pis '[.[] | select(.path == "/fields/System.Tags") | .value]' '["priority:must"]'
+pis '[.[] | select(.path == "/fields/Microsoft.VSTS.Common.Priority") | .value]' '[1]'
+pis '[.[] | select(.path == "/fields/System.Description") | .value]' '["As a buyer I pay by card."]'
+pis '[.[] | select(.path == "/fields/Microsoft.VSTS.Common.AcceptanceCriteria") | .value]' '["- card works"]'
+pis '[.[] | select(.path | startswith("/multilineFieldsFormat/")) | .value] | unique' '["Markdown"]'
+pis '[.[] | select(.path == "/fields/System.Title")] | length' '0'
+ta "ado create: --type takes a type name"; run create --title "INIT-01: Concept" --body-file "$WORK/story.md" --label initiation --type Task; code 0
+azcalled "--type Task --title INIT-01: Concept"; pis '[.[] | select(.path == "/fields/System.Tags") | .value]' '["initiation"]'
+ta "ado create: no type and no role label is a story"; run create --title t --body-file "$WORK/story.md" --label idea; code 0
+azcalled "--type Product Story --title t"; pis '[.[] | select(.path == "/fields/System.Tags") | .value]' '["idea"]'
+ta "ado edit: tags merged with the item's, removed ones dropped, type changed"; rm -f "$WORK/patch.json"
+run edit 123 --add-label shaping --remove-label web --type bug; code 0
+pis '[.[] | select(.path == "/fields/System.Tags") | .value]' '["checkout; shaping"]'
+pis '[.[] | select(.path == "/fields/System.WorkItemType") | .value]' '["Bug"]'
+ta "ado edit: nothing to change makes no call"; rm -f "$WORK/patch.json"; run edit 123 --add-label web; code 0
+grep -q "devops invoke" "$AZ_LOG" && fail "expected no patch call"
+ta "ado comment"; run comment AB#123 --body "Plan changed"; code 0; azcalled "boards work-item update --org https://dev.azure.com/contoso --id 123 --discussion Plan changed --output none"
+ta "ado close completed: first done state"; run close 123 --reason completed; code 0; azcalled "--id 123 --state Shipped --output none"
+ta "ado close not planned, with a comment"; run close 123 --reason "not planned" --comment why; code 0; azcalled "--id 123 --state Dropped --output none --discussion why"
+ta "ado link --parent"; run link 123 --parent 100; code 0; azcalled "boards work-item relation add --org https://dev.azure.com/contoso --id 123 --relation-type parent --target-id 100 --output none"
+ta "ado link --parent --replace: the old parent goes first"; run link 123 --parent 101 --replace; code 0
+azcalled "relation remove --org https://dev.azure.com/contoso --id 123 --relation-type parent --target-id 100 --output none --yes"; azcalled "relation add --org https://dev.azure.com/contoso --id 123 --relation-type parent --target-id 101"
+ta "ado link --blocked-by: a predecessor"; run link 123 --blocked-by AB#100; code 0; azcalled "--relation-type predecessor --target-id 100"
 ta "ado auth: ok"; run auth; code 0
 ta "ado auth: no extension"; AZ_NO_EXT=1 run auth; code 1; has "az extension add --name azure-devops"
 ta "ado auth: not signed in"; AZ_NO_LOGIN=1 run auth; code 1; has "az login"

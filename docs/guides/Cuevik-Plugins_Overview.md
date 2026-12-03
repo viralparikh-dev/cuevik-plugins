@@ -1,6 +1,6 @@
 # Cuevik Plugins — Overview
 
-**Plugins:** cuevik-start 0.11.1, cuevik-ship 0.15.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.11.3, cuevik-ship 0.17.0, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to a merged code PR, in four steps: init, set up, ready and ship. They work in three setups: A, stories and code on GitHub; B, stories and code on Azure DevOps; C, stories in Azure DevOps Boards with code on GitHub. Claude drafts each document and change, and a person approves it before it counts.
 
@@ -62,7 +62,7 @@ User stories in Azure DevOps Boards. Code on GitHub.
 - **Code, but not on Cuevik yet.** Adopt documents what is already there and changes nothing about how the team works: the stories stay the requirements, and the README, settings, boards and work items are left alone.
 - **Set up with an older plugin version.** Init spots it and names migrate.
 - **Already set up.** Each developer runs the ship init to see what is in flight and what to pick up next.
-- **A new idea on an adopted project** is written as a story first, then starts at the intent step: the brainstorm path runs only on a fresh GitHub project.
+- **A new idea on an adopted project** is written as a story first, then starts at the intent step: the brainstorm path runs only on a project set up from scratch.
 
 ## Every command
 
