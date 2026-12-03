@@ -24,7 +24,7 @@ Keep the documents that define the project honest: audit them for gaps, contradi
 
 Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.
 
-## 1. Who this is for
+## 1. Built for small teams
 
 Small teams and solo developers. On a team this size, one person is usually the Product Owner, the Architect and the team lead, and switches between those hats during the day.
 

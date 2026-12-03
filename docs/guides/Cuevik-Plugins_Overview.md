@@ -30,7 +30,7 @@ Turn a Statement of Work into a project kickoff deck, through a discovery questi
 
 Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
 
-## Who it is for
+## Built for small teams
 
 Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.
 
