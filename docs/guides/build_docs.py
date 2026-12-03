@@ -219,7 +219,7 @@ def checks(walk, over, d, t1, t2, release):
             warn(f"{p}: guide says {given}, plugin.json is {want}")
 
     if bad := [s["id"] for s in d["steps"] if s["branch"] != f"init/{s['slug']}"]:
-        fail(f"steps.yml branch is no longer init/<slug> for {bad}; update section 5 of the Walkthrough")
+        fail(f"steps.yml branch is no longer init/<slug> for {bad}; update section 10 of the Walkthrough")
     documented = set(t1)
     steps = {("cuevik-start", s["id"]) for s in d["steps"]}
     if gap := steps - documented:
@@ -308,6 +308,8 @@ section.sec{margin-top:30px}
 h3{font-size:var(--text-md);line-height:var(--leading-snug);margin:18px 0 6px;break-after:avoid}
 h2 .num{vertical-align:2px;margin-right:10px;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;
   background:var(--foreground);color:var(--card);font-size:var(--text-sm);font-weight:600;letter-spacing:0}
+h2 .step{vertical-align:3px;margin-left:10px;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--primary-border);background:var(--primary-muted);color:var(--primary-text);font-size:var(--text-xs);font-weight:600;letter-spacing:.02em}
 p{margin:0 0 8px}
 ul,ol{margin:4px 0 10px;padding-left:22px} li{margin:3px 0}
 strong{font-weight:600}
@@ -432,7 +434,13 @@ def shape(body_html, eyebrow, foot, overview=False):
         if m:
             h2.clear()
             num = soup.new_tag("span", attrs={"class": "num"}); num.string = m[1]
-            h2.append(num); h2.append(m[2])
+            h2.append(num)
+            if st := re.match(r"Step (\d+): (.*)", m[2]):  # "Step 1: init" reads as "Init" plus a step pill
+                h2.append(st[2][0].upper() + st[2][1:])
+                tag = soup.new_tag("span", attrs={"class": "step"}); tag.string = f"Step {st[1]} of 4"
+                h2.append(tag)
+            else:
+                h2.append(m[2])
     h2s = soup.find_all("h2")
     for title in ("What you get", "Supported setups"):  # each H3 + its paragraph becomes a card
         head = next(h for h in h2s if title in h.get_text())
@@ -504,6 +512,7 @@ def walkthrough_html(text):
     if broken := [l for l in re.findall(r'href="#([^"]+)"', body) if l not in ids]:
         fail(f"broken internal links: {broken}")
     inner = re.sub(r'^<div class="toc">\s*|\s*</div>\s*$', "", md.toc.strip())
+    inner = re.sub(r">(\d+\. )Step (\d+): (\w)", lambda m: f">{m[1]}{m[3].upper()}", inner)  # TOC: "5. Init", as the heading
     body = body.replace("<hr />", f'<nav class="toc"><div class="ttl">Contents</div>{inner}</nav><hr />', 1)
     title = re.search(r"^# (.+)$", text, re.M)[1]
     eyebrow = "Cuevik Plugins · Walkthrough"

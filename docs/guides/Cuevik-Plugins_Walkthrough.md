@@ -6,7 +6,7 @@ Claude Code plugins for a dev team that builds with AI. They take a project, new
 
 ---
 
-## What you get
+## 1. What you get
 
 ### Cuevik Start
 
@@ -24,7 +24,7 @@ Keep the documents that define the project honest: audit them for gaps, contradi
 
 Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.
 
-## 1. Built for small teams
+## 2. Built for small teams
 
 Small teams and solo developers. On a team this size, one person is usually the Product Owner, the Architect and the team lead, and switches between those hats during the day.
 
@@ -46,7 +46,7 @@ Small teams and solo developers. On a team this size, one person is usually the 
 | Term | Meaning |
 |---|---|
 | Hat, role | Product Owner (what gets built) or Architect (how). A role, not a GitHub or Azure DevOps account: one person can wear both. |
-| Owner, reviewers | Each document has one owner role, which drafts it with Claude, and reviewer roles, which approve its PR. See [Who owns which document](#14-who-owns-which-document). |
+| Owner, reviewers | Each document has one owner role, which drafts it with Claude, and reviewer roles, which approve its PR. See [Who owns which document](#15-who-owns-which-document). |
 | Setup A, B, C | Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See [Supported setups](#3-supported-setups). |
 | Lane | The one way a project is set up: the full setup, `express` or `adopt`. |
 | Step | One numbered command, run in its own session (`04-tech-stack` may share `03-architecture`'s). Most end in one PR; ship `03-create-backlog` files issues instead. |
@@ -60,35 +60,6 @@ Small teams and solo developers. On a team this size, one person is usually the 
 | Lineage | `.cuevik/lineage.json`: each document's owner, reviewers and the documents it is built from. `cuevik-docs` uses it to decide who approves a change and what else to review. |
 | Frozen document | A point-in-time snapshot that is never updated, such as `docs/BACKLOG.md`. After setup, the stories themselves are the backlog. |
 | `main` ruleset | The GitHub rule `00-bootstrap` sets on `main`: changes land only through PRs, and setup PRs merge in step order. `cleanup` offers to relax it after `09-finalize`. |
-
----
-
-## 2. The whole cycle
-
-![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
-
-Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
-
-Who runs each step, and how often:
-
-| Step | Hat | Command | How often |
-|---|---|---|---|
-| 1. Init | Whoever sets the project up, then each developer | `/cuevik-start:init`, then `/cuevik-ship:init` | Once per project, then once per developer machine |
-| 2. Set up | Architect and Product Owner | One lane: the full setup, `express` or `adopt` | Once per project |
-| 3. Ready | Product Owner | `/cuevik-ship:ready` | Optional, before stories are picked up |
-| 4. Ship | Developer | `01-brainstorm` for a new idea (fresh project, not adopted), or `04-plan-intent` for an existing story | Once per story |
-
-Kickoff and Docs sit outside the four steps; see section 8.
-
-### A new project
-
-![New project: init, then the full setup or Express in any setup; then ready and ship](img/flow-new-project.svg)
-
-### An existing project
-
-![Existing project: init reads what is there; adopt, migrate or carry on; then ready and ship](img/flow-existing-project.svg)
-
-Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init` (developer). Both read what is already there and name one next command.
 
 ---
 
@@ -117,13 +88,42 @@ User stories in Azure DevOps Boards. Code on GitHub.
 
 - **Azure Boards gets the same writes as GitHub issues.** Labels become tags, comments become discussion comments, and text is written as Markdown. The References block is not written into a work item yet; each step shows it in its report and PR.
 - **Adopted projects have no PRD.** `adopt` treats the stories in the tracker as the requirements and never writes `docs/PRD.md`. So on an adopted project, in any setup, ship starts at `04-plan-intent`: `01`, `02` and `03`, which work on the PRD, stop and say so.
-- **Agile process.** Azure Boards support is built for the Agile process, including an inherited copy of it. Renamed work item types, states and fields go in the project's own settings (see [Step 1: init](#4-step-1-init)).
+- **Agile process.** Azure Boards support is built for the Agile process, including an inherited copy of it. Renamed work item types, states and fields go in the project's own settings (see [Step 1: init](#5-step-1-init)).
 - **Not supported:** GitHub issues with code on Azure Repos. `init` says so and asks again.
 - **Organisation, project and repository names** go only in the project's `.cuevik/config.json`, never in the plugins.
 
 ---
 
-## 4. Step 1: init
+## 4. The whole cycle
+
+![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
+
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
+
+Who runs each step, and how often:
+
+| Step | Hat | Command | How often |
+|---|---|---|---|
+| 1. Init | Whoever sets the project up, then each developer | `/cuevik-start:init`, then `/cuevik-ship:init` | Once per project, then once per developer machine |
+| 2. Set up | Architect and Product Owner | One lane: the full setup, `express` or `adopt` | Once per project |
+| 3. Ready | Product Owner | `/cuevik-ship:ready` | Optional, before stories are picked up |
+| 4. Ship | Developer | `01-brainstorm` for a new idea (fresh project, not adopted), or `04-plan-intent` for an existing story | Once per story |
+
+Kickoff and Docs sit outside the four steps; see section 9.
+
+### A new project
+
+![New project: init, then the full setup or Express in any setup; then ready and ship](img/flow-new-project.svg)
+
+### An existing project
+
+![Existing project: init reads what is there; adopt, migrate or carry on; then ready and ship](img/flow-existing-project.svg)
+
+Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init` (developer). Both read what is already there and name one next command.
+
+---
+
+## 5. Step 1: init
 
 ### Install and prerequisites
 
@@ -155,7 +155,7 @@ Run it in the project folder, whether the folder is empty or the project already
 
 1. **Validates** the folder, `origin` (GitHub or Azure Repos) and what is already on `main`: nothing yet, a setup PR still open, older settings, setup in progress, or a project already adopted.
 2. **Asks** the two questions for a new project: `Where will this project's user stories live?` (GitHub issues or Azure DevOps Boards) and `Where will the code live?` (GitHub or Azure Repos). When `origin` already names the code host, it asks you to confirm it instead.
-3. **Runs the lane** as if you had typed it, with the lane's own checks and approval (see [Step 2](#5-step-2-set-up-one-lane)).
+3. **Runs the lane** as if you had typed it, with the lane's own checks and approval (see [Step 2](#6-step-2-set-up-one-lane)).
 4. **Checks** sign-in to the code host and the tracker, and the settings on `main`.
 5. **Shows** setup progress, or, once set up, the documents present and the open stories and PRs, from GitHub or Azure DevOps.
 6. **Suggests** one next command, with up to two alternatives.
@@ -205,7 +205,7 @@ Each developer runs it once on their machine, and again whenever they are unsure
 
 ---
 
-## 5. Step 2: set up, one lane
+## 6. Step 2: set up, one lane
 
 Pick one lane. `init` picks it for you from what it finds; you can also run the lane's command directly.
 
@@ -226,7 +226,7 @@ The full setup is ten steps, run in order, one session and one PR each. Each ste
 | `08-backlog` | Product Owner | `docs/BACKLOG.md` and the epics and stories as GitHub issues |
 | `09-finalize` | Architect | The permanent rules in `CONTRIBUTING.md`; setup is done |
 
-Every command is `/cuevik-start:<step>`. Check progress any time with `/cuevik-start:status`, and tidy local branches at the end with `/cuevik-start:cleanup`. Details for each step are in the [cuevik-start reference](#9-reference-cuevik-start).
+Every command is `/cuevik-start:<step>`. Check progress any time with `/cuevik-start:status`, and tidy local branches at the end with `/cuevik-start:cleanup`. Details for each step are in the [cuevik-start reference](#10-reference-cuevik-start).
 
 **Express, for an MVP or spike.** `/cuevik-start:express` does the work of `00`, `01`, `02` and `08` in one session and one PR: working rules, a lean concept and requirements, and the backlog. It skips architecture, tech stack, test strategy, AI guide and README. Run `03-architecture` and the steps after it later to graduate.
 
@@ -253,7 +253,7 @@ If a command stops with `.cuevik/config.json is schemaVersion <n>`, the settings
 
 ---
 
-## 6. Step 3: ready (Product Owner, optional)
+## 7. Step 3: ready (Product Owner, optional)
 
 Before a developer picks a story up, put on the Product Owner hat and check it: can a developer build it, and can anyone tell when it is done, without asking the author?
 
@@ -270,7 +270,7 @@ It is read-only. Fix the stories in GitHub or Azure Boards yourself, then run it
 
 ---
 
-## 7. Step 4: ship
+## 8. Step 4: ship
 
 `cuevik-ship` takes one story from idea to a merged code PR. Each story gets its own worktree, so several can be in flight at once. Every command is `/cuevik-ship:<name>`, one session each.
 
@@ -319,7 +319,7 @@ Merge the code PR from `07-execute-plan`. On GitHub issues, `Closes #123` closes
 
 ---
 
-## 8. Keep the documents true, and kickoff decks
+## 9. Keep the documents true, and kickoff decks
 
 **cuevik-docs** installs with the other two. When reality drifts from a document, run `/cuevik-docs:audit` to find gaps, contradictions and repeats, and `/cuevik-docs:update <document>` to change one document through a reviewed PR. `update` also lists every document built from the one you changed, so you can review them. Never re-run a finished setup step to change its document.
 
@@ -329,7 +329,7 @@ Both are described in full in the reference below.
 
 ---
 
-## 9. Reference: cuevik-start
+## 10. Reference: cuevik-start
 
 Every command is `/cuevik-start:<name>`. The numbered steps run on branch `init/<name>`: `/cuevik-start:03-architecture` works on `init/architecture`. The number only shows the order; everything a repo keeps about a step uses the name alone. The line under each heading is generated from the plugin's own step registry and lineage.
 
@@ -571,9 +571,9 @@ To revise a document after its step is merged, use `/cuevik-docs:update <documen
 
 ---
 
-## 10. Reference: cuevik-ship
+## 11. Reference: cuevik-ship
 
-Takes one story from idea to a merged code PR. Run it in a project set up by `init` (any lane), because it reads `.cuevik/config.json`. `<n>` is the story's number (the GitHub issue or the Azure Boards work item) and `<slug>` its short name. The line under each heading is generated from the branches-and-files table in section 13.
+Takes one story from idea to a merged code PR. Run it in a project set up by `init` (any lane), because it reads `.cuevik/config.json`. `<n>` is the story's number (the GitHub issue or the Azure Boards work item) and `<slug>` its short name. The line under each heading is generated from the branches-and-files table in section 14.
 
 ### How a story moves
 
@@ -727,7 +727,7 @@ It is read-only: no branch, no PR, and no change to any work item. The report is
 
 ---
 
-## 11. Reference: cuevik-docs
+## 12. Reference: cuevik-docs
 
 Two commands for the source-of-truth documents named in `.cuevik/lineage.json`. `cuevik-start` and `cuevik-ship` both depend on this plugin, so it installs with them. Every command is `/cuevik-docs:<name>`.
 
@@ -787,7 +787,7 @@ What a change to each document flags, from the default lineage:
 
 ---
 
-## 12. Reference: cuevik-deck
+## 13. Reference: cuevik-deck
 
 One command, standalone. It needs no repository and opens no PR: it reads a Statement of Work, interviews you, and writes two files, a reviewed brief and a slide deck, to a folder you choose. Every command is `/cuevik-deck:<name>`.
 
@@ -803,7 +803,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 
 ---
 
-## 13. Command tables
+## 14. Command tables
 
 ### What each command does
 
@@ -841,7 +841,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 
 ### Branches and files (ship, docs and utility commands)
 
-The ten numbered `cuevik-start` steps are not repeated here: see section 9. In `cuevik-ship`, `<n>` is the story number and `<slug>` its short name.
+The ten numbered `cuevik-start` steps are not repeated here: see section 10. In `cuevik-ship`, `<n>` is the story number and `<slug>` its short name.
 
 | Command | Branch | PR to | Writes | You |
 |---|---|---|---|---|
@@ -867,7 +867,7 @@ The ten numbered `cuevik-start` steps are not repeated here: see section 9. In `
 
 ---
 
-## 14. Who owns which document
+## 15. Who owns which document
 
 From the default lineage: who owns each document, who reviews a change to it, and what it is built from.
 
@@ -889,7 +889,7 @@ From the default lineage: who owns each document, who reviews a change to it, an
 
 ---
 
-## 15. Troubleshooting
+## 16. Troubleshooting
 
 A command stops with a message rather than guessing. Fix the cause and run it again. When in doubt, run `/cuevik-start:init` or `/cuevik-ship:init`: both say what is missing.
 
@@ -921,7 +921,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 
 ---
 
-## 16. Known limits
+## 17. Known limits
 
 - **Azure Boards writes are new.** They follow the GitHub ones (tags for labels, discussion comments, Markdown text) and are tested only against a stand-in for the Azure CLI. Text that a person wrote in HTML is never rewritten.
 - **Agile only on Azure DevOps.** Scrum and CMMI are not supported yet.
