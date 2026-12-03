@@ -56,7 +56,7 @@ Small teams and solo developers. On a team this size, one person is usually the 
 
 ### A new project
 
-![New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship](img/flow-new-project.svg)
+![New project: init, then the full setup or Express in any setup; then ready and ship](img/flow-new-project.svg)
 
 ### An existing project
 
@@ -251,7 +251,7 @@ This is the usual start in setups B and C, on any adopted project, and for any G
 
 For an Azure Boards story, `04-plan-intent` reads its description and acceptance criteria as the first draft of the problem. A description typed straight into `04` is filed as a work item: a Bug for a bug, a User Story otherwise.
 
-### No story yet: start at brainstorm (setup A, fresh project)
+### No story yet: start at brainstorm (fresh project)
 
 For a new idea, start earlier. On Azure Boards the idea is filed as a User Story tagged `idea`, and `03` links each story to its epic as its parent. These three steps work on `docs/PRD.md`, so on an adopted project they stop and tell you to file the idea as a story issue, then run `04-plan-intent #<n>`.
 
@@ -544,7 +544,7 @@ Takes one story from idea to a merged code PR. Run it in a project set up by `in
 - **One issue at a time.** Each issue gets its own git worktree, so several issues can be in flight at once. Where worktrees live is a setting on your machine, not committed to the project.
 - **One rule.** Files under `docs/ship/<n>-<slug>/` go to the issue's own branch, `ship/<n>-<slug>/issue`. Everything else goes to `main`. `docs/ship/` never reaches `main`.
 - **The issue branch** holds only that folder and is never merged. `01-brainstorm` creates it, or `04-plan-intent` does for an issue that has none, such as a bug fix or a split story.
-- **Where each step goes.** Steps 01, 04, 05 and 06 work on a branch under `ship/<n>-<slug>/` and their PRs go back into the issue branch. Steps 02 and 07 are cut from `main` and their PRs go to `main`. Step 03 writes to GitHub only: no branch, no PR.
+- **Where each step goes.** Steps 01, 04, 05 and 06 work on a branch under `ship/<n>-<slug>/` and their PRs go back into the issue branch. Steps 02 and 07 are cut from `main` and their PRs go to `main`. Step 03 writes only to the tracker: no branch, no PR.
 - **Merged means final.** Each step checks that the previous step's PR is merged before it does anything. Unlike `cuevik-start`, an open PR does not count.
 - **References.** The issue description carries a `## References` section between `<!-- cuevik-ship:references -->` markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.
 - **Labels only.** `idea`, `epic`, `story` and `priority:*`. GitHub issue types are not used, because user-owned repos do not have them.
@@ -609,7 +609,7 @@ Checks the approved idea against `docs/PRODUCT.md` and `docs/PRD.md`, and ratifi
 
 <!-- /gen:cmd-cuevik-ship-03-create-backlog -->
 
-Turns the ratified requirements into GitHub issues. It writes to GitHub only; it does not write `docs/BACKLOG.md`, which is what `/cuevik-start:08-backlog` does once at setup.
+Turns the ratified requirements into stories: GitHub issues, or Azure Boards work items. It writes only to the tracker; it does not write `docs/BACKLOG.md`, which is what `/cuevik-start:08-backlog` does once at setup.
 
 - **The idea becomes a story.** Its title becomes `PRD-NNN: <Title> (<Priority>)` and the `idea` label is removed. Epics and stories share the labels `epic`, `story` and `priority:*` with `cuevik-start`.
 - **Finding the epic.** In order: the parent of existing stories in the same PRD section, then an `epic` issue citing that section, then `docs/BACKLOG.md`, then a new epic. If several candidates fit it asks, and it never moves a story to another parent without your yes.

@@ -50,7 +50,7 @@ User stories in Azure DevOps Boards. Code on GitHub.
 
 ## A new project
 
-![New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship](img/flow-new-project.svg)
+![New project: init, then the full setup or Express in any setup; then ready and ship](img/flow-new-project.svg)
 
 - **All on GitHub.** The full setup documents the project in ten reviewed steps. Express does a lean version in one session for an MVP or spike, and the remaining steps can follow later.
 - **All on Azure DevOps.** The full setup or Express too. `00-bootstrap` creates or connects the Azure Repos repo and sets up the same review-order check, run by Azure Pipelines.
