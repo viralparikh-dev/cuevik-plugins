@@ -1,6 +1,6 @@
 # Cuevik Plugins — Walkthrough
 
-**Plugins:** cuevik-start 0.12.0, cuevik-ship 0.17.1, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
 Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories and code both on Azure DevOps, and stories in Azure DevOps Boards with code on GitHub. The second half is the reference for every command.
 
@@ -32,7 +32,7 @@ Small teams and solo developers. On a team this size, one person is usually the 
 | Setup A, B, C | Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See [The three setups](#3-the-three-setups). |
 | Lane | The one way a project is set up: the full setup, `express` or `adopt`. |
 | Step | One numbered command, run in its own session (`04-tech-stack` may share `03-architecture`'s). Most end in one PR; ship `03-create-backlog` files issues instead. |
-| Express | The lean lane for an MVP or spike: the work of steps `00`, `01`, `02` and `08` in one session and one PR. Code on GitHub. |
+| Express | The lean lane for an MVP or spike: the work of steps `00`, `01`, `02` and `08` in one session and one PR. In any setup. |
 | Adopt | The lane for a project that already has code: it documents the project from its code in one PR, in any setup. |
 | Story | What `cuevik-ship` delivers, one at a time: a GitHub issue (`#123`) or an Azure Boards work item (`AB#123`). |
 | Issue branch | `ship/<n>-<slug>/issue`, the story's own branch. It holds the story's working files (`intent.md`, `spec.md`, `plan.md`) under `docs/ship/<n>-<slug>/` and is never merged to `main`. |
@@ -56,7 +56,7 @@ Small teams and solo developers. On a team this size, one person is usually the 
 
 ### A new project
 
-![New project: init, then the full setup or Express on GitHub, or a first commit and adopt on Azure DevOps; then ready and ship](img/flow-new-project.svg)
+![New project: init, then the full setup or Express in any setup; then ready and ship](img/flow-new-project.svg)
 
 ### An existing project
 
@@ -74,7 +74,7 @@ Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init
 |---|---|---|---|
 | User stories | GitHub issues, with an optional board | Azure DevOps Boards | Azure DevOps Boards |
 | Code and PRs | GitHub | Azure Repos | GitHub |
-| Fresh project | The full setup, or `express` | First commit, then `adopt` | The full setup, or `express` |
+| Fresh project | The full setup, or `express` | The full setup, or `express` | The full setup, or `express` |
 | Existing project | `adopt` | `adopt` | `adopt` |
 | Ship starts at | `04-plan-intent #123`. A new idea: `01-brainstorm` on a fresh project; on an adopted one, file it as a story issue first | `04-plan-intent AB#123` | `04-plan-intent AB#123`. A new idea: `01-brainstorm` on a fresh project |
 | Story closes by | `Closes #123` in the code PR | The code PR's linked work item, when the PR completes with *Complete associated work items* ticked | `Fixes AB#123` in the code PR, when the Azure Boards app for GitHub is connected to the repo |
@@ -209,11 +209,7 @@ Wear the Architect hat for the architecture and tech stack, and the Product Owne
 
 **Code on GitHub (setup C):** run the full setup or `express` as above. `00-bootstrap` asks for the Azure DevOps organisation, project and any renamed process names, and records them. It files the initiation items in Azure Boards: an Epic and one Task per step, tagged `initiation`, so they never count as stories. There is no board to choose, because Azure Boards is the board. `08-backlog` files Epics and User Stories, each story a child of its epic, with its acceptance criterion in the criteria field. Each step PR ends with `Fixes AB#<n>`. That closes the item only when the repo is connected to Azure Boards.
 
-**Code on Azure Repos (setup B):** the fresh lanes do not set up an Azure Repos repo yet, and `adopt` needs code on `main`:
-
-1. Create the repo on Azure Repos and clone it into the project folder.
-2. Push a first commit with the project skeleton to `main`: code, not only docs.
-3. Run `/cuevik-start:init` again. It now runs `adopt` and records Azure Boards as the tracker.
+**Code on Azure Repos (setup B):** the same, plus the repo. `00-bootstrap` asks for the repo's name, then creates it on Azure Repos or connects the one there, pushes the empty first commit and checks that `main` is the default branch. Creating a repo needs the *Create repository* permission. `git` needs its own sign-in: `az login` does not give one, so use Git Credential Manager (part of Git for Windows) or a personal access token. The merge-order check is a pipeline, `.azure-pipelines/cuevik-init-order.yml`, made required on `main` by the `init-order` build-validation policy. Adding the policy needs *Edit policies*, and the pipeline needs an agent: a new organisation must ask Microsoft for its free hosted parallel job. Without either, bootstrap leaves the check off, says `Governance: not enforced` in the PR with the commands an administrator runs later, and the local gate still stops a step from starting out of order. Each PR links its work items and deletes its branch when it completes.
 
 ### Older projects
 
@@ -255,7 +251,7 @@ This is the usual start in setups B and C, on any adopted project, and for any G
 
 For an Azure Boards story, `04-plan-intent` reads its description and acceptance criteria as the first draft of the problem. A description typed straight into `04` is filed as a work item: a Bug for a bug, a User Story otherwise.
 
-### No story yet: start at brainstorm (setup A, fresh project)
+### No story yet: start at brainstorm (fresh project)
 
 For a new idea, start earlier. On Azure Boards the idea is filed as a User Story tagged `idea`, and `03` links each story to its epic as its parent. These three steps work on `docs/PRD.md`, so on an adopted project they stop and tell you to file the idea as a story issue, then run `04-plan-intent #<n>`.
 
@@ -314,7 +310,7 @@ Two small files describe the project to the plugins, and the setup lane writes b
 Start here, in the project folder, whether the project is new or already has code. `/cuevik-start:init` works out where the project stands and runs only what is missing:
 
 - **Validate.** It reads the folder, `origin` (GitHub or Azure Repos) and `main`: no settings yet, a setup PR still open, settings from an older version, initiation in progress, or an adopted repo.
-- **Set up.** A new project is asked where its stories will live (GitHub issues or Azure DevOps Boards) and where its code will live (GitHub or Azure Repos), then, on GitHub, full (`00-bootstrap`) or lean (`express`). A repo with code runs `adopt`; older settings run `migrate`. The lane runs as if you had typed it, with its own plan and approval. A brand-new project on Azure DevOps is told to push a first commit with its skeleton and run `init` again, which then adopts it.
+- **Set up.** A new project is asked where its stories will live (GitHub issues or Azure DevOps Boards) and where its code will live (GitHub or Azure Repos), then full (`00-bootstrap`) or lean (`express`). A repo with code runs `adopt`; older settings run `migrate`. The lane runs as if you had typed it, with its own plan and approval. This holds in all three setups.
 - **Check, show, suggest.** It checks sign-in and the settings on `main`, shows initiation progress (or, once set up, the documents present and the open stories and PRs), and ends with one recommended command and up to two alternatives.
 
 `init` writes nothing itself: every change is the lane's, in the lane's PR. Run it again any time.
@@ -323,7 +319,7 @@ Start here, in the project folder, whether the project is new or already has cod
 
 <!-- gen:step-00-bootstrap -->
 
-**Owner:** Architect  ·  **Reviewers:** Architect  ·  **Reads:** —  ·  **Writes:** `CONTRIBUTING.md`, `.cuevik/config.json`, `.cuevik/lineage.json`, `.markdownlint.json`, `.github/workflows/cuevik-init-order.yml`  ·  **Then:** `/cuevik-start:01-product-concept`
+**Owner:** Architect  ·  **Reviewers:** Architect  ·  **Reads:** —  ·  **Writes:** `CONTRIBUTING.md`, `.cuevik/config.json`, `.cuevik/lineage.json`, `.markdownlint.json`, `.github/workflows/cuevik-init-order.yml`, `.azure-pipelines/cuevik-init-order.yml`  ·  **Then:** `/cuevik-start:01-product-concept`
 
 <!-- /gen:step-00-bootstrap -->
 
@@ -548,7 +544,7 @@ Takes one story from idea to a merged code PR. Run it in a project set up by `in
 - **One issue at a time.** Each issue gets its own git worktree, so several issues can be in flight at once. Where worktrees live is a setting on your machine, not committed to the project.
 - **One rule.** Files under `docs/ship/<n>-<slug>/` go to the issue's own branch, `ship/<n>-<slug>/issue`. Everything else goes to `main`. `docs/ship/` never reaches `main`.
 - **The issue branch** holds only that folder and is never merged. `01-brainstorm` creates it, or `04-plan-intent` does for an issue that has none, such as a bug fix or a split story.
-- **Where each step goes.** Steps 01, 04, 05 and 06 work on a branch under `ship/<n>-<slug>/` and their PRs go back into the issue branch. Steps 02 and 07 are cut from `main` and their PRs go to `main`. Step 03 writes to GitHub only: no branch, no PR.
+- **Where each step goes.** Steps 01, 04, 05 and 06 work on a branch under `ship/<n>-<slug>/` and their PRs go back into the issue branch. Steps 02 and 07 are cut from `main` and their PRs go to `main`. Step 03 writes only to the tracker: no branch, no PR.
 - **Merged means final.** Each step checks that the previous step's PR is merged before it does anything. Unlike `cuevik-start`, an open PR does not count.
 - **References.** The issue description carries a `## References` section between `<!-- cuevik-ship:references -->` markers: links to the issue's files, never file content. Every command refreshes it, so do not edit between the markers.
 - **Labels only.** `idea`, `epic`, `story` and `priority:*`. GitHub issue types are not used, because user-owned repos do not have them.
@@ -613,7 +609,7 @@ Checks the approved idea against `docs/PRODUCT.md` and `docs/PRD.md`, and ratifi
 
 <!-- /gen:cmd-cuevik-ship-03-create-backlog -->
 
-Turns the ratified requirements into GitHub issues. It writes to GitHub only; it does not write `docs/BACKLOG.md`, which is what `/cuevik-start:08-backlog` does once at setup.
+Turns the ratified requirements into stories: GitHub issues, or Azure Boards work items. It writes only to the tracker; it does not write `docs/BACKLOG.md`, which is what `/cuevik-start:08-backlog` does once at setup.
 
 - **The idea becomes a story.** Its title becomes `PRD-NNN: <Title> (<Priority>)` and the `idea` label is removed. Epics and stories share the labels `epic`, `story` and `priority:*` with `cuevik-start`.
 - **Finding the epic.** In order: the parent of existing stories in the same PRD section, then an `epic` issue citing that section, then `docs/BACKLOG.md`, then a new epic. If several candidates fit it asks, and it never moves a story to another parent without your yes.
@@ -788,7 +784,7 @@ Reads the SoW (a file or pasted text) and pulls out the engagement: objectives, 
 | `/cuevik-start:08-backlog` | Initial Backlog | Derives epics and stories from the product docs and files them as GitHub issues. |
 | `/cuevik-start:09-finalize` | Finalize Governance | Removes the initiation-only rules from CONTRIBUTING.md and hands over the permanent ones. |
 | `/cuevik-start:init` | Init | The one command to start: validates the folder, asks where stories and code live, runs the right setup lane, checks it and suggests the next command. |
-| `/cuevik-start:status` | Status | Shows how far initiation has got, from what is merged on GitHub. Read-only. |
+| `/cuevik-start:status` | Status | Shows how far initiation has got, from what is merged on GitHub or Azure Repos. Read-only. |
 | `/cuevik-start:cleanup` | Clean up | Deletes local `init/*` branches whose PR is merged, after listing them for your confirmation. |
 | `/cuevik-start:express` | Express | The lean path for an MVP or spike: governance, a lean product concept and PRD, and the backlog, in one session and one PR. |
 | `/cuevik-start:adopt` | Adopt | Takes an existing repo under the plugins: records the tracker and code host, and drafts the product concept, architecture and tech stack from what is already there. |
@@ -869,8 +865,9 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 | `Error: <script> could not be run` | One of the plugin's bash scripts did not start, usually because there is no bash shell. On Windows, install Git for Windows, then re-run. |
 | `cuevik supports GitHub and Azure Repos` | `origin` points at another host. Point it at GitHub or Azure Repos. |
 | `Fixes AB#123` did not close the story | The repo is not connected to Azure Boards. In Azure DevOps: Project settings, Boards, GitHub connections, and add the repo. |
-| Told to push a first commit | The fresh lanes do not set up an Azure Repos repo yet, and `adopt` needs code. Push a skeleton to `main`, then run `/cuevik-start:init` again. |
-| `Could not read pull requests for <branch> from GitHub` | A GitHub query failed, so there is no report: a guess would show merged steps as not started. Check the network and `gh auth status`, then re-run. |
+| `git cannot reach <url>` | On Azure Repos, `az login` does not sign `git` in. Use Git Credential Manager or a personal access token with Code (Read & write), then re-run. |
+| `Governance: not enforced` in the setup PR | On Azure Repos the `init-order` policy could not be added (it needs *Edit policies*) or its pipeline could not run (no parallel job). Run the commands the PR gives once that is fixed. |
+| `Could not read pull requests for <branch> from GitHub` | A code host query failed (`from Azure Repos` there), so there is no report: a guess would show merged steps as not started. Check the network and `gh auth status`, then re-run. |
 | `gh cannot read Projects for <owner>` | Bootstrap goes on without a board and says so. To use a board, add the `project` scope in a local session (`gh auth refresh -s project`). Cloud sessions cannot reach Projects. |
 | `Uncommitted changes detected` | A step starts from a clean working tree. Commit or stash, then re-run. |
 | `Could not fast-forward main` | Local `main` has diverged, or there is no network. Fix the pull error, then re-run. |
@@ -894,7 +891,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 - **Agile only on Azure DevOps.** Scrum and CMMI are not supported yet.
 - **Not yet run against a real Azure DevOps organisation.** The Azure Boards and Azure Repos support is tested with a stand-in for the Azure CLI. Expect fixes after first use.
 - **Built, not yet run live:** `cuevik-start` steps `03` to `09`, `cleanup`, `express`, `adopt`, `init` and `migrate`, and every `cuevik-ship`, `cuevik-docs` and `cuevik-deck` command. Only `00` to `02` and `status` have run end to end on a real repo.
-- **Fresh projects on Azure Repos** need a first commit with code before `adopt` can take them on.
+- **The merge-order check on Azure Repos** needs a pipeline agent and *Edit policies*. Without them it stays off until an administrator adds it.
 - **GitHub Projects boards** need a local session. Linking a user-owned board to an organisation-owned repo, and copying another user's template board, are not yet tested.
 - **Approval is process-enforced.** For solo work your own review is the gate. Nothing in GitHub enforces it.
 - **`docs/BACKLOG.md` is a snapshot.** After setup, the tracker is the backlog.
@@ -905,6 +902,7 @@ A command stops with a message rather than guessing. Fix the cause and run it ag
 
 | Version | Date | Change |
 |---|---|---|
+| start 0.13.0 | 2026-12-03 | `cuevik-start` 0.13.0: a new project with code on Azure Repos runs the full setup or `express`, so the first-commit and `adopt` route is gone. `00-bootstrap` creates or connects the Azure Repos repo and sets up the `init-order` check as a pipeline and a required build-validation policy, leaving it off with an administrator's commands when it lacks the rights or an agent. `status` and `cleanup` read pull requests on Azure Repos; step PRs link their work items and delete their branch. `cuevik-ship` 0.17.2: the code host contract creates pipelines and build policies and reads a PR's policy checks. |
 | 0.12.0 | 2026-12-03 | `cuevik-start` 0.12.0: a new project with stories in Azure Boards and code on GitHub runs the full setup or `express`. `00-bootstrap` asks where the stories live and records the `tracker`, then files the initiation Epic and Tasks in Azure Boards (no board question). `08-backlog` and `express` file Epics and User Stories there, with acceptance criteria in their field. Step PRs close their items with `Fixes AB#<n>`, and `status` cross-checks them in Azure Boards. `init` routes these projects to the full setup or `express`; only code on Azure Repos still uses a first commit and `adopt`. `cuevik-ship` 0.17.1: the tracker contract's `query` takes `--tag`. |
 | 0.17.0 | 2026-12-03 | `cuevik-ship` 0.17.0: `01`, `02` and `03` run on Azure Boards. An idea is a User Story tagged `idea`; `03` files epics and stories as work items and links each story to its epic as its parent, which the `04` gate checks in place of the References `Epic:` line. A free description in `04` is filed as a Bug or User Story. `cuevik-start` 0.11.3: the tracker files a work item with no role label as a story. |
 | 0.16.0 | 2026-12-03 | `cuevik-ship` 0.16.0 and `cuevik-start` 0.11.2: Azure Boards is no longer read-only. The tracker contract creates, edits, tags, comments on, closes and links work items, writing text as Markdown, with the acceptance criteria in their own field. `04` to `07` now put their labels (as tags) and 07's deviation comment on the work item. The code host contract can check, create and set the default branch of an Azure Repos repo, and link several work items to one PR. |

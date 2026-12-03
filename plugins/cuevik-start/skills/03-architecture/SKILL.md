@@ -63,8 +63,10 @@ Operator, open interview questions). Confirmations and choices use `AskUserQuest
 
 At runner §4, read `docs/PRD.md` from `main` and the bodies of the merged `01-product-concept`
 and `02-product-requirements` PRs:
-`gh pr list --head <branch> --base main --state merged --json number,body --jq '.[0]'`, branches
-from `steps.yml`. Their **Deferred to the Architect** lists are inputs to this step: each item is
+`codehost.sh pr list --head <branch> --base main --state merged --limit 1` (the PR's number is the
+second field), then `codehost.sh pr body <number>`, where `codehost.sh` is
+`bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"` (GitHub or Azure Repos);
+branches from `steps.yml`. Their **Deferred to the Architect** lists are inputs to this step: each item is
 answered in the document, handed to `04-tech-stack` (PR body, below), or named as not adopted,
 with why.
 

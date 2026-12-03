@@ -123,6 +123,21 @@ run plan; code 1; has 'Could not read pull requests for init/readme from GitHub:
 hasnt 'skip|'
 run delete init/readme; code 1; has 'Could not read pull requests for init/readme'; must_exist init/readme
 
+NAME="Azure Repos: the PR's last source commit is the proof; an open PR is named"
+new_repo; azure_origin; bootstrapped_ado_repos
+TIP="$(branch init/readme)"
+pr init/readme MERGED 12 2026-11-05T10:00:00Z "readme" "$TIP"
+branch init/backlog > /dev/null
+pr init/backlog OPEN 14 2026-11-06T10:00:00Z "backlog" "abc"
+pr init/finalize MERGED 15 2026-11-07T10:00:00Z "finalize" "y"
+run plan; code 0
+has 'delete|init/readme|12'; has 'skip|init/backlog|no merged PR (open PR #14)'
+has 'branch: init/finalize'; has 'merged: 2026-11-07'
+run delete init/readme; code 0; has 'deleted|init/readme|12'; must_not_exist init/readme
+export AZ_NO_LOGIN=1; run plan; code 1; has 'az is not signed in.'; unset AZ_NO_LOGIN
+new_repo; azure_origin
+run plan; code 1; has 'origin is on Azure Repos, but .cuevik/config.json on main does not name it.'
+
 NAME="preflight and usage"
 new_repo
 export GH_NO_AUTH=1; run plan; code 1; has 'gh is not signed in. Run gh auth login, then re-run.'; unset GH_NO_AUTH

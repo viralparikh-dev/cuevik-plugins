@@ -80,20 +80,12 @@ asking again. When the lane ends, go on to §3.
 
 Then:
 
-- **GitHub code, stories in GitHub issues or Azure DevOps Boards** (setups A and C): ask `Full
-  setup or lean?` (`Full — ten steps, each document reviewed in its own PR (Recommended)` · `Lean
-  — one PR for an MVP or spike (express)`). Full: run `00-bootstrap`. Lean: run `express`. Pass
-  the stories answer on: the lane confirms it (`00-bootstrap` §T) and asks the Azure DevOps
-  organisation, project and process names itself.
-- **Azure Repos** (setup B): the fresh lanes do not create or govern an Azure Repos repo yet, and
-  `adopt` needs code on `main`. **STOP** with:
-
-  ```text
-  For a new project with code on Azure Repos:
-  1. Create the repo on Azure Repos and clone it here.
-  2. Push a first commit with the project skeleton (code, not only docs) to main.
-  3. Run /cuevik-start:init again: it will run adopt and record Azure Boards as the tracker.
-  ```
+Ask `Full setup or lean?` (`Full — ten steps, each document reviewed in its own PR (Recommended)` ·
+`Lean — one PR for an MVP or spike (express)`). Full: run `00-bootstrap`. Lean: run `express`. Pass
+both answers on: the lane confirms them (`00-bootstrap` Order and §T) and asks the Azure DevOps
+organisation, project, process names and, on Azure Repos, the repository itself (§R.2). This holds
+for all three setups: GitHub code with stories in GitHub issues (A) or Azure DevOps Boards (C), and
+Azure Repos with Azure DevOps Boards (B).
 
 ## 3. Check
 

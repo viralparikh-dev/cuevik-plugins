@@ -21,6 +21,15 @@
 #             [--delete-branch]              prints the new PR's URL; --work-item (repeatable) links
 #                                            Azure Boards items and --delete-branch deletes the source
 #                                            branch on completion (Azure Repos only; ignored on GitHub)
+#   pipeline create --name <n> --yml-path <p> --branch <b>
+#                                            Azure Repos: the YAML pipeline <n> on this repo (created, or
+#                                            reused by name); prints its id
+#   policy add-build --name <n> --pipeline-id <id> --branch <b>
+#                                            Azure Repos: a required build-validation policy <n> on <b>
+#                                            (created, or reused by name); prints its id
+#   policy remove-build --name <n> --branch <b>
+#                                            Azure Repos: delete the build-validation policies named <n>
+#   pr checks <n>                            Azure Repos: one line per policy on the PR: status, name
 #   branch-policy <branch>                   what protects <branch>, as JSON (report only):
 #                                            source, requiredReviewers, requiredChecks[],
 #                                            linearHistory, allowForcePush
@@ -35,7 +44,7 @@
 #       3 this code host does not support the operation: skip it and report.
 # Bash 3.2 and Git Bash safe.
 
-usage() { printf 'usage: codehost.sh auth|repo|permalink|pr|branch-policy|kind ... (see codehost.md)\n' >&2; exit 2; }
+usage() { printf 'usage: codehost.sh auth|repo|permalink|pr|pipeline|policy|branch-policy|kind ... (see codehost.md)\n' >&2; exit 2; }
 [ "$#" -ge 1 ] || usage
 OP="$1"; shift
 number() { case "$1" in '' | *[!0-9]*) printf 'codehost.sh: not a PR number: %s\n' "$1" >&2; exit 2 ;; esac; }
@@ -140,6 +149,10 @@ if [ "$KIND" = "azure-devops" ]; then
           [ "$#" -eq 1 ] || usage; number "$1"
           out="$(az repos pr show --id "$1" --org "$ORG" --output json)" || exit 1
           printf '%s' "$out" | jq -r '.description // ""' ;;
+        checks)
+          [ "$#" -eq 1 ] || usage; number "$1"
+          out="$(az repos pr policy list --id "$1" --org "$ORG" --output json)" || exit 1
+          printf '%s' "$out" | jq -r '.[] | [.status, (.configuration.settings.displayName // .configuration.type.displayName)] | @tsv' ;;
         create)
           BASE=""; HEAD=""; TITLE=""; BODY=""; DRAFT="false"; DEL=""; WI=()
           while [ "$#" -gt 0 ]; do
@@ -159,6 +172,51 @@ if [ "$KIND" = "azure-devops" ]; then
           [ -z "$DEL" ] || A+=(--delete-source-branch true)
           out="$(az repos pr create "${A[@]}" "${AT[@]}")" || exit 1
           printf '%s/pullrequest/%s\n' "$BASE_URL" "$(printf '%s' "$out" | jq -r .pullRequestId)" ;;
+        *) usage ;;
+      esac ;;
+    pipeline)
+      [ "$#" -ge 1 ] && [ "$1" = "create" ] || usage
+      shift; NAME=""; YML=""; BR=""
+      while [ "$#" -gt 0 ]; do
+        [ "$#" -ge 2 ] || usage
+        case "$1" in --name) NAME="$2" ;; --yml-path) YML="$2" ;; --branch) BR="$2" ;; *) usage ;; esac
+        shift 2
+      done
+      { [ -n "$NAME" ] && [ -n "$YML" ] && [ -n "$BR" ]; } || usage
+      out="$(az pipelines list --name "$NAME" "${AT[@]}")" || exit 1
+      id="$(printf '%s' "$out" | jq -r '.[0].id // empty')"
+      if [ -z "$id" ]; then
+        out="$(az pipelines create --name "$NAME" --repository "$REPO" --repository-type tfsgit --branch "$BR" \
+          --yml-path "$YML" --skip-first-run true "${AT[@]}")" || exit 1
+        id="$(printf '%s' "$out" | jq -r '.id')"
+      fi
+      printf '%s\n' "$id" ;;
+    policy)
+      [ "$#" -ge 1 ] || usage
+      sub="$1"; shift; NAME=""; PID=""; BR=""
+      while [ "$#" -gt 0 ]; do
+        [ "$#" -ge 2 ] || usage
+        case "$1" in --name) NAME="$2" ;; --pipeline-id) PID="$2" ;; --branch) BR="$2" ;; *) usage ;; esac
+        shift 2
+      done
+      { [ -n "$NAME" ] && [ -n "$BR" ]; } || usage
+      rid="$(az repos show --repository "$REPO" "${AT[@]}" | jq -r .id)" || exit 1
+      out="$(az repos policy list --repository-id "$rid" --branch "$BR" "${AT[@]}")" || exit 1
+      ids="$(printf '%s' "$out" | jq -r --arg n "$NAME" '.[] | select(.type.displayName == "Build" and .settings.displayName == $n) | .id')"
+      case "$sub" in
+        add-build)
+          case "$PID" in '' | *[!0-9]*) usage ;; esac
+          if [ -n "$ids" ]; then printf '%s\n' "$ids" | head -n 1; exit 0; fi
+          # Required, re-run on every PR update, and stale as soon as the target branch moves (the
+          # GitHub ruleset's strict policy): queueOnSourceUpdateOnly true with validDuration 0.
+          out="$(az repos policy build create --repository-id "$rid" --branch "$BR" --build-definition-id "$PID" \
+            --display-name "$NAME" --blocking true --enabled true --manual-queue-only false \
+            --queue-on-source-update-only true --valid-duration 0 "${AT[@]}")" || exit 1
+          printf '%s' "$out" | jq -r .id ;;
+        remove-build)
+          [ -z "$PID" ] || usage
+          for id in $ids; do az repos policy delete --id "$id" --yes "${AT[@]}" >/dev/null || exit 1; done
+          printf '%s\n' "$(printf '%s' "$ids" | grep -c .)" ;;
         *) usage ;;
       esac ;;
     branch-policy)
@@ -206,6 +264,8 @@ case "$OP" in
           --jq '.[] | [.state, (.number | tostring), (.mergedAt // .createdAt), .headRefOid, .headRefName, .baseRefName, .title] | map(if . == null or . == "" then "-" else . end) | @tsv' ;;
       view) [ "$#" -eq 1 ] || usage; number "$1"; exec gh pr view "$1" --json state,baseRefName,headRefOid --jq '[.state, .baseRefName, .headRefOid] | map(if . == null or . == "" then "-" else . end) | @tsv' ;;
       body) [ "$#" -eq 1 ] || usage; number "$1"; exec gh pr view "$1" --json body --jq '.body' ;;
+      checks)   # GitHub: the ruleset's required check reports on the PR itself
+        printf 'codehost.sh: pr checks is for Azure Repos.\n' >&2; exit 3 ;;
       create)
         # --work-item and --delete-branch are for Azure Repos: on GitHub the PR body's Closes / Fixes
         # line links the item, and the repo's auto-delete setting removes the head branch.
@@ -215,6 +275,8 @@ case "$OP" in
         exec gh pr create "${A[@]}" ;;
       *) usage ;;
     esac ;;
+  pipeline | policy)   # GitHub: 00-bootstrap adds the ruleset and the Actions workflow
+    printf 'codehost.sh: %s is for Azure Repos; on GitHub 00-bootstrap adds a ruleset and a workflow.\n' "$OP" >&2; exit 3 ;;
   branch-policy)
     [ "$#" -eq 1 ] || usage
     r="$(full)"; [ -n "$r" ] || exit 1

@@ -182,7 +182,7 @@ run; code 1
 has 'Could not read pull requests for init/tech-stack from GitHub: HTTP 502: Bad Gateway'
 hasnt '== report'
 
-NAME="preflight: not signed in, not at the root, no GitHub origin, not a repo, unknown step"
+NAME="preflight: not signed in, not at the root, no supported origin, not a repo, unknown step"
 new_repo
 export GH_NO_AUTH=1
 run; code 1; has 'gh is not signed in. Run gh auth login, then re-run.'; hasnt '== report'
@@ -191,16 +191,57 @@ mkdir -p "$REPO/sub"
 RUN_IN=sub; run; unset RUN_IN; code 1; has 'Run status from the repo root.'
 run no-such-step; code 2; has 'no-such-step is not a step id'
 git -C "$REPO" remote set-url origin "https://gitlab.com/test-owner/test-repo.git"
-run; code 1; has 'No GitHub origin. Run /cuevik-start:init first.'
+run; code 1; has 'No GitHub or Azure Repos origin. Run /cuevik-start:init first.'
 REPO="$WORK/not-a-repo"; mkdir -p "$REPO"
 run; code 1; has 'This folder is not a git repo. Run /cuevik-start:init first.'
 
+NAME="Azure Repos: the bootstrap PR is open, so the settings are read from its branch"
+new_repo; azure_origin
+B_CONFIG='{"schemaVersion": 7, "origin": "initiated", "boardState": "none", "backlogModel": "epic-grouped", "tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}, "codeHost": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam", "repository": "fabrikam-web"}}'
+git -C "$REPO" checkout -q -b init/bootstrap
+mkdir -p "$REPO/.cuevik"; printf '%s\n' "$B_CONFIG" > "$REPO/.cuevik/config.json"
+git -C "$REPO" add -A; git -C "$REPO" commit -q -m "bootstrap"; git -C "$REPO" push -q origin init/bootstrap
+git -C "$REPO" checkout -q main
+pr init/bootstrap OPEN 1 2026-11-01T10:00:00Z "docs: add repo governance baseline (00-bootstrap)"
+run 01-product-concept; code 0
+has '## Initiation status — Fabrikam/fabrikam-web (origin/main @ '
+has '| 00-bootstrap | CONTRIBUTING.md, .cuevik/ | ⟳ PR open | PR #1 — "docs: add repo governance baseline (00-bootstrap)" |'
+has 'result: pass'; has 'predecessor_state: open'
+
+NAME="Azure Repos: merged steps, and a branch left on Azure Repos"
+new_repo; azure_origin
+on_main .cuevik/config.json "$B_CONFIG"
+on_main .cuevik/lineage.json '{"schemaVersion": 2}'
+on_main CONTRIBUTING.md '<!-- BEGIN INITIATION-ONLY --> rules <!-- END INITIATION-ONLY -->'
+on_main docs/PRODUCT.md
+pr init/bootstrap MERGED 1 2026-11-01T10:00:00Z "bootstrap"
+pr init/product-concept MERGED 2 2026-11-02T10:00:00Z "concept"
+git -C "$REPO" push -q origin main:refs/heads/init/product-concept
+run 02-product-requirements; code 0
+has '| 01-product-concept | docs/PRODUCT.md | ✓ merged | PR #2; branch left on Azure Repos |'
+has '01-product-concept|product-concept|merged|2|2026-11-02|init/product-concept|own'
+has 'result: pass'; has 'predecessor_merged: 2026-11-02'
+
+NAME="Azure Repos: a failed query, not signed in, no settings, settings for another host"
+new_repo; azure_origin
+on_main .cuevik/config.json "$B_CONFIG"
+export GH_FAIL_HEAD=init/tech-stack
+run; code 1; has 'Could not read pull requests for init/tech-stack from Azure Repos: ERROR: TF400898'
+unset GH_FAIL_HEAD
+export AZ_NO_LOGIN=1; run; code 1; has 'az is not signed in. Run az login'; unset AZ_NO_LOGIN
+new_repo; azure_origin
+run; code 1; has 'origin is on Azure Repos, but no .cuevik/config.json names it yet. Run /cuevik-start:init first.'
+new_repo
+on_main .cuevik/config.json "$B_CONFIG"
+run; code 1; has 'origin is on GitHub, but .cuevik/config.json says the code host is azure-devops.'
+
 NAME="a step table checked out with CRLF line endings still loads"
 new_repo
-mkdir -p "$WORK/crlf"
-cp "$SCRIPT" "$WORK/crlf/init-state.sh"
-sed 's/$/\r/' "$ROOT/plugins/cuevik-start/scripts/steps.table" > "$WORK/crlf/steps.table"
-OUT="$(cd "$REPO" && bash "$WORK/crlf/init-state.sh" 01-product-concept 2>&1)"; CODE=$?
+mkdir -p "$WORK/crlf/scripts"
+cp "$SCRIPT" "$WORK/crlf/scripts/init-state.sh"
+cp -R "$ROOT/plugins/cuevik-start/references" "$WORK/crlf/references"
+sed 's/$/\r/' "$ROOT/plugins/cuevik-start/scripts/steps.table" > "$WORK/crlf/scripts/steps.table"
+OUT="$(cd "$REPO" && bash "$WORK/crlf/scripts/init-state.sh" 01-product-concept 2>&1)"; CODE=$?
 code 0; has '| 09-finalize | CONTRIBUTING.md | — not started |  |'; has 'predecessor: 00-bootstrap'
 
 finish "init-state"

@@ -1,13 +1,13 @@
 ---
 name: status
-description: Shows where project initiation stands. A progress line, then for each cuevik-start step (00–09) whether the step's init/<slug> PR is merged, open, only a branch, or not started, read from git and GitHub, with the initiation issues on the board cross-checked, then the next command. Read-only. Run it any time in the project folder; steps 01–08 also run it first.
+description: Shows where project initiation stands. A progress line, then for each cuevik-start step (00–09) whether the step's init/<slug> PR is merged, open, only a branch, or not started, read from git and the code host (GitHub or Azure Repos), with the initiation issues on the board cross-checked, then the next command. Read-only. Run it any time in the project folder; steps 01–08 also run it first.
 disable-model-invocation: true
 ---
 
 # status
 
 A read-only report of cuevik-start step progress. It writes no files, creates and deletes no
-branches, changes nothing on GitHub, and asks no questions. The current folder is the project
+branches, changes nothing on the code host or tracker, and asks no questions. The current folder is the project
 repo. It takes no arguments. Run every command through the Bash tool.
 
 The rows are worked out by a script that ships with the plugin, not by you. Never hardcode a step
@@ -27,7 +27,7 @@ also has the `== gate` section runner §1 check 4 reads. Run it once, silently.
 | The script | Do |
 | --- | --- |
 | exits 0 | Go on to §2 with its output. |
-| exits 1 | Its one line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, an adopted repo, no GitHub origin, `gh` not signed in, no `main` on GitHub) or a GitHub query that failed. |
+| exits 1 | Its one line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, an adopted repo, no GitHub or Azure Repos origin, settings that name another code host, the code host's CLI not signed in, no `main` on origin) or a code host query that failed. |
 | cannot be run, or exits with anything else | Output `Error: init-state.sh could not be run: <what the shell said>` and stop. There is no other way to produce the report. |
 
 What it does, so its output can be read: it fetches `origin` (remote-tracking refs only; it never
@@ -51,7 +51,7 @@ step's PR and checks its output on `origin/main`.
   | merged PR, file check fails | `⚠ mismatch` | `mismatch` |
   | no merged PR, file check passes | `⚠ mismatch` | `mismatch` |
   | open PR | `⟳ PR open` | `open` |
-  | a branch of the step, local or on GitHub | `⊙ branch` | `branch` |
+  | a branch of the step, local or on origin | `⊙ branch` | `branch` |
   | none of the above | `— not started` | `none` |
 
 Its output has these sections, each starting at a `== <name>` line:
