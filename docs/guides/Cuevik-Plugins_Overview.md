@@ -1,8 +1,8 @@
 # Cuevik Plugins — Overview
 
-**Plugins:** Cuevik Start, Cuevik Ship, Cuevik Docs, Cuevik Deck  ·  **Author:** Viral Parikh
+**Plugins:** cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
-Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to merged code. Claude drafts each document and change, and a person approves it before it counts.
+Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to a merged code PR, in four steps: init, set up, ready and ship. They work in three setups: A, stories and code on GitHub; B, stories and code on Azure DevOps; C, stories in Azure DevOps Boards with code on GitHub. Claude drafts each document and change, and a person approves it before it counts.
 
 ---
 
@@ -30,11 +30,11 @@ Turn a Statement of Work into a project kickoff deck, through a discovery questi
 
 Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
 
-## Who it is for
+## Built for small teams
 
 Small teams and solo developers. One person is often the Product Owner, the Architect and the team lead, and switches hats during the day. The plugins name roles, not people: the Product Owner owns what gets built, the Architect owns how. One person can hold every role.
 
-## The three setups
+## Supported setups
 
 ### All on GitHub
 

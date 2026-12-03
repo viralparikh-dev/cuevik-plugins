@@ -113,21 +113,33 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 @media print{:root{--background:#ffffff}main{padding-top:0;padding-bottom:0}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 @media screen{main{background:var(--background)}}
 @media screen and (max-width:820px){main{padding:16px}.toc ul{columns:1}td:first-child,td code{white-space:normal}.tbl{overflow-x:auto}.cards,.cards.two{grid-template-columns:1fr}}
-</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories and code both on Azure DevOps, and stories in Azure DevOps Boards with code on GitHub. The second half is the reference for every command.</p></header>
+</style></head><body><main><header class="hero"><div class="eyebrow">Cuevik Plugins · Walkthrough</div><h1 id="cuevik-plugins-walkthrough">Cuevik Plugins — Walkthrough</h1><div class="meta"><span class="chip"><span class="lbl">Plugins</span><span>cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1</span></span><span class="chip neutral"><span class="lbl">Marketplace</span><span>cuevik-plugins</span></span><span class="chip neutral"><span class="lbl">Author</span><span>Viral Parikh</span></span></div><p class="lead">Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to a merged code PR, in four steps: init, set up, ready and ship. They work in three setups: A, stories and code on GitHub; B, stories and code on Azure DevOps; C, stories in Azure DevOps Boards with code on GitHub. Claude drafts each document and change, and a person approves it before it counts.</p></header>
 
 
 <nav class="toc"><div class="ttl">Contents</div><ul>
-<li><a href="#1-who-this-is-for">1. Who this is for</a><ul>
+<li><a href="#what-you-get">What you get</a><ul>
+<li><a href="#cuevik-start">Cuevik Start</a></li>
+<li><a href="#cuevik-ship">Cuevik Ship</a></li>
+<li><a href="#cuevik-docs">Cuevik Docs</a></li>
+<li><a href="#cuevik-deck">Cuevik Deck</a></li>
+</ul>
+</li>
+<li><a href="#1-built-for-small-teams">1. Built for small teams</a><ul>
 <li><a href="#how-it-helps-your-team">How it helps your team</a></li>
 <li><a href="#terms-used-in-this-guide">Terms used in this guide</a></li>
 </ul>
 </li>
-<li><a href="#2-the-whole-picture">2. The whole picture</a><ul>
+<li><a href="#2-the-whole-cycle">2. The whole cycle</a><ul>
 <li><a href="#a-new-project">A new project</a></li>
 <li><a href="#an-existing-project">An existing project</a></li>
 </ul>
 </li>
-<li><a href="#3-the-three-setups">3. The three setups</a></li>
+<li><a href="#3-supported-setups">3. Supported setups</a><ul>
+<li><a href="#all-on-github">All on GitHub</a></li>
+<li><a href="#all-on-azure-devops">All on Azure DevOps</a></li>
+<li><a href="#azure-boards-and-github-repo">Azure Boards and GitHub Repo</a></li>
+</ul>
+</li>
 <li><a href="#4-step-1-init">4. Step 1: init</a><ul>
 <li><a href="#install-and-prerequisites">Install and prerequisites</a></li>
 <li><a href="#set-up-the-project-cuevik-startinit">Set up the project: /cuevik-start:init</a></li>
@@ -203,7 +215,16 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><a href="#16-known-limits">16. Known limits</a></li>
 <li><a href="#version-history">Version history</a></li>
 </ul></nav><hr/>
-<div class="keep k2"><h2 id="1-who-this-is-for"><span class="num">1</span>Who this is for</h2><p>Small teams and solo developers. On a team this size, one person is usually the Product Owner, the Architect and the team lead, and switches between those hats during the day.</p></div>
+<div class="keep k2"><h2 id="what-you-get">What you get</h2><div class="cards two"><div class="card-box"><div class="keep k3"><h3 id="cuevik-start">Cuevik Start</h3><p>Set a project up once. One command asks where your user stories and code live, then runs the right setup: ten guided steps or a lean version for a new project, or one step that takes an existing project on and documents it from its code.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-ship">Cuevik Ship</h3><p>Deliver one user story at a time, from idea or existing story to reviewed code: intent, design, plan and build, each approved before the next starts.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-docs">Cuevik Docs</h3><p>Keep the documents that define the project honest: audit them for gaps, contradictions and repeats, and change any of them through the same review.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="cuevik-deck">Cuevik Deck</h3><p>Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.</p></div></div></div></div>
+
+
+
+
+
+
+
+
+<div class="keep k2"><h2 id="1-built-for-small-teams"><span class="num">1</span>Built for small teams</h2><p>Small teams and solo developers. On a team this size, one person is usually the Product Owner, the Architect and the team lead, and switches between those hats during the day.</p></div>
 
 <ul>
 <li><strong>Roles, not people.</strong> Every document has an owner role and reviewer roles: the Product Owner owns what gets built, and the Architect owns how. They are hats, not accounts. One person can hold all of them.</li>
@@ -238,7 +259,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </tr>
 <tr>
 <td>Setup A, B, C</td>
-<td>Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See <a href="#3-the-three-setups">The three setups</a>.</td>
+<td>Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See <a href="#3-supported-setups">Supported setups</a>.</td>
 </tr>
 <tr>
 <td class="nw">Lane</td>
@@ -291,7 +312,62 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </tbody>
 </table></div>
 <hr/>
-<div class="keep k2"><h2 id="2-the-whole-picture"><span class="num">2</span>The whole picture</h2><div class="tbl short"><table>
+<div class="keep k2"><h2 id="2-the-whole-cycle"><span class="num">2</span>The whole cycle</h2><figure class="fig"><svg aria-label="The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside" height="236" role="img" viewbox="-2 -2 764 236" width="764" xmlns="http://www.w3.org/2000/svg">
+<style>.f-t{font-family:Archivo,Arial,Helvetica,sans-serif;fill:#1a1a1a}.f-h{font-size:13px;font-weight:600}.f-s{font-size:11px}.f-m{font-family:'IBM Plex Mono',Consolas,Menlo,monospace;font-size:10.5px;fill:#0c385a}.f-n{font-size:10.5px;fill:#676767}.f-p{font-size:9px;font-weight:700;letter-spacing:.06em;fill:#ffffff}.f-ln{stroke:#676767;stroke-width:1.4;fill:none}</style>
+<defs><marker id="ah-cycle" markerheight="7" markerwidth="7" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0 L8 4 L0 8 z" fill="#676767"></path></marker></defs>
+<rect fill="#fbebd6" height="128" rx="10" stroke="#9c5400" stroke-width="1.4" width="136" x="0" y="18"></rect>
+<rect fill="#9c5400" height="16" rx="8" width="82" x="12" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="53.0" y="21.5">CUEVIK DECK</text>
+<text class="f-t f-h" x="12" y="42">Kickoff</text>
+<text class="f-t f-s" x="12" y="59">Statement of Work</text>
+<text class="f-t f-s" x="12" y="74">to a reviewed brief</text>
+<text class="f-t f-s" x="12" y="89">and a client deck</text>
+<text class="f-t f-n" x="12" y="136">Optional · no repo</text>
+<rect fill="#e7ebf0" height="128" rx="10" stroke="#0c385a" stroke-width="1.4" width="136" x="156" y="18"></rect>
+<rect fill="#0c385a" height="16" rx="8" width="88" x="168" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="212.0" y="21.5">CUEVIK START</text>
+<text class="f-t f-h" x="168" y="42">1 · Init</text>
+<text class="f-t f-s" x="168" y="59">Asks where stories</text>
+<text class="f-t f-s" x="168" y="74">and code live, picks</text>
+<text class="f-t f-s" x="168" y="89">the setup</text>
+<text class="f-t f-n" x="168" y="136">Once per project</text>
+<path class="f-ln" d="M138 82 H154" marker-end="url(#ah-cycle)"></path>
+<rect fill="#e7ebf0" height="128" rx="10" stroke="#0c385a" stroke-width="1.4" width="136" x="312" y="18"></rect>
+<rect fill="#0c385a" height="16" rx="8" width="88" x="324" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="368.0" y="21.5">CUEVIK START</text>
+<text class="f-t f-h" x="324" y="42">2 · Set up</text>
+<text class="f-t f-s" x="324" y="59">Full setup, Express</text>
+<text class="f-t f-s" x="324" y="74">or adopt: writes the</text>
+<text class="f-t f-s" x="324" y="89">project's documents</text>
+<text class="f-t f-n" x="324" y="136">Once per project</text>
+<path class="f-ln" d="M294 82 H310" marker-end="url(#ah-cycle)"></path>
+<rect fill="#dfecf8" height="128" rx="10" stroke="#1c689c" stroke-width="1.4" width="136" x="468" y="18"></rect>
+<rect fill="#1c689c" height="16" rx="8" width="82" x="480" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="521.0" y="21.5">CUEVIK SHIP</text>
+<text class="f-t f-h" x="480" y="42">3 · Ready</text>
+<text class="f-t f-s" x="480" y="59">Product Owner checks</text>
+<text class="f-t f-s" x="480" y="74">stories are clear</text>
+<text class="f-t f-s" x="480" y="89">and testable</text>
+<text class="f-t f-n" x="480" y="136">Optional</text>
+<path class="f-ln" d="M450 82 H466" marker-end="url(#ah-cycle)"></path>
+<rect fill="#dfecf8" height="128" rx="10" stroke="#1c689c" stroke-width="1.4" width="136" x="624" y="18"></rect>
+<rect fill="#1c689c" height="16" rx="8" width="82" x="636" y="10"></rect>
+<text class="f-t f-p" text-anchor="middle" x="677.0" y="21.5">CUEVIK SHIP</text>
+<text class="f-t f-h" x="636" y="42">4 · Ship</text>
+<text class="f-t f-s" x="636" y="59">Intent, design, plan,</text>
+<text class="f-t f-s" x="636" y="74">then reviewed code</text>
+<text class="f-t f-s" x="636" y="89">that closes the story</text>
+<text class="f-t f-n" x="636" y="136">Every story, repeats</text>
+<path class="f-ln" d="M606 82 H622" marker-end="url(#ah-cycle)"></path>
+<rect fill="#f2f2f2" height="44" rx="10" stroke="#676767" stroke-width="1.4" width="448" x="312" y="172"></rect>
+<rect fill="#676767" height="16" rx="8" width="82" x="324" y="164"></rect>
+<text class="f-t f-p" text-anchor="middle" x="365.0" y="175.5">CUEVIK DOCS</text>
+<text class="f-t f-s" x="324" y="201">Once set up: <tspan class="f-m">audit</tspan> the documents, <tspan class="f-m">update</tspan> one through a reviewed PR</text>
+</svg></figure></div>
+
+<p>Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.</p>
+<p>Who runs each step, and how often:</p>
+<div class="tbl short"><table>
 <thead>
 <tr>
 <th>Step</th>
@@ -326,8 +402,8 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <td>Once per story</td>
 </tr>
 </tbody>
-</table></div></div>
-
+</table></div>
+<p>Kickoff and Docs sit outside the four steps; see section 8.</p>
 <div class="keep k3"><h3 id="a-new-project">A new project</h3><figure class="fig"><svg aria-label="New project: init, then the full setup or Express in any setup; then ready and ship" height="504" role="img" viewbox="-2 -2 764 504" width="764" xmlns="http://www.w3.org/2000/svg">
 <style>.f-t{font-family:Archivo,Arial,Helvetica,sans-serif;fill:#1a1a1a}.f-h{font-size:13px;font-weight:600}.f-s{font-size:11px}.f-m{font-family:'IBM Plex Mono',Consolas,Menlo,monospace;font-size:10.5px;fill:#0c385a}.f-n{font-size:10.5px;fill:#676767}.f-p{font-size:9px;font-weight:700;letter-spacing:.06em;fill:#ffffff}.f-ln{stroke:#676767;stroke-width:1.4;fill:none}</style>
 <defs><marker id="ah-new" markerheight="7" markerwidth="7" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0 L8 4 L0 8 z" fill="#676767"></path></marker></defs>
@@ -442,7 +518,13 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 
 <p>Not sure where you are? Run <code>/cuevik-start:init</code> (project) or <code>/cuevik-ship:init</code> (developer). Both read what is already there and name one next command.</p>
 <hr/>
-<div class="keep k2"><h2 id="3-the-three-setups"><span class="num">3</span>The three setups</h2><p><code>init</code> asks two questions: where do the user stories live, and where does the code live? The answers pick one of three setups. Every later command reads them, so the ship commands are the same in all three.</p></div>
+<div class="keep k2"><h2 id="3-supported-setups"><span class="num">3</span>Supported setups</h2><p><code>init</code> asks two questions: where do the user stories live, and where does the code live? The answers pick one of three setups. Every later command reads them, so the ship commands are the same in all three.</p></div>
+
+<div class="cards"><div class="card-box"><div class="keep k3"><h3 id="all-on-github">All on GitHub</h3><p>User stories in GitHub issues, with an optional project board. Code on GitHub.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="all-on-azure-devops">All on Azure DevOps</h3><p>User stories in Azure DevOps Boards. Code in Azure Repos.</p></div></div><div class="card-box"><div class="keep k3"><h3 id="azure-boards-and-github-repo">Azure Boards and GitHub Repo</h3><p>User stories in Azure DevOps Boards. Code on GitHub.</p></div></div></div>
+
+
+
+
 
 <div class="tbl short"><table>
 <thead>
@@ -454,18 +536,6 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 </tr>
 </thead>
 <tbody>
-<tr>
-<td class="nw">User stories</td>
-<td>GitHub issues, with an optional board</td>
-<td>Azure DevOps Boards</td>
-<td>Azure DevOps Boards</td>
-</tr>
-<tr>
-<td class="nw">Code and PRs</td>
-<td class="nw">GitHub</td>
-<td class="nw">Azure Repos</td>
-<td class="nw">GitHub</td>
-</tr>
 <tr>
 <td>Fresh project</td>
 <td>The full setup, or <code>express</code></td>
@@ -740,7 +810,7 @@ figure.fig{margin:10px 0 12px;break-inside:avoid}
 <li><strong>Each step starts only when the previous step's PR is merged.</strong> If you are unsure which step is next, run <code>/cuevik-ship:init</code>.</li>
 </ul></div>
 
-<div class="keep k3"><h3 id="finish">Finish</h3><p>Merge the code PR from <code>07-execute-plan</code>. On GitHub issues, <code>Closes #123</code> closes the story. On Azure Boards, see <a href="#3-the-three-setups">the three setups</a> for how the story moves. Then run <code>/cuevik-ship:cleanup &lt;n&gt;</code> from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.</p></div>
+<div class="keep k3"><h3 id="finish">Finish</h3><p>Merge the code PR from <code>07-execute-plan</code>. On GitHub issues, <code>Closes #123</code> closes the story. On Azure Boards, see <a href="#3-supported-setups">supported setups</a> for how the story moves. Then run <code>/cuevik-ship:cleanup &lt;n&gt;</code> from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.</p></div>
 
 <h3 id="a-day-in-setup-c">A day in setup C</h3>
 <ol>

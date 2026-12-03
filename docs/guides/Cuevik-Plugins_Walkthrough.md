@@ -2,11 +2,29 @@
 
 **Plugins:** cuevik-start 0.13.0, cuevik-ship 0.17.2, cuevik-docs 0.7.0, cuevik-deck 0.5.1  ·  **Marketplace:** cuevik-plugins  ·  **Author:** Viral Parikh
 
-Claude drafts, you approve. This guide follows one project from the first command to a merged code PR, in four steps: init, set up, ready and ship. It covers all three setups: stories and code on GitHub, stories and code both on Azure DevOps, and stories in Azure DevOps Boards with code on GitHub. The second half is the reference for every command.
+Claude Code plugins for a dev team that builds with AI. They take a project, new or already running, from setup to a merged code PR, in four steps: init, set up, ready and ship. They work in three setups: A, stories and code on GitHub; B, stories and code on Azure DevOps; C, stories in Azure DevOps Boards with code on GitHub. Claude drafts each document and change, and a person approves it before it counts.
 
 ---
 
-## 1. Who this is for
+## What you get
+
+### Cuevik Start
+
+Set a project up once. One command asks where your user stories and code live, then runs the right setup: ten guided steps or a lean version for a new project, or one step that takes an existing project on and documents it from its code.
+
+### Cuevik Ship
+
+Deliver one user story at a time, from idea or existing story to reviewed code: intent, design, plan and build, each approved before the next starts.
+
+### Cuevik Docs
+
+Keep the documents that define the project honest: audit them for gaps, contradictions and repeats, and change any of them through the same review.
+
+### Cuevik Deck
+
+Turn a Statement of Work into a project kickoff deck, through a discovery questionnaire and a reviewed brief.
+
+## 1. Built for small teams
 
 Small teams and solo developers. On a team this size, one person is usually the Product Owner, the Architect and the team lead, and switches between those hats during the day.
 
@@ -29,7 +47,7 @@ Small teams and solo developers. On a team this size, one person is usually the 
 |---|---|
 | Hat, role | Product Owner (what gets built) or Architect (how). A role, not a GitHub or Azure DevOps account: one person can wear both. |
 | Owner, reviewers | Each document has one owner role, which drafts it with Claude, and reviewer roles, which approve its PR. See [Who owns which document](#14-who-owns-which-document). |
-| Setup A, B, C | Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See [The three setups](#3-the-three-setups). |
+| Setup A, B, C | Where stories and code live: all on GitHub; all on Azure DevOps; Azure Boards and GitHub Repo. See [Supported setups](#3-supported-setups). |
 | Lane | The one way a project is set up: the full setup, `express` or `adopt`. |
 | Step | One numbered command, run in its own session (`04-tech-stack` may share `03-architecture`'s). Most end in one PR; ship `03-create-backlog` files issues instead. |
 | Express | The lean lane for an MVP or spike: the work of steps `00`, `01`, `02` and `08` in one session and one PR. In any setup. |
@@ -45,7 +63,13 @@ Small teams and solo developers. On a team this size, one person is usually the 
 
 ---
 
-## 2. The whole picture
+## 2. The whole cycle
+
+![The whole cycle: kickoff deck, then init, set up, ready and ship, with Cuevik Docs alongside](img/overview-cycle.svg)
+
+Every step ends in a change a person approves. Nothing happens without a yes, and nothing counts until it is approved. Stories in Azure DevOps Boards get the same writes as GitHub issues, and the finished code closes them.
+
+Who runs each step, and how often:
 
 | Step | Hat | Command | How often |
 |---|---|---|---|
@@ -53,6 +77,8 @@ Small teams and solo developers. On a team this size, one person is usually the 
 | 2. Set up | Architect and Product Owner | One lane: the full setup, `express` or `adopt` | Once per project |
 | 3. Ready | Product Owner | `/cuevik-ship:ready` | Optional, before stories are picked up |
 | 4. Ship | Developer | `01-brainstorm` for a new idea (GitHub issues, not adopted), or `04-plan-intent` for an existing story | Once per story |
+
+Kickoff and Docs sit outside the four steps; see section 8.
 
 ### A new project
 
@@ -66,14 +92,24 @@ Not sure where you are? Run `/cuevik-start:init` (project) or `/cuevik-ship:init
 
 ---
 
-## 3. The three setups
+## 3. Supported setups
 
 `init` asks two questions: where do the user stories live, and where does the code live? The answers pick one of three setups. Every later command reads them, so the ship commands are the same in all three.
 
+### All on GitHub
+
+User stories in GitHub issues, with an optional project board. Code on GitHub.
+
+### All on Azure DevOps
+
+User stories in Azure DevOps Boards. Code in Azure Repos.
+
+### Azure Boards and GitHub Repo
+
+User stories in Azure DevOps Boards. Code on GitHub.
+
 | | A. All on GitHub | B. All on Azure DevOps | C. Azure Boards + GitHub Repo |
 |---|---|---|---|
-| User stories | GitHub issues, with an optional board | Azure DevOps Boards | Azure DevOps Boards |
-| Code and PRs | GitHub | Azure Repos | GitHub |
 | Fresh project | The full setup, or `express` | The full setup, or `express` | The full setup, or `express` |
 | Existing project | `adopt` | `adopt` | `adopt` |
 | Ship starts at | `04-plan-intent #123`. A new idea: `01-brainstorm` on a fresh project; on an adopted one, file it as a story issue first | `04-plan-intent AB#123` | `04-plan-intent AB#123`. A new idea: `01-brainstorm` on a fresh project |
@@ -271,7 +307,7 @@ Then carry on at `04-plan-intent #123`, as above.
 
 ### Finish
 
-Merge the code PR from `07-execute-plan`. On GitHub issues, `Closes #123` closes the story. On Azure Boards, see [the three setups](#3-the-three-setups) for how the story moves. Then run `/cuevik-ship:cleanup <n>` from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.
+Merge the code PR from `07-execute-plan`. On GitHub issues, `Closes #123` closes the story. On Azure Boards, see [supported setups](#3-supported-setups) for how the story moves. Then run `/cuevik-ship:cleanup <n>` from the main checkout. It removes the worktree and local branches, and keeps the story's working files reachable as an archive tag.
 
 ### A day in setup C
 
