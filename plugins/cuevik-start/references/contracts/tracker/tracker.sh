@@ -196,7 +196,7 @@ if [ "$KIND" = "azure-devops" ]; then
         def lines: split("\n") | map(gsub("^ +| +$"; "")) | map(select(length > 0));
         ($cur | split(";") | map(gsub("^ +| +$"; "")) | map(select(length > 0))) as $c
         | ($add | lines | map(select($s.types[.] | not))) as $a | ($del | lines) as $d
-        | ($c + $a | unique) - $d | join("; ")')"
+        | ($c + ($a - $c | unique)) - $d | join("; ")')"
       PRIO=""   # priority:must|should|could also sets the Priority field (1, 2, 3)
       while IFS= read -r l; do
         case "$l" in priority:must | priority:should | priority:could) [ -n "$PRIO" ] || PRIO="${l#priority:}" ;; esac
