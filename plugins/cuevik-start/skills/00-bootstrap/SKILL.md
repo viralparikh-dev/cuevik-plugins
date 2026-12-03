@@ -1,6 +1,6 @@
 ---
 name: 00-bootstrap
-description: Step 00 of cuevik-start. Run first, in the project folder. Connects or creates the GitHub repo, optionally connects or creates a project board, files the initiation epic and stories (on the board when there is one), turns on auto-delete head branches, adds the branch ruleset that enforces initiation merge order, and opens a PR adding the CONTRIBUTING.md governance layer, .cuevik/config.json, .cuevik/lineage.json, .markdownlint.json and the .github/workflows/cuevik-init-order.yml merge-order check.
+description: Step 00 of cuevik-start. Run first, in the project folder. Connects or creates the GitHub repo, records where the stories live (GitHub issues or Azure Boards), optionally connects or creates a project board, files the initiation epic and stories (in Azure Boards, or as GitHub issues on the board when there is one), turns on auto-delete head branches, adds the branch ruleset that enforces initiation merge order, and opens a PR adding the CONTRIBUTING.md governance layer, .cuevik/config.json, .cuevik/lineage.json, .markdownlint.json and the .github/workflows/cuevik-init-order.yml merge-order check.
 disable-model-invocation: true
 ---
 
@@ -17,6 +17,8 @@ Load these in order and run them as one workflow:
    `board.create`, …) and how its result is classified: the core holds the operations shared
    with cuevik-ship, the adapter the rest. This file holds the questions and calls the operations
    by name.
+5. `${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.md` — the work-item operations, when
+   the stories live in Azure Boards (§T).
 
 If any file fails to load, stop and output: `Error: <file> could not be loaded. Resolve this
 before running 00-bootstrap.` On conflict, precedence is runner > `steps.yml` > this file, except
@@ -26,7 +28,10 @@ board commands and results.
 Owner and reviewers come from the `CONTRIBUTING.md` entry of
 `${CLAUDE_PLUGIN_ROOT}/references/contracts/lineage/lineage.example.json` (runner Inputs §3).
 
-GitHub only. Run every `gh` command through the Bash tool. Ask one question at a time and never
+The code lives on GitHub: setup A (stories in GitHub issues) or setup C (stories in Azure Boards,
+§T). Run every `gh` and `tracker.sh` command through the Bash tool; `tracker.sh` stands for
+`bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.sh"`, and with an Azure Boards
+tracker every call sets `CUEVIK_CONFIG=<draft>` (§T.3). Ask one question at a time and never
 use a value the operator has not given or confirmed. Every question and confirmation goes through
 `AskUserQuestion` (runner, Asking The Operator); the `(Recommended)` options here are `private`
 (§B.3) and the Cuevik template (§D.6).
@@ -38,16 +43,17 @@ Bootstrap runs before the folder is necessarily a repo, so its order differs fro
 1. **Auth** (§A).
 2. **Repo** (§B). Repo creates are confirmed and run here, because every later check needs `main`
    on GitHub.
-3. **Runner §1 checks 1, 2 and 7** — check 7 is the `steps.yml` special precondition plus §C.
-4. **Board** (§D). Optional. Questions and reads only.
-5. **Runner §2.** Show the checks table, then the plan: every §E change that applies, with its
+3. **Tracker** (§T): where the stories live.
+4. **Runner §1 checks 1, 2 and 7** — check 7 is the `steps.yml` special precondition plus §C.
+5. **Board** (§D). Optional. Questions and reads only. None on Azure Boards.
+6. **Runner §2.** Show the checks table, then the plan: every §E change that applies, with its
    commands. Ask once: `Make these <N> changes on GitHub? For more details, review my Plan that I
    articulated above.` (`Yes, make all <N>` · `No, stop`).
-6. **Remote changes** (§E), in order, with no further confirmation. §E.5 (board workflows) then
+7. **Remote changes** (§E), in order, with no further confirmation. §E.5 (board workflows) then
    needs the operator in GitHub, so it guides and asks.
-7. **Runner §3** — branch `init/bootstrap`.
-8. **Outputs** (§F). Show the files and wait for approval before committing.
-9. **Runner §5–§6** — commit, push on approval, PR (§G).
+8. **Runner §3** — branch `init/bootstrap`.
+9. **Outputs** (§F). Show the files and wait for approval before committing.
+10. **Runner §5–§6** — commit, push on approval, PR (§G).
 
 ## A. Auth
 
@@ -112,6 +118,25 @@ Confirm the commit and push with the create or connect that needs them.
 
 Report what was created or connected before going on.
 
+## T. Tracker
+
+1. Ask `Where will this project's user stories live?` (`GitHub issues (Recommended)` · `Azure
+   DevOps Boards`). When `init` already asked, confirm its answer instead (`Yes` · `No, stop`).
+2. **GitHub issues:** nothing more; skip the rest of §T. **Azure DevOps Boards:** ask the
+   organisation and project as `adopt` §C.1 does (open questions; a new project has no Azure Repos
+   values to offer), then the process names as `adopt` §C.2 does. Ask for no sample story.
+3. **Draft.** Write `{"tracker": {…}}` — `kind` `azure-devops`, `organization`, `project`, and only
+   the names that differ from the defaults (config contract) — to the file
+   `git rev-parse --git-path cuevik-bootstrap-config.json` prints. It is inside `.git`, so the
+   working tree stays clean for runner §1 check 1. Every `tracker.sh` call in this step sets
+   `CUEVIK_CONFIG` to it; §F copies the `tracker` object from it.
+4. **Access.** `tracker.sh auth`, then `tracker.sh query --limit 1`. Either non-zero: **STOP** with
+   what the script said (sign-in, the extension, or an organisation or project that cannot be
+   read).
+
+Organisation and project names are the operator's answers and go only into the project's
+`.cuevik/config.json`.
+
 ## C. Bootstrap preconditions (runner §1 check 7)
 
 Run after runner §1 checks 1 and 2. Repo = `<owner>/<name>` from §B.
@@ -133,10 +158,15 @@ Run after runner §1 checks 1 and 2. Repo = `<owner>/<name>` from §B.
    - Otherwise: **insert** mode (§F).
 6. `git show main:.markdownlint.json` exit 0: keep the repo's file. Do not write or commit it, and
    say so in the PR.
-7. `gh repo view <repo> --json hasIssuesEnabled --jq .hasIssuesEnabled` is `true`, or **STOP**:
-   bootstrap files the initiation issues (§E.4). Turn on Issues in the repo settings, then re-run.
+7. GitHub issues tracker only: `gh repo view <repo> --json hasIssuesEnabled --jq .hasIssuesEnabled`
+   is `true`, or **STOP**: bootstrap files the initiation issues (§E.4). Turn on Issues in the repo
+   settings, then re-run. (Azure Boards: §T.4 checked access.)
 
 ## D. Board (questions and reads only)
+
+**Azure Boards tracker (§T):** skip this section. Azure Boards is the project's board, so there is
+nothing to pick, link or create: the state is `none`, without a question. §E.1, §E.2, §E.5 and the
+board lines of §E.4 are skipped too, and the PR body says why (§G).
 
 The board is optional. Every board call is an operation in
 `${CLAUDE_PLUGIN_ROOT}/references/board-adapter.md` (the adapter) or in the board core it builds on;
@@ -236,6 +266,22 @@ failure **STOPS**.
      in `Sprint-00` when it was created. No `Sprint` iteration field: skip and say so in the PR
      body.
 
+   **On Azure Boards (§T)** the same epic and stories are work items, filed through `tracker.sh`
+   (with `CUEVIK_CONFIG`, §T.3) instead of `gh`:
+   - No label to create: `initiation` is a tag.
+   - Existing: `tracker.sh query --tag initiation --state all`, then `tracker.sh view <id>` for
+     each. Reuse an open item whose title matches exactly; create only the missing ones. A matching
+     item that is closed: say so and **STOP** — reopen it in Azure Boards, then re-run.
+   - Epic: `tracker.sh create --type epic --label initiation --title "Epic: Project Initiation"
+     --body-file <f>`, with the body above. It prints the item's URL; the id is its last segment.
+   - Each story: `tracker.sh create --type Task --label initiation --title "INIT-<NN>: <title>"
+     --body-file <f>`, with the body above. `Task`, not the story type: `init` and
+     `/cuevik-ship:ready` count stories by type, and initiation items are not backlog.
+   - Parent: `tracker.sh link <story> --parent <epic>`, unless `tracker.sh parent <story>`
+     already prints the epic.
+   - Assignee: not set (the tracker contract has no assignee); the PR body says so.
+   - Board, Fields, Efforts and Sprint: skipped, as there is no board (§D).
+
    Report the epic and story numbers; §F writes them to `.cuevik/config.json`.
 5. **Board workflows** (only when a board is recorded): `board.workflows`. All seven are required
    on a board created in §E.1; on an existing board only `Item closed`. Its result `degraded`
@@ -303,8 +349,10 @@ Write exactly these files (`steps.yml` `outputs`), nothing else:
   - a board recorded and at least one `degraded` result: `partial`. Write `project`, and `missing`
     with each degraded part once (`link`, `items`, `fields`, `workflows`).
 
-  `origin` is `initiated`: this repo runs the initiation steps (`adopt` writes `adopted`). No
-  `tracker` or `codeHost` key: a bootstrapped repo uses GitHub for both.
+  `origin` is `initiated`: this repo runs the initiation steps (`adopt` writes `adopted`). With an
+  Azure Boards tracker (§T), add the `tracker` object from the §T.3 draft, as it is; with GitHub
+  issues, no `tracker` key. No `codeHost` key: the code is on GitHub. Once the config is committed,
+  delete the draft (`rm "$(git rev-parse --git-path cuevik-bootstrap-config.json)"`).
 
   `backlogModel` is `epic-grouped` in the standard lane: `00-bootstrap` files the initiation epic
   (§E.4) and `08-backlog` the backlog epics. The Express lane writes `flat` and files no epic (its
@@ -340,12 +388,13 @@ the runner, `steps.yml`, templates, roles or contracts into the repo.
 
 `/cuevik-start:express` drives §A, §B, §C, §E.3, §E.4, §E.6 and §F. It skips §D, §E.1, §E.2 and
 §E.5 and the board bullets of §E.4: the lane has no board, so `boardState` is `none` without a
-question. It still sets up the §E.6 ruleset and writes the §F workflow: the lane's own `init/express`
+question; on an Azure Boards tracker it still asks §T. It still sets up the §E.6 ruleset and writes the §F workflow: the lane's own `init/express`
 PR is not a step's branch, so the `init-order` check passes it ungated, and the ruleset then
 governs any standard step that graduates the repo later (`03-architecture` onward). It
 also files **no epic**: skip the `Epic: Project Initiation` issue and the sub-issue links of §E.4,
 and file only the `INIT-*` stories, each given the `Task` issue type when the owner supports it
-(the lane's Issue types procedure in `skills/express/SKILL.md`). In §F it writes `CONTRIBUTING.md`
+(the lane's Issue types procedure in `skills/express/SKILL.md`). On Azure Boards they are `Task`
+work items, as §E.4 says, with no parent link. In §F it writes `CONTRIBUTING.md`
 with the Express variant of the initiation-only block (`contributing-governance.md`, "Express
 variant") and `.cuevik/config.json` with `boardState` `none`, `backlogModel` `flat`, and
 `initiation` holding `stories` only (no `epic`). The branch, the commit and the PR (§G) belong to
@@ -357,14 +406,18 @@ the Express variant of the block, and no epic or sub-issue link is expected.
 Follow runner §5–§6. The PR body covers the `prSummary`:
 
 - Repo: connected or created (owner, name, visibility), and any first commit from B.4.
-- Board: the `boardState` recorded. For `configured` or `partial`: owner, number, URL; existing,
+- Tracker: GitHub issues, or Azure Boards with the organisation and project (§T), and any process
+  names that differ from the stock Agile ones.
+- Board: the `boardState` recorded. With an Azure Boards tracker: `none — Azure Boards is the
+  board`, and no other board line. For `configured` or `partial`: owner, number, URL; existing,
   copied from the template (with any differences), or blank; linked now or already linked. For
   `partial`: each `missing` part and why. For `none`: why (the operator chose no board, or the
   adapter's reason). `none` and `partial` end with: `Add or repair the board through a PR on
   .cuevik/config.json (config contract README, "Adding or repairing a board"). 08 and status remind
   you.`
 - Repo settings changed: auto-delete head branches.
-- Initiation issues: the epic and each story, by number, created now or reused; assignee. With a
+- Initiation issues: the epic and each story, by number (`AB#<n>` on Azure Boards), created now or
+  reused; assignee (on Azure Boards: not set). With a
   board: the Item Type, Priority, Size and Efforts set, and Sprint-00 created and used (or each
   skipped, with why).
 - Board workflows (with a board): which of the seven (§E.5) are on, and that `Auto-add to project`
@@ -390,7 +443,11 @@ Follow runner §5–§6. The PR body covers the `prSummary`:
 - [ ] `.cuevik/config.json` `initiation` matches the `initiation`-labelled issues: the epic and one
       story per step after 00, keyed by step slug, each a sub-issue of the epic, and on the board
       when there is one (unless `missing` lists `items`). No `epic` or `story` label on any of them.
+      On Azure Boards: an Epic and one `Task` per step, each tagged `initiation` and a child of the
+      Epic; `tracker` in the config names that organisation and project.
 - [ ] `gh repo view --json deleteBranchOnMerge` returns `true`.
+- [ ] No organisation, project or person's name from Azure DevOps appears outside
+      `.cuevik/config.json`.
 - [ ] `.github/workflows/cuevik-init-order.yml` matches the plugin's workflow byte for byte.
 - [ ] The `cuevik-init-main` ruleset is active on `main` (pull request required, `init-order`
       required with strict policy, no bypass actors), or the PR body says it already existed; GitHub

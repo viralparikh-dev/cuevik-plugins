@@ -82,7 +82,11 @@ into a Windows path list, and the read then fails on a file that exists.
    No `initiation` key: one Check line,
    `.cuevik/config.json has no initiation issues, so initiation is not tracked in issues.`, then
    skip the rest.
-2. `gh issue list --label initiation --state all --limit 100 --json number,state`, once.
+2. `gh issue list --label initiation --state all --limit 100 --json number,state`, once. With an
+   Azure Boards tracker (`tracker` `azure-devops` in the config) read the items instead:
+   `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.sh" query --tag initiation
+   --state all` once, then `tracker.sh view <id>` for each recorded id (its `state` is `open` or
+   `closed`). Below, `#n` is then `AB#n`, and `on GitHub` reads `in Azure Boards`.
 3. For each entry in `initiation.stories`, with story `#n`. Its key is a step's `slug`; in a
    config not migrated yet it is one of the step's `aliases`. `<id>` below is that step's id:
 

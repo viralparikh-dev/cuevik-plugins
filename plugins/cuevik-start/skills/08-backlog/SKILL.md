@@ -1,6 +1,6 @@
 ---
 name: 08-backlog
-description: Step 08 of cuevik-start. Run once 07-readme's PR is open or merged, in a new session in the project folder. Derives the initial epics and stories from docs/PRD.md, shows them for the Product Owner's approval, files them as GitHub issues (labels epic, story, priority:*), and opens a PR adding docs/BACKLOG.md — the frozen manifest of what initiation filed. From then on GitHub is the backlog.
+description: Step 08 of cuevik-start. Run once 07-readme's PR is open or merged, in a new session in the project folder. Derives the initial epics and stories from docs/PRD.md, shows them for the Product Owner's approval, files them as GitHub issues (labels epic, story, priority:*) or, with an Azure Boards tracker, as Epic and User Story work items, and opens a PR adding docs/BACKLOG.md — the frozen manifest of what initiation filed. From then on the tracker is the backlog.
 disable-model-invocation: true
 ---
 
@@ -22,8 +22,8 @@ before responding (brainstorming included) does not apply (runner, Skills).
 This step turns `docs/PRD.md` into GitHub issues the team works from, and records what it filed in
 `docs/BACKLOG.md`. Issues are always filed, on every repo, with or without a board. The file is
 always generated, as a build output: a frozen point-in-time snapshot of what this step filed. It
-is frozen once this PR merges, the issues are authoritative, and GitHub issues are the backlog
-from then on. Later requirements reach GitHub through `/cuevik-ship:03-create-backlog`,
+is frozen once this PR merges, the issues are authoritative, and the tracker is the backlog from
+then on: GitHub issues, or Azure Boards work items (Azure Boards tracker, below). Later requirements reach GitHub through `/cuevik-ship:03-create-backlog`,
 never through an edit of `BACKLOG.md`.
 
 ## What This Document Covers
@@ -131,6 +131,32 @@ each number from the URL `gh issue create` prints:
 Any other `gh` failure: **STOP** and report what was filed and what was not. A re-run reuses the
 filed issues by exact title (Interview step 1).
 
+## Azure Boards tracker
+
+When `.cuevik/config.json` has `tracker` `azure-devops` (setup C), the backlog is filed as Azure
+Boards work items through the tracker core
+(`${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.md`; `tracker.sh` below). Everything
+above applies, with these changes:
+
+- **Types and tags.** Labels are tags and the role labels are work item types (`tracker.md`,
+  Writing to Azure Boards): an epic is an `Epic`, a story the story type (default `User Story`),
+  and `priority:<p>` is a tag that also sets *Priority* 1, 2 or 3. Never `initiation`.
+- **Existing items** (Interview step 1): `tracker.sh query --type epic --state all` and
+  `tracker.sh query --type story --state all`, then `tracker.sh view <id>` for each; leave out
+  every item tagged `initiation`. Reuse and closed-item rules as above.
+- **Approve:** `File these <E> epics and <S> stories in Azure Boards?`
+- **Filing:** no labels to create (Filing step 1). Epics:
+  `tracker.sh create --label epic --title "<title>" --body-file <f>`. Stories:
+  `tracker.sh create --label story --label priority:<p> --title "<title>" --body-file <f>`, then
+  `tracker.sh link <story> --parent <epic>`. Capture each id from the URL it prints.
+- **Story body:** the acceptance criterion goes in a last section, `## Acceptance criteria` then
+  the criterion, instead of the bold line: `tracker.sh` moves that section to the work item's
+  acceptance criteria field, which `/cuevik-ship:ready` and `04-plan-intent` read.
+- **Board** (Filing step 4): skipped, with no prompt: Azure Boards is the board. The PR body's
+  Board line is `Azure Boards`.
+- **`docs/BACKLOG.md`:** the Issue columns hold `AB#<id>`.
+- Any other `tracker.sh` failure: **STOP**, as for `gh` above.
+
 ## Express profile
 
 When `/cuevik-start:express` runs this step, the following applies and nothing else in this file
@@ -146,9 +172,11 @@ changes.
   the Stories section's `Parent epic` column points at those logical IDs.
 - **Issue types.** Give each `PRD-*` story the `Feature` issue type when the owner supports it (the
   lane's Issue types procedure in `skills/express/SKILL.md`); a reused story missing its type gets
-  `gh issue edit <n> --type Feature`.
+  `gh issue edit <n> --type Feature`. On Azure Boards the story is already typed (the story
+  type): skip this.
 - **Board.** `boardState` is `none` and the lane asks no board question. Skip Filing step 4 (Board)
-  entirely: no prompt, no board call. The PR body's Board line is `none, issues filed only`.
+  entirely: no prompt, no board call. The PR body's Board line is `none, issues filed only`
+  (`Azure Boards` on an Azure Boards tracker).
 - **Output.** `docs/BACKLOG.md` is written as usual: the frozen snapshot of what the lane filed. Its
   `Derived from` line lists `PRODUCT.md` and `PRD.md`.
 - **Checklist.** The first line reads: `BACKLOG.md` carries the frozen-snapshot note, the `PRD-*`
@@ -187,6 +215,8 @@ Before approving the PR, verify every item. An unchecked item is a reason to req
 - [ ] Every story cites exactly one `PRD-NNN`, has a parent epic, and its acceptance criterion
       matches `PRD.md` word for word.
 - [ ] Every row has a GitHub issue number, and every issue carries its labels: `epic`, or `story`
-      plus one `priority:*`. No `initiation` label on any of them.
+      plus one `priority:*`. No `initiation` label on any of them. On Azure Boards: an `AB#<id>`,
+      the `Epic` or story type, a `priority:*` tag on each story, each story a child of its epic,
+      and its acceptance criterion in the criteria field.
 - [ ] No requirement was invented: everything traces to `PRD.md`.
 - [ ] Every `PRD.md` requirement not filed is in §4 with a reason.

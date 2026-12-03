@@ -210,7 +210,7 @@ steps:
     specialActions:
       - "Derive epics and stories from PRODUCT.md and PRD.md before creating GitHub issues."
       - "Present the derived backlog and wait for approval before any GitHub or file writes."
-      - "Create GitHub issues one at a time with gh and capture their numbers."
+      - "Create the issues one at a time (GitHub issues with gh, or Azure Boards work items with tracker.sh) and capture their numbers."
 
   - id: 09-finalize
     slug: finalize
