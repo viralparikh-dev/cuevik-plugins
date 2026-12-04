@@ -18,7 +18,7 @@
 # `delete` prints deleted|<branch>|<pr> per branch, then stops at the first one it refuses:
 #   refused|<branch>|<reason>
 #
-# A branch is safe to delete when a PR from it was merged into main and its tip is exactly that
+# A branch is safe to delete when a PR from it was merged into the default branch and its tip is exactly that
 # PR's last commit: a squash or rebase merge leaves the branch "unmerged" to git, so the PR's
 # commit id is the proof. Commits made after the PR's last push are never deleted.
 #
@@ -55,6 +55,10 @@ done < "$DIR/steps.table"
 PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" || stop "This folder is not a git repo."
 [ -z "$PREFIX" ] || stop "Run cleanup from the repo root."
 git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. Cleanup needs the code host's current state."
+BRANCHING="$DIR/../references/contracts/branching/branching.sh"
+[ -r "$BRANCHING" ] || stop "Error: branching.sh could not be loaded."
+BASE="$(bash "$BRANCHING" default 2>&1)" || stop "${BASE#branching.sh: }"
+export CUEVIK_BASE="$BASE"   # looked up once: codehost.sh takes it from here
 # Every pull-request read goes through the code host contract (GitHub or Azure Repos).
 CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
 [ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
@@ -62,7 +66,7 @@ KIND="$(bash "$CODEHOST" kind 2>&1)" || stop "$KIND"
 case "$KIND" in github) HOST="GitHub" ;; *) HOST="Azure Repos" ;; esac
 case "$(git config --get remote.origin.url 2>/dev/null)/$KIND" in
   *dev.azure.com[:/]*/github | *.visualstudio.com[:/]*/github)
-    stop "origin is on Azure Repos, but .cuevik/config.json on main does not name it. Merge the setup PR first." ;;
+    stop "origin is on Azure Repos, but .cuevik/config.json on $BASE does not name it. Merge the setup PR first." ;;
 esac
 AUTH="$(bash "$CODEHOST" auth 2>&1 >/dev/null)" || {
   if [ "$KIND" = "github" ]; then stop "gh is not signed in. Run gh auth login, then re-run."; fi
@@ -72,13 +76,13 @@ AUTH="$(bash "$CODEHOST" auth 2>&1 >/dev/null)" || {
 CURRENT="$(git branch --show-current 2>/dev/null)"
 tree_clean() { [ -z "$(git status --porcelain 2>/dev/null)" ]; }
 
-# merged <branch>: sets MERGED_OUT to the merged PRs into main from that branch,
+# merged <branch>: sets MERGED_OUT to the merged PRs into the default branch from that branch,
 # "number<TAB>head commit<TAB>merged date" per line, newest first. Stops the script when the code host cannot be
 # asked: no answer must never read as "no merged PR", which would skip a branch silently. Called
 # without a command substitution, so that stop ends the script and not a subshell.
 merged() {
   local out
-  out="$(bash "$CODEHOST" pr list --head "$1" --base main --state merged --limit 30 2>&1)" \
+  out="$(bash "$CODEHOST" pr list --head "$1" --base "$BASE" --state merged --limit 30 2>&1)" \
     || stop "Could not read pull requests for $1 from $HOST: $(printf '%s' "$out" | head -n 1)"
   # pr list: state number date head_oid head base title. Keep number, head_oid, date; newest first.
   MERGED_OUT="$(printf '%s\n' "$out" | tr -d '\r' | awk -F'\t' 'NF >= 4 && $1 == "MERGED" { print $2 "\t" $4 "\t" $3 }' | sort -t "$(printf '\t')" -k3,3r)"
@@ -123,8 +127,8 @@ if [ "$MODE" = "delete" ]; then
       exit 1
     fi
     if [ "$branch" = "$CURRENT" ]; then
-      git checkout -q main 2>/dev/null || { printf 'refused|%s|could not switch to main first\n' "$branch"; exit 1; }
-      CURRENT="main"
+      git checkout -q "$BASE" 2>/dev/null || { printf 'refused|%s|could not switch to %s first\n' "$branch" "$BASE"; exit 1; }
+      CURRENT="$BASE"
     fi
     git branch -D "$branch" >/dev/null 2>&1 || { printf 'refused|%s|git could not delete it\n' "$branch"; exit 1; }
     printf 'deleted|%s|%s\n' "$branch" "$C_PR"
