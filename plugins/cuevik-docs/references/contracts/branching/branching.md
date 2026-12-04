@@ -28,6 +28,10 @@ scripts it runs.
 | 2 | wrong usage |
 | 3 | not found: ask, as below |
 
+A name with a `/` in a `<rev>:<path>` argument is rewritten by Git Bash on Windows, and the read
+fails on a file that exists. There, write the commit id `git rev-parse <base>` prints in its place:
+`git show <sha>:<path>`.
+
 ## When it is not found (exit 3)
 
 Neither `origin` nor the clone says which branch is the default: `origin` could not be reached and
