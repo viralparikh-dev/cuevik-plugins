@@ -79,7 +79,7 @@ The footer's `Last updated` is today and `Maintainer` is the document's owner fr
 ## Mode: scaffolded or docs-first
 
 Initiation can reach this step before any application code exists, so first decide the mode.
-List the files on `main` (`git ls-tree -r --name-only main`) and leave out what initiation wrote:
+List the files on `<base>` (`git ls-tree -r --name-only <base>`) and leave out what initiation wrote:
 `docs/`, `.cuevik/`, `.claude/`, `.github/copilot-instructions.md`, `README.md`,
 `CONTRIBUTING.md`, `CLAUDE.md`, `.markdownlint.json`, `LICENSE`, `.gitignore`, and any other
 adapter path 06 wrote. Show what is left, propose **Scaffolded** if anything is, else
@@ -112,7 +112,7 @@ command in a code block, in both modes.
 
 ## Interview
 
-At runner §4, read every upstream document from `main` and `CONTRIBUTING.md` (its tooling layer).
+At runner §4, read every upstream document from `<base>` and `CONTRIBUTING.md` (its tooling layer).
 Draft the whole README from them, each point marked with its source in chat
 (`From TECH-STACK.md §1`), then ask only for what they do not give: environment variables and
 where to get each value, accounts, and anything the operator says is missing. Show the draft,
@@ -121,7 +121,7 @@ revise one section at a time, and approve it with `AskUserQuestion` `Approve REA
 
 - Link to `ARCHITECTURE.md`, `TECH-STACK.md` and `TEST-STRATEGY.md` rather than copying from them. Do not paste a
   version or a command into the draft except as the No duplication rule allows.
-- The current `README.md` on `main` is replaced whole (`steps.yml` special actions): name in the
+- The current `README.md` on `<base>` is replaced whole (`steps.yml` special actions): name in the
   plan that it is overwritten, and keep none of its boilerplate. Anything in it worth keeping is
   offered to the operator section by section before the draft, not carried over silently.
 

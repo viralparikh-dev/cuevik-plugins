@@ -14,16 +14,16 @@ Scripts beside the contract call it by path from their own folder
 
 ## The code host
 
-`codeHost.kind` in `.cuevik/config.json` on `origin/main` (config contract) picks it:
+`codeHost.kind` in `.cuevik/config.json` on the default branch (config contract; `branching.md`) picks it:
 
 | `codeHost.kind` | Code host | Needs |
 | --- | --- | --- |
 | absent, or `github` | GitHub, the repo of the current folder's `origin` | `gh` signed in |
 | `azure-devops` | Azure Repos: `codeHost.repository` in `codeHost.organization` / `codeHost.project` | `az` with the `azure-devops` extension, signed in (`az login`) or `AZURE_DEVOPS_EXT_PAT` set; `jq` |
 
-A step that writes the config before it reaches `main` (cuevik-start's bootstrap or adopt) sets
+A step that writes the config before it reaches the default branch (cuevik-start's bootstrap or adopt) sets
 `CUEVIK_CONFIG=<path to the file>` for the call; the file is read as it is, and an unreadable one
-is an error, never a fallback to `main`.
+is an error, never a fallback to the default branch.
 
 Org, project and repository names live only in the project's config, never in a plugin. Azure
 Repos pairs only with an Azure Boards tracker (tracker core).

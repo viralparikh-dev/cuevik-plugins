@@ -40,7 +40,7 @@ Arguments: `$ARGUMENTS` — the issue number. Empty: **STOP** and ask for it.
 
 ## 2. Load the rules
 
-Read, from `origin/main`, never from memory:
+Read, from `origin/<base>`, never from memory:
 
 - `docs/PRD.md` — every `PRD-NNN` the intent cites, and the NFRs that apply.
 - `docs/ARCHITECTURE.md` — the components, data and conventions this slice lands in.
@@ -48,7 +48,7 @@ Read, from `origin/main`, never from memory:
 - `docs/AI-TOOL-GUIDE.md` — coding conventions, banned patterns, testing rules, decision
   escalation, off-limits boundaries.
 - `docs/TEST-STRATEGY.md` — the test levels, the coverage target and how each NFR is verified:
-  the spec's tests follow it. Not on `main` (a repo that has not run `05-test-strategy`, or an
+  the spec's tests follow it. Not on `<base>` (a repo that has not run `05-test-strategy`, or an
   Express repo): say so in one line and go on; it never blocks.
 - `README.md` Project Structure — where new files go.
 

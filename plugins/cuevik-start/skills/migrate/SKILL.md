@@ -23,6 +23,10 @@ keys, the numbered ids it was stored under before steps had slugs),
 workflow). If any fails to load, stop and output: `Error: <file> could not be loaded.` Never
 hardcode a key map: legacy key to slug comes from `aliases`.
 
+`<base>` below is the repo's default branch, as
+`${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md` says; load that file and look it
+up before the first command that needs it.
+
 ## 1. Preflight
 
 Stop at the first failure and output only its message.
@@ -32,16 +36,16 @@ Stop at the first failure and output only its message.
 2. `gh auth status` — non-zero: `gh is not signed in. Run gh auth login, then re-run.`
 3. `git status --porcelain` is empty, or `Uncommitted changes detected — commit or stash before
    continuing.`
-4. `git fetch --prune origin`, `git checkout main`, `git pull --ff-only`. Any fails: `Could not
-   fast-forward main — resolve the pull error before continuing.`
-5. `git show main:.cuevik/config.json` and `git show main:.cuevik/lineage.json` both exit 0, or
+4. `git fetch --prune origin`, `git checkout <base>`, `git pull --ff-only`. Any fails: `Could not
+   fast-forward <base> — resolve the pull error before continuing.`
+5. `git show <base>:.cuevik/config.json` and `git show <base>:.cuevik/lineage.json` both exit 0, or
    `This repo is not set up for cuevik. Run /cuevik-start:init first.` Each parses as JSON, or name the file that does not.
 6. `gh pr list --head init/migrate --state open --json url` returns `[]`, or `A migration PR is
    already open: <url>. Merge it, or close it and delete its branch, then re-run.`
 
 ## 2. What changes
 
-Read both files from `main`. The edits below are the whole migration. Everything else in either
+Read both files from `<base>`. The edits below are the whole migration. Everything else in either
 file is left exactly as found, including project-specific owners, reviewers and extra documents.
 Every edit applies only where the file still needs it, so a repo on any older version ends in the
 same place.
@@ -73,13 +77,13 @@ same place.
    whose `upstream` lacks `docs/TEST-STRATEGY.md`: insert it right after `docs/TECH-STACK.md` in
    that list (at the end if that is absent).
 
-**`.github/workflows/cuevik-init-order.yml`** (the `init-order` check of the repo's `main` ruleset)
+**`.github/workflows/cuevik-init-order.yml`** (the `init-order` check of the repo's `<base>` ruleset)
 
-1. On `main` and different from the plugin's file (line endings ignored): replace it with a
+1. On `<base>` and different from the plugin's file (line endings ignored): replace it with a
    byte-for-byte copy of the plugin's file (copy the file; do not retype it). The current one
    accepts a step's `init/<slug>` branch and its older numbered branches; an older copy passes
    every `init/<slug>` PR ungated.
-2. Not on `main`: leave it absent. The repo was bootstrapped before the check existed and has no
+2. Not on `<base>`: leave it absent. The repo was bootstrapped before the check existed and has no
    ruleset that needs it; setting one up is not a migration.
 
 **Already current.** Each file's `schemaVersion` equals the `const` in its schema, `origin` and
@@ -96,7 +100,7 @@ Only `Yes` acts.
 
 ## 4. Act
 
-1. Branch `init/migrate` from `main`. If it exists locally or on GitHub, the runner §3 rule
+1. Branch `init/migrate` from `<base>`. If it exists locally or on GitHub, the runner §3 rule
    applies (ask `Reuse it` / `Delete it`, delete only after a yes). `/cuevik-start:cleanup`
    removes the local branch after the PR merges.
 2. Edit the two `.cuevik/` files in place with minimal text edits and keep their formatting (an
@@ -113,7 +117,7 @@ Only `Yes` acts.
 6. `git push -u origin init/migrate`. If the push is refused (for example a 403 because git holds
    another account's credentials than `gh`, or, when the workflow file changed, a token without
    the `workflow` scope: `gh auth refresh -s workflow`), say so and stop: the commit stays local
-   and the operator fixes the credentials. Then `gh pr create --base main --head init/migrate`,
+   and the operator fixes the credentials. Then `gh pr create --base <base> --head init/migrate`,
    title the commit message. Body, in this order: the edits (as in step 3); the key renames and any
    unknown story key left in place; then these notes that apply:
    - Step branches are now `init/<slug>`, for example `init/tech-stack`. A PR already merged or
@@ -127,7 +131,7 @@ Only `Yes` acts.
      `/cuevik-start:05-test-strategy` writes the strategy. If initiation was already complete,
      `status` shows one step outstanding and may note the closed initiation epic; running
      `05-test-strategy` clears both.
-   - (Only if `CONTRIBUTING.md` on `main` has the `INITIATION-ONLY` block.) Its branch table keeps
+   - (Only if `CONTRIBUTING.md` on `<base>` has the `INITIATION-ONLY` block.) Its branch table keeps
      the old branch names until `09-finalize` removes the block; the steps still to run use
      `init/<slug>`.
 

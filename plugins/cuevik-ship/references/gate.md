@@ -34,7 +34,7 @@ stops too, with exit 1.
 **Common preconditions** (every step; `cleanup` skips 4 and 6):
 
 1. **Repo root.** The folder is the main checkout or a worktree root, not a subfolder.
-2. **Project set up.** `.cuevik/config.json` and `.cuevik/lineage.json` are on `origin/main`
+2. **Project set up.** `.cuevik/config.json` and `.cuevik/lineage.json` are on `origin/<base>`
    (after `git fetch --prune origin`).
 3. **Signed in.** `codehost.sh auth` succeeds (`auth.check`).
 4. **Clean tree.** `git status --porcelain` is empty. Never stash for the operator.
@@ -50,12 +50,12 @@ stops too, with exit 1.
 | 01, 02, 03 | On an adopted repo (`origin: adopted`): never. The script stops and names `04-plan-intent #<n>` (`config.md`, An adopted repo). |
 | 01 | Nothing before it. An existing issue is checked by the step (refuse epics, send bugs to 04). |
 | 02 | `.../01-brainstorm` PR merged into `.../issue`; `brainstorm.md` reads `Approved` |
-| 03 | The `.../02-audit-prd` PR merged into `main` (the one the issue's References `Docs PR:` line names, else the branch's), with its `<!-- cuevik-ship:ratified -->` block in the PR body |
+| 03 | The `.../02-audit-prd` PR merged into `<base>` (the one the issue's References `Docs PR:` line names, else the branch's), with its `<!-- cuevik-ship:ratified -->` block in the PR body |
 | 04 | On an Azure Boards tracker, also: its type is the configured story or bug type, and after 03 its epic is its parent link, not a References `Epic:` line. On an adopted repo: the issue is open and not an epic (an `idea` label is allowed; 04 removes it). Otherwise: the issue is open, not an epic. After 03 (a merged `.../01-brainstorm` PR; not the `.../issue` branch, which 04 itself creates on paths B and C): no `idea` label and a References `Epic:` line — on a `flat` repo (`config.md`), the `story` label instead. Otherwise (a bug fix, refactor or split story, resumed or not): no `idea` label |
 | 05 | `.../04-plan-intent` PR merged into `.../issue`; `intent.md` reads `Approved` |
 | 06 | `.../05-design-spec` PR merged into `.../issue`; `spec.md` reads `Approved`. Every §8 box ticked, or signed off in 06 itself: the script only counts them (`spec_unticked`) |
 | 07 | `.../06-build-plan` PR merged into `.../issue`; `plan.md` reads `Approved` |
-| cleanup | `.../07-execute-plan` PR merged into `main`, or the issue closed as *not planned*; no open PR whose head starts with `ship/<n>-`; run from the main checkout |
+| cleanup | `.../07-execute-plan` PR merged into `<base>`, or the issue closed as *not planned*; no open PR whose head starts with `ship/<n>-`; run from the main checkout |
 
 **Step not already done.** A step whose PR is merged, or whose work file already reads `Approved`
 on the issue branch, **STOPS** with `done: yes`: the step is complete. A step with an open PR

@@ -38,10 +38,12 @@ Stop at the first failure with its message.
 
 1. `git rev-parse --show-prefix` — non-zero: **STOP** `This folder is not a git repo. Clone the
    project, then re-run.` Non-empty: **STOP** `Run init from the repo root.`
-2. `git fetch --prune origin`, then `git rev-parse --verify -q origin/main` — fails: **STOP**
-   `origin has no main branch yet. Set the project up first: /cuevik-start:init.`
-3. `.cuevik/config.json` and `.cuevik/lineage.json` on `origin/main` (`git cat-file -e
-   <sha>:<path>` with `<sha>` from step 2, never `origin/main:<path>`: `gate.md`'s Git Bash rule).
+2. `git fetch --prune origin`. No branch on `origin` (`git for-each-ref refs/remotes/origin` prints
+   nothing): **STOP** `origin has no branches yet. Set the project up first: /cuevik-start:init.`
+   Otherwise look up `<base>` (branching.md) and take `<sha>` from
+   `git rev-parse --verify -q origin/<base>`.
+3. `.cuevik/config.json` and `.cuevik/lineage.json` on `origin/<base>` (`git cat-file -e
+   <sha>:<path>` with `<sha>` from step 2, never `origin/<base>:<path>`: `gate.md`'s Git Bash rule).
    Either missing: look for an open setup PR with `codehost.sh pr list --state open --limit 20`,
    a head starting `init/`.
    - One found: **STOP** `Setup PR #<n> (<head>) is open. Merge it, then re-run init.`

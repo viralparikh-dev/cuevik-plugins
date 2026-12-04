@@ -9,6 +9,16 @@ source "$(dirname "${BASH_SOURCE[0]}")/test-lib.sh"
 SCRIPT="$ROOT/plugins/cuevik-start/scripts/init-state.sh"
 
 # ---- cases --------------------------------------------------------------------------------------
+NAME="a develop repo: the settings and the step PRs are read against develop"
+new_repo; default_branch develop; bootstrapped
+pr init/bootstrap MERGED 1 2026-11-01T10:00:00Z "bootstrap" "" develop
+pr init/product-concept MERGED 4 2026-11-02T10:00:00Z "merged into another branch" "" main
+run 02-product-requirements; code 0
+has '(origin/develop @ '
+has '| 00-bootstrap | CONTRIBUTING.md, .cuevik/ | ✓ merged | PR #1 |'
+has '| 01-product-concept | docs/PRODUCT.md | — not started |  |'
+has 'result: stop'
+
 NAME="bootstrap merged, 01 open: 02 may start, 03 may not"
 new_repo; bootstrapped
 pr init/bootstrap MERGED 1 2026-11-01T10:00:00Z "docs: add repo governance baseline (00-bootstrap)"

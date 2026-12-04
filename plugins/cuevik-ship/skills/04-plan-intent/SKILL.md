@@ -83,7 +83,7 @@ The story's acceptance criteria seed §2 Outcome; they are not copied in as the 
 
 ## 3. Interview
 
-Read `docs/PRODUCT.md`, `docs/PRD.md` and `docs/ARCHITECTURE.md` from `origin/main` first; never
+Read `docs/PRODUCT.md`, `docs/PRD.md` and `docs/ARCHITECTURE.md` from `origin/<base>` first; never
 recall them. On an adopted repo `docs/PRD.md` is not there: say so once and go on without it,
 never inventing what it would say (`config.md`, An adopted repo). Then ask one open question per message, a single plain sentence, anchored in
 specifics. Push on whichever of these stays soft; they are the file's sections:
@@ -115,7 +115,7 @@ Then the plan and approval (`gate.md`, After the gate), listing what applies:
   §2, then the empty References block) and labels (`bug` for a bug, none for a refactor), and the
   board item (local sessions, when the repo has a board). It is filed only now: a title written before the interview
   describes the first guess.
-- **Paths B and C:** `.../issue` from `origin/main` and the worktree (`branches.md`); from then on
+- **Paths B and C:** `.../issue` from `origin/<base>` and the worktree (`branches.md`); from then on
   work in the worktree by absolute path.
 - **An `idea` issue on an adopted repo:** remove the label (`tracker.sh edit <n> --remove-label
   idea`): the issue is now the story.

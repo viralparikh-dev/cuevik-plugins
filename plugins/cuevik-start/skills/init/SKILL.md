@@ -11,7 +11,10 @@ Load these in order and run them as one workflow:
 1. `${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.md` and
    `${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.md` — every code host and tracker
    call goes through their scripts (`codehost.sh`, `tracker.sh` below).
-2. This file.
+2. `${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md` — `<base>`, the repo's
+   default branch. Look it up only with an `origin` that has a branch; without one, nothing below
+   reads it.
+3. This file.
 
 If any file fails to load, stop and output: `Error: <file> could not be loaded. Resolve this
 before running init.`
@@ -37,20 +40,20 @@ Read-only. Find the folder's **state**: the first row that matches.
 2. In a repo: `git remote get-url origin`, and read the code host from it with adopt §A.2's table
    (GitHub, Azure Repos, none, other). Other: **STOP** `cuevik supports GitHub and Azure Repos.
    origin is <url>.`
-3. With an `origin`: `git fetch --prune origin`; then on `origin/main` (as `<sha>:<path>`, never
-   `origin/main:<path>`): whether `.cuevik/config.json` exists, and its `origin` and
-   `schemaVersion`; whether `main` has code (adopt §B.1's rule); open PRs with
+3. With an `origin`: `git fetch --prune origin`; then on `origin/<base>` (as `<sha>:<path>`, never
+   `origin/<base>:<path>`): whether `.cuevik/config.json` exists, and its `origin` and
+   `schemaVersion`; whether `<base>` has code (adopt §B.1's rule); open PRs with
    `codehost.sh pr list --state open --limit 30` whose head starts `init/`.
 
 | State | When |
 | --- | --- |
 | **Not a project folder** | not a repo and the folder has files: **STOP** `This folder has files but is not a git repo. Commit them to a repo yourself, then re-run.` |
-| **Setup PR open** | no `.cuevik/config.json` on `main`, and an open PR from `init/bootstrap`, `init/express` or `init/adopt` |
-| **Old settings** | `.cuevik/config.json` on `main` with a `schemaVersion` below the config contract's `const` (`references/contracts/config/config.schema.json`), or a `lineage.json` below its own |
+| **Setup PR open** | no `.cuevik/config.json` on `<base>`, and an open PR from `init/bootstrap`, `init/express` or `init/adopt` |
+| **Old settings** | `.cuevik/config.json` on `<base>` with a `schemaVersion` below the config contract's `const` (`references/contracts/config/config.schema.json`), or a `lineage.json` below its own |
 | **Initiating** | settings current, `origin` `initiated` |
 | **Adopted** | settings current, `origin` `adopted` |
-| **Existing code** | no settings, `main` has code |
-| **New** | no settings, no code: an empty folder, a repo with no `origin`, an empty remote, or `main` with only docs |
+| **Existing code** | no settings, `<base>` has code |
+| **New** | no settings, no code: an empty folder, a repo with no `origin`, an empty remote, or `<base>` with only docs |
 
 Show the state in one line, with the code host and, when known, the tracker
 (`tracker.sh kind` once settings exist).
@@ -95,9 +98,9 @@ Each line is `✓` or `✗` with one reason. Run them all; do not stop at the fi
 | --- | --- |
 | Code host sign-in | `codehost.sh auth` (with `CUEVIK_CONFIG=.cuevik/config.json` while the settings are only on a setup branch, as adopt says) |
 | Tracker sign-in | Azure DevOps only: `tracker.sh auth`, the same way |
-| Settings on `main` | `.cuevik/config.json` and `.cuevik/lineage.json` on `origin/main` and current. A lane that just opened its PR: `✗ in PR #<n>, not merged yet` |
+| Settings on `<base>` | `.cuevik/config.json` and `.cuevik/lineage.json` on `origin/<base>` and current. A lane that just opened its PR: `✗ in PR #<n>, not merged yet` |
 | Setup PR | the open `init/*` PR from §1 or the lane, by number; `-` when none |
-| Tracker read | settings on `main` only. GitHub: `tracker.sh list --label story --state all --limit 1`. Azure DevOps: `tracker.sh query --type story --state open --limit 1`. Exit 0: `✓` |
+| Tracker read | settings on `<base>` only. GitHub: `tracker.sh list --label story --state all --limit 1`. Azure DevOps: `tracker.sh query --type story --state open --limit 1`. Exit 0: `✓` |
 
 ## 4. Show
 
@@ -105,7 +108,7 @@ Read-only.
 
 - **Initiating:** load `${CLAUDE_PLUGIN_ROOT}/skills/status/SKILL.md` and produce its report as
   written (it runs `init-state.sh`); keep its next-command line for §5.
-- **Adopted**, or **Initiating** with every step merged: the documents on `origin/main`, one line each, present
+- **Adopted**, or **Initiating** with every step merged: the documents on `origin/<base>`, one line each, present
   or missing: `docs/PRODUCT.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TECH-STACK.md`,
   `docs/TEST-STRATEGY.md`, `CONTRIBUTING.md`. Then the tracker: open story count (GitHub
   `tracker.sh list --label story --state open --limit 100`; Azure DevOps `tracker.sh query --type

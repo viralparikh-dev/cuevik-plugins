@@ -40,6 +40,19 @@ repo_with() {
     git -C "$WORK/repo" add -A; git -C "$WORK/repo" -c user.name=t -c user.email=t@example.com commit -q -m config
   fi
   git -C "$WORK/repo" update-ref refs/remotes/origin/main HEAD
+  git -C "$WORK/repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main   # main is its default branch
+}
+# A repo whose origin's default branch is develop and holds the config ($1); main holds none.
+repo_develop() {
+  rm -rf "$WORK/repo" "$WORK/origin.git"
+  git init -q --bare -b develop "$WORK/origin.git"; git init -q -b main "$WORK/repo"
+  g() { git -C "$WORK/repo" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@"; }
+  g commit -q --allow-empty -m init
+  local url="$WORK/origin.git"; command -v cygpath >/dev/null && url="$(cygpath -m "$url")"
+  g remote add origin "$url"; g push -q origin main
+  mkdir -p "$WORK/repo/.cuevik"; printf '%s
+' "$1" > "$WORK/repo/.cuevik/config.json"
+  g checkout -q -b develop; g add -A; g commit -q -m config; g push -q origin develop 2>/dev/null
 }
 repo_with ""
 run() { OUT="$(cd "$WORK/repo" && bash "$SCRIPT" "$@" 2>&1)"; CODE=$?; }
@@ -160,6 +173,14 @@ ta "CUEVIK_CONFIG wins over main"; repo_with ""; printf '%s' "$ADO" > "$WORK/cfg
 ta "CUEVIK_CONFIG unreadable"; CUEVIK_CONFIG="$WORK/none.json" run kind; code 1; has "could not be read"
 ta "unknown kind"; repo_with '{"tracker": {"kind": "jira"}}'; run view 1; code 1; has "not supported"
 ta "github: query is not supported (exit 3)"; repo_with ""; run query; code 3
+
+t "kind: the config is read from the default branch, here develop"
+repo_develop '{"tracker": {"kind": "azure-devops", "organization": "https://dev.azure.com/contoso", "project": "Fabrikam"}}'
+run kind; code 0; has "azure-devops"
+t "kind: default branch unknown stops, it never assumes main"
+repo_with ""; git -C "$WORK/repo" symbolic-ref --delete refs/remotes/origin/HEAD 2>/dev/null
+run kind; code 1; has "the default branch of origin was not found"
+repo_with ""
 
 if [ "$FAILED" -gt 0 ]; then echo "tracker tests: $FAILED expectations failed in $CASES cases"; exit 1; fi
 echo "tracker tests passed ($CASES cases)"

@@ -7,16 +7,28 @@
 source "$(dirname "${BASH_SOURCE[0]}")/test-lib.sh"
 SCRIPT="$ROOT/plugins/cuevik-start/scripts/cleanup.sh"
 
-# branch <name> [<commit message>]: a local branch off main with one commit; prints its tip.
+# branch <name> [<commit message>]: a local branch off the default branch with one commit; prints its tip.
 branch() {
-  git -C "$REPO" checkout -q -b "$1" main
+  git -C "$REPO" checkout -q -b "$1" "$BASE_BRANCH"
   git -C "$REPO" commit -q --allow-empty -m "${2:-work on $1}"
   git -C "$REPO" rev-parse HEAD
-  git -C "$REPO" checkout -q main
+  git -C "$REPO" checkout -q "$BASE_BRANCH"
 }
 exists() { git -C "$REPO" show-ref --verify --quiet "refs/heads/$1"; }
 must_exist() { exists "$1" || fail "expected branch $1 to exist"; }
 must_not_exist() { ! exists "$1" || fail "expected branch $1 to be gone"; }
+
+NAME="a develop repo: only a PR into develop counts, and the switch goes to develop"
+new_repo; default_branch develop; bootstrapped
+TIP="$(branch init/finalize)"
+pr init/finalize MERGED 30 2026-11-09T10:00:00Z "finalize" "$TIP" develop
+OTHER="$(branch init/readme)"
+pr init/readme MERGED 12 2026-11-05T10:00:00Z "merged into another branch" "$OTHER" main
+git -C "$REPO" checkout -q init/finalize
+run plan; code 0
+has 'delete|init/finalize|30'; has 'skip|init/readme|no merged PR'
+run delete init/finalize; code 0
+[ "$(git -C "$REPO" branch --show-current)" = "develop" ] || fail "expected to be on develop after deleting the current branch"
 
 NAME="a merged branch whose tip is the PR's last commit is safe; the others are skipped"
 new_repo; bootstrapped

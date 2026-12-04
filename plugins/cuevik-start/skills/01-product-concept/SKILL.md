@@ -176,7 +176,7 @@ When `/cuevik-start:adopt` runs this step, the following applies and nothing els
 changes.
 
 - **The pitch is the existing material.** Do not ask for a pitch. With the operator's yes, read
-  `README.md` and any product or overview document under `docs/` on `main`, and the titles and
+  `README.md` and any product or overview document under `docs/` on `<base>`, and the titles and
   descriptions of up to ten open epics or features from the tracker (`tracker.sh`; on an Azure
   DevOps tracker the epic and feature types from `.cuevik/config.json`). Draft the strawman from
   them under **Optional pitch** rules, with a file path or work item id as each statement's

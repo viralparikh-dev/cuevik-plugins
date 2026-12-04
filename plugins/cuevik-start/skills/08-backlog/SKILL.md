@@ -76,7 +76,7 @@ exact:
 
 ## Interview
 
-At runner §4, read every upstream document from `main`. `ARCHITECTURE.md`, `TECH-STACK.md`,
+At runner §4, read every upstream document from `<base>`. `ARCHITECTURE.md`, `TECH-STACK.md`,
 `TEST-STRATEGY.md`, `AI-TOOL-GUIDE.md` and `README.md` are context only: no backlog scope comes from them.
 
 1. **Existing issues.** `gh issue list --state all --limit 500 --json number,title,labels,state`.
@@ -119,7 +119,7 @@ each number from the URL `gh issue create` prints:
      board"). Ask with `AskUserQuestion` (`Pause to set up a board` / `Continue without a board`).
      Never create the board silently. On `Pause to set up a board`, stop here and print that
      pointer: nothing is lost, because a re-run reuses the filed issues by exact title (Interview
-     step 1) once `.cuevik/config.json` on `main` has its `project`. On `Continue without a
+     step 1) once `.cuevik/config.json` on `<base>` has its `project`. On `Continue without a
      board`, record `Board: none, issues filed only` in the PR body and skip the rest of this
      item.
    - **`configured` or `partial`:** add each epic and story directly with `board.addItem`, and set
@@ -163,7 +163,7 @@ When `/cuevik-start:express` runs this step, the following applies and nothing e
 changes.
 
 - **Sources.** Read `docs/PRODUCT.md` and `docs/PRD.md` from the lane's working branch, not
-  `main`. `ARCHITECTURE.md`, `TECH-STACK.md`, `TEST-STRATEGY.md`, `AI-TOOL-GUIDE.md` and `README.md` do not
+  `<base>`. `ARCHITECTURE.md`, `TECH-STACK.md`, `TEST-STRATEGY.md`, `AI-TOOL-GUIDE.md` and `README.md` do not
   exist and are not needed. `PRD.md` §7 is not written in Express, so there is no non-functional
   epic grouping and no NFR priority question.
 - **No epics.** The lane's `backlogModel` is `flat`. Skip Filing step 2 (Epics) and the sub-issue

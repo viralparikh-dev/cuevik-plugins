@@ -73,7 +73,7 @@ every References permalink points at stay reachable. Never run any of these comm
 It stops at the first `failed|<what>|<why>` line: report what was done and what was not; a re-run
 picks up from the inventory.
 
-Removing the worktree also removes the local `docs/ship/<n>-<slug>/`, since `main` never has it.
+Removing the worktree also removes the local `docs/ship/<n>-<slug>/`, since `<base>` never has it.
 
 ## 3. Report
 

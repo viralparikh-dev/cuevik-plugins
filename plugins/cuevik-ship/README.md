@@ -8,16 +8,16 @@ The daily delivery loop for repos set up with `cuevik-start`: idea, requirements
 |---|---|---|
 | `/cuevik-ship:init` | **Start here.** Validates the project, sets up sign-in and the worktree root, shows your work in flight and the open stories (GitHub or Azure DevOps), and suggests the next command. Read-only | none |
 | `/cuevik-ship:01-brainstorm` | Explores an idea or existing issue; approve or reject | `ship/<n>-<slug>/issue` |
-| `/cuevik-ship:02-audit-prd` | Checks the idea against PRODUCT and PRD, ratifies requirements | `main` |
+| `/cuevik-ship:02-audit-prd` | Checks the idea against PRODUCT and PRD, ratifies requirements | the default branch |
 | `/cuevik-ship:03-create-backlog` | Files the epic and stories as GitHub issues | none |
 | `/cuevik-ship:04-plan-intent` | `intent.md`: problem and scope | `ship/<n>-<slug>/issue` |
 | `/cuevik-ship:05-design-spec` | `spec.md`: behaviour, data, rules, tests | `ship/<n>-<slug>/issue` |
 | `/cuevik-ship:06-build-plan` | `plan.md`: ordered tasks | `ship/<n>-<slug>/issue` |
-| `/cuevik-ship:07-execute-plan` | Builds the plan, reviews the diff with Claude Code's built-in `code-review`, opens the code PR (`Closes #<n>`, or `Fixes AB#<n>`) | `main` |
+| `/cuevik-ship:07-execute-plan` | Builds the plan, reviews the diff with Claude Code's built-in `code-review`, opens the code PR (`Closes #<n>`, or `Fixes AB#<n>`) | the default branch |
 | `/cuevik-ship:ready [<id>… \| --iteration … \| --area … \| --state …]` | Product Owner check before development: per story Ready, Needs work or Blocked, with suggested rewrites of weak acceptance criteria. Read-only, GitHub issues or Azure DevOps Boards | none |
 | `/cuevik-ship:cleanup <n>` | Removes the worktree and local branches, archives the issue branch as a tag | none |
 
-Files under `docs/ship/<n>-<slug>/` live on the issue's own branch and never reach `main`.
+Files under `docs/ship/<n>-<slug>/` live on the issue's own branch and never reach the repo's default branch.
 
 **Stories in Azure Boards.** With `tracker.kind` `azure-devops` in `.cuevik/config.json`, start from an existing story: `/cuevik-ship:04-plan-intent AB#123`. Azure Boards is read: nothing is written back to it, so `01`–`03` (which create and edit issues) work only with GitHub Issues.
 
