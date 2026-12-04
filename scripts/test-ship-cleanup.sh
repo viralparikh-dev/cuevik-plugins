@@ -28,6 +28,15 @@ finished() {
   pr "$W/07-execute-plan" MERGED 15 2026-11-08T10:00:00Z "code" "" main
 }
 
+NAME="a develop repo: cleanup plans once the code PR merged into develop"
+new_repo; default_branch develop; bootstrapped
+issue 41 "Add widget" CLOSED COMPLETED "story" "$(refs)"
+issue_branch 41 widget
+artifact 41 widget intent.md Approved
+pr "$W/07-execute-plan" MERGED 15 2026-11-08T10:00:00Z "code" "" develop
+run 41 plan; code 0
+has 'result: ready'; has "delete|$W/issue"; has 'state: create'
+
 NAME="plan: a finished issue with a worktree and local branches"
 finished
 git -C "$REPO" worktree add -q -b "$W/06-build-plan" "$WORK/wt-a" "origin/$W/issue" 2>/dev/null
