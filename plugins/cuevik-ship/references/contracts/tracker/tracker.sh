@@ -23,7 +23,7 @@
 #   kind                                       github or azure-devops
 #   auth                                       exit 0 when signed in to the tracker
 #
-# Tracker: .cuevik/config.json on origin/main (or the file CUEVIK_CONFIG names), key tracker.kind. Absent: GitHub Issues, through gh
+# Tracker: .cuevik/config.json on origin's default branch (or the file CUEVIK_CONFIG names), key tracker.kind. Absent: GitHub Issues, through gh
 # (signed in), in the repo of the current folder's origin. azure-devops: Azure Boards, through az
 # with the azure-devops extension (signed in, or AZURE_DEVOPS_EXT_PAT set); it needs jq.
 # An id is 41, #41, AB#41 or the item's URL.
@@ -51,16 +51,23 @@ case "$OP" in
 esac
 
 # ---- which tracker -------------------------------------------------------------------------------
-# Read from origin/main, as every cuevik step does. <commit>:<path>, never origin/main:<path>: Git Bash
-# on Windows rewrites the latter into a path list.
-# CUEVIK_CONFIG=<file> reads that file instead: for a step that writes the config before it is on
-# main (cuevik-start's bootstrap or adopt). Unreadable: stop, never fall back.
+# Read from the default branch, as every cuevik step does. <commit>:<path>, never origin/<branch>:<path>:
+# Git Bash on Windows rewrites the latter into a path list.
+# CUEVIK_CONFIG=<file> reads that file instead: for a step that writes the config before it is there
+# (cuevik-start's bootstrap or adopt). Unreadable: stop, never fall back.
 CONFIG=""
 if [ -n "${CUEVIK_CONFIG:-}" ]; then
   CONFIG="$(tr -d '\r' < "$CUEVIK_CONFIG" 2>/dev/null)" || { printf 'tracker.sh: CUEVIK_CONFIG %s could not be read.\n' "$CUEVIK_CONFIG" >&2; exit 1; }
 else
-  main_sha="$(git rev-parse --verify -q origin/main 2>/dev/null)"
-  [ -z "$main_sha" ] || CONFIG="$(git show "$main_sha:.cuevik/config.json" 2>/dev/null | tr -d '\r')"
+  # Nothing fetched from origin yet: there is no config to read. Otherwise the default branch has to be
+  # known (branching.md): a config is never read from an assumed main.
+  if [ -n "$(git for-each-ref --count=1 refs/remotes/origin 2>/dev/null)" ]; then
+    SELF="${BASH_SOURCE[0]//\\//}"
+    case "$SELF" in */*) SELF_DIR="${SELF%/*}" ;; *) SELF_DIR="." ;; esac
+    DEFAULT_BRANCH="$(bash "$SELF_DIR/../branching/branching.sh" default)" || exit 1
+    base_sha="$(git rev-parse --verify -q "origin/$DEFAULT_BRANCH" 2>/dev/null)"
+    [ -z "$base_sha" ] || CONFIG="$(git show "$base_sha:.cuevik/config.json" 2>/dev/null | tr -d '\r')"
+  fi
 fi
 KIND="github"
 if printf '%s' "$CONFIG" | grep -q '"tracker"'; then   # jq only when the key is there: GitHub-only repos never need it

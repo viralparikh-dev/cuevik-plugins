@@ -13,16 +13,16 @@ Scripts beside the contract call it by path from their own folder
 
 ## The tracker
 
-`tracker.kind` in `.cuevik/config.json` on `origin/main` (config contract) picks it:
+`tracker.kind` in `.cuevik/config.json` on the default branch (config contract; `branching.md`) picks it:
 
 | `tracker.kind` | Tracker | Needs |
 | --- | --- | --- |
 | absent, or `github` | GitHub Issues, in the repo of the current folder's `origin` | `gh` signed in |
 | `azure-devops` | Azure Boards | `az` with the `azure-devops` extension, signed in (`az login`) or `AZURE_DEVOPS_EXT_PAT` set; `jq` |
 
-A step that writes the config before it reaches `main` (cuevik-start's bootstrap or adopt) sets
+A step that writes the config before it reaches the default branch (cuevik-start's bootstrap or adopt) sets
 `CUEVIK_CONFIG=<path to the file>` for the call; the file is read as it is, and an unreadable one
-is an error, never a fallback to `main`.
+is an error, never a fallback to the default branch.
 
 `jq` is needed whenever the config has a `tracker` key, to read it; a repo without the key never
 needs it.
