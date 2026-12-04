@@ -75,7 +75,7 @@ jobs:
         if: steps.shell.outputs.changed != 'false'
         run: |
           logs="$(mktemp -d)"
-          suites=(init-state cleanup ship-state ship-cleanup ship-refs tracker codehost)
+          suites=(branching init-state cleanup ship-state ship-cleanup ship-refs tracker codehost)
           pids=()
           for s in "${suites[@]}"; do
             bash "scripts/test-$s.sh" > "$logs/$s.log" 2>&1 &
