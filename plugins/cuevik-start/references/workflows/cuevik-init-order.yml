@@ -1,16 +1,16 @@
 name: cuevik-init-order
 
 # Enforces cuevik-start initiation merge order: a step's PR (head init/<step>) cannot merge until
-# the previous step's PR has merged into main. Written verbatim by /cuevik-start:00-bootstrap to
-# .github/workflows/cuevik-init-order.yml; do not edit by hand. The repo's main ruleset lists the
-# "init-order" check as required with strict (up-to-date) policy, so a failing run blocks merge and
-# merging the previous step forces this branch to re-sync (which re-runs this check). Non-init PRs
-# and the one-PR Express lane (init/express) pass without a gate.
+# the previous step's PR has merged into the default branch. Written verbatim by
+# /cuevik-start:00-bootstrap to .github/workflows/cuevik-init-order.yml; do not edit by hand. The
+# default branch's ruleset lists the "init-order" check as required with strict (up-to-date) policy,
+# so a failing run blocks merge and merging the previous step forces this branch to re-sync (which
+# re-runs this check). Non-init PRs and the one-PR Express lane (init/express) pass without a gate;
+# a PR into any other branch skips the job.
 
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-    branches: [main]
 
 permissions:
   contents: read
@@ -18,12 +18,14 @@ permissions:
 
 jobs:
   init-order:
+    if: github.base_ref == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - name: Previous step merged
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -78,12 +80,12 @@ jobs:
           esac
 
           for head in $CANDS; do
-            n=$(gh pr list --repo "$REPO" --head "$head" --base main --state merged --json number --jq 'length')
+            n=$(gh pr list --repo "$REPO" --head "$head" --base "$BASE_REF" --state merged --json number --jq 'length')
             if [ "$n" != "0" ]; then
-              echo "Predecessor '$head' has a merged PR into main. Order gate passes."
+              echo "Predecessor '$head' has a merged PR into $BASE_REF. Order gate passes."
               exit 0
             fi
           done
 
-          echo "::error::Previous step not merged. '$HEAD_REF' cannot merge until a PR for one of:$CANDS has merged into main."
+          echo "::error::Previous step not merged. '$HEAD_REF' cannot merge until a PR for one of:$CANDS has merged into $BASE_REF."
           exit 1
