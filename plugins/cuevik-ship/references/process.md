@@ -10,6 +10,10 @@ a project set up with `/cuevik-start:init`: it reads `.cuevik/config.json` and
 GitHub Issues or in Azure Boards (`config.md`, The tracker and the code host). Run every command
 through the Bash tool.
 
+`<base>`, here and in every file a command loads, is the repo's default branch: load
+`${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md` with this file and look the name
+up as it says before the first command that needs it.
+
 **On an Azure Boards tracker** the loop is the same, with work items for issues (`config.md`, An
 Azure Boards tracker). Every `#<n>` this process writes in a PR title
 or body is written `AB#<n>` (the gate's `ref:`), and 07's `Closes #<n>` is `Fixes AB#<n>`: a plain
@@ -25,12 +29,12 @@ adopted repo).
 | Step | Command | Writes | Branch → PR base |
 | --- | --- | --- | --- |
 | 01 | `/cuevik-ship:01-brainstorm` | the issue (new idea), `brainstorming/brainstorm.md` | `.../01-brainstorm` → `.../issue` |
-| 02 | `/cuevik-ship:02-audit-prd <n>` | `docs/PRODUCT.md` / `docs/PRD.md` changes | `.../02-audit-prd` from `main` → `main` |
+| 02 | `/cuevik-ship:02-audit-prd <n>` | `docs/PRODUCT.md` / `docs/PRD.md` changes | `.../02-audit-prd` from `<base>` → `<base>` |
 | 03 | `/cuevik-ship:03-create-backlog <n>` | GitHub issues only: epic and stories | none |
 | 04 | `/cuevik-ship:04-plan-intent <n>` | `intent.md` | `.../04-plan-intent` → `.../issue` |
 | 05 | `/cuevik-ship:05-design-spec <n>` | `spec.md` | `.../05-design-spec` → `.../issue` |
 | 06 | `/cuevik-ship:06-build-plan <n>` | `plan.md` | `.../06-build-plan` → `.../issue` |
-| 07 | `/cuevik-ship:07-execute-plan <n>` | the code | `.../07-execute-plan` from `main` → `main` |
+| 07 | `/cuevik-ship:07-execute-plan <n>` | the code | `.../07-execute-plan` from `<base>` → `<base>` |
 | — | `/cuevik-ship:cleanup <n>` | removes the worktree and local branches; archives `.../issue` as a tag | none |
 
 `.../` is `ship/<n>-<slug>/`: `<n>` is the issue number, `<slug>` its short name
@@ -38,8 +42,8 @@ adopted repo).
 
 ## The one rule
 
-**Files under `docs/ship/` go to the issue branch; everything else goes to `main`.**
-`docs/ship/` never reaches `main`. The issue branch `ship/<n>-<slug>/issue` holds only
+**Files under `docs/ship/` go to the issue branch; everything else goes to `<base>`.**
+`docs/ship/` never reaches `<base>`. The issue branch `ship/<n>-<slug>/issue` holds only
 `docs/ship/<n>-<slug>/` and never merges.
 
 ## Session boundary
@@ -57,7 +61,7 @@ is the operator's act.
 ## Self-review
 
 GitHub does not let an author approve their own PR, and on any host an approval from yourself
-proves little, so when one person holds every role a checklist is the approval. Which one depends on `CONTRIBUTING.md` on `origin/main`:
+proves little, so when one person holds every role a checklist is the approval. Which one depends on `CONTRIBUTING.md` on `origin/<base>`:
 
 | `CONTRIBUTING.md` holds | The approval for a ship PR |
 | --- | --- |
@@ -68,9 +72,9 @@ proves little, so when one person holds every role a checklist is the approval. 
 - [ ] Fresh eyes: some time, ideally a few hours, has passed since the change was written.
 - [ ] The diff holds only what the step's approved work file (or, for 02, the approved change
       set) asks for.
-- [ ] No document this change relies on changed on `main` after the branch was cut; if one did,
+- [ ] No document this change relies on changed on `<base>` after the branch was cut; if one did,
       the change was redone against it.
-- [ ] Nothing was pushed to `main` directly, and the PR says `Refs #<n>` (`Closes #<n>` in 07
+- [ ] Nothing was pushed to `<base>` directly, and the PR says `Refs #<n>` (`Closes #<n>` in 07
       only).
 ```
 
@@ -133,9 +137,9 @@ before responding; the disciplines a step needs are written into it. This holds 
 
 ## Never
 
-- Push to `main`, force-push, merge or close a PR, or delete a remote branch other than as a step
+- Push to `<base>`, force-push, merge or close a PR, or delete a remote branch other than as a step
   says.
-- Commit anything under `docs/ship/` to a branch cut from `main`.
+- Commit anything under `docs/ship/` to a branch cut from `<base>`.
 - Read, print or quote a real env file.
 - Write `Closes #<n>` (`Fixes AB#<n>`) in any PR but `07-execute-plan`'s; every other ship PR
   says `Refs #<n>` (`AB#<n>`), so the issue stays open until the code merges.

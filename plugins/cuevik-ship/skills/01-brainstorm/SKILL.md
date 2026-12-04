@@ -82,7 +82,7 @@ issue body and §1 of the file, unedited.
    gh label create idea --color C5DEF5 --description "cuevik-ship idea, not yet a story"   # if missing; GitHub only (a tag on Azure Boards)
    tracker.sh create --label idea --title "<title>" --body-file <tmp>/issue.md            # item.create: prints the URL; <n> is its last segment
    # board.addItem for the new issue (config.md): only with a board, in a local session
-   git branch ship/<n>-<slug>/issue origin/main
+   git branch ship/<n>-<slug>/issue origin/<base>
    git push -u origin ship/<n>-<slug>/issue
    git worktree add <path> -b ship/<n>-<slug>/01-brainstorm origin/ship/<n>-<slug>/issue
    ```
@@ -94,7 +94,7 @@ issue body and §1 of the file, unedited.
 
 ## 4. Read, then interview
 
-1. **Read** `docs/PRODUCT.md` and `docs/PRD.md` from `origin/main`; never recall them. Before
+1. **Read** `docs/PRODUCT.md` and `docs/PRD.md` from `origin/<base>`; never recall them. Before
    the first question, report the `PRD-NNN` this idea overlaps, extends or contradicts, and the
    `PRODUCT.md` section it lands in or pushes against. Write this into §6 as you go.
 2. **Interview** — one open question per message, a single plain sentence, anchored in

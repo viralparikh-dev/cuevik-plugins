@@ -19,7 +19,7 @@ before running 03-create-backlog.`
 **Skills.** This step invokes no skill. An instruction injected at session start to use skills
 before responding does not apply (process, Skills).
 
-03 turns requirements that are on `main` into work on GitHub: one story issue per `PRD-NNN`, each
+03 turns requirements that are on `<base>` into work on GitHub: one story issue per `PRD-NNN`, each
 a sub-issue of the epic for its PRD section, prerequisites linked as blocked-by. It writes no
 file and opens no PR; GitHub is the backlog after initiation, so `docs/BACKLOG.md` stays as it is.
 Every write is visible to the team, so nothing is written before the table is approved.
@@ -71,17 +71,17 @@ Arguments: `$ARGUMENTS`
 
 The gate (`gate.md`): `ship-state.sh <n> 03-create-backlog` for an issue number (03 has no branch
 and needs no worktree), or `ship-state.sh --preflight 03-create-backlog` for IDs. Both stop on an
-adopted repo (`config.md`). Read only from `origin/main`.
+adopted repo (`config.md`). Read only from `origin/<base>`.
 
-- **Issue number:** the script stops unless the `Docs PR: #<q>` PR is `MERGED` into `main` with a
+- **Issue number:** the script stops unless the `Docs PR: #<q>` PR is `MERGED` into `<base>` with a
   `<!-- cuevik-ship:ratified -->` block in its body (`codehost.sh pr body <q>`). Parse that YAML
   block; unreadable: **STOP**. IDs to file: `new`, `changed`, `retired`. Only `covered` (or nothing): **STOP** — nothing to file.
-- **Every ID** is in `origin/main:docs/PRD.md` — a §6 or §7 item, or struck through as retired.
+- **Every ID** is in `origin/<base>:docs/PRD.md` — a §6 or §7 item, or struck through as retired.
   Any missing: **STOP** and name it.
 
 ## 2. Read
 
-For each ID, from `origin/main:docs/PRD.md`: its section, title, priority (NFRs have none: ask the
+For each ID, from `origin/<base>:docs/PRD.md`: its section, title, priority (NFRs have none: ask the
 operator, as `08-backlog` does), requirement text, §8 criterion, and prerequisites (the
 ratification record's `prerequisites`, plus any named in its text or §10).
 
@@ -93,7 +93,7 @@ Then GitHub (never `initiation` issues):
   1. the parent (`tracker.sh parent <story>`) of existing stories in the
      **same section**: exactly one → that epic; several → ask;
   2. else an `epic`-labelled issue whose body has `Source: docs/PRD.md §6 "<section title>"`;
-  3. else `docs/BACKLOG.md` on `origin/main`: the epic of stories citing IDs from that section;
+  3. else `docs/BACKLOG.md` on `origin/<base>`: the epic of stories citing IDs from that section;
   4. else a **new epic**.
   Several candidates at any step: ask. Note an epic whose title has drifted from its section name
   (reported, never renamed here).
@@ -110,7 +110,7 @@ Each ID is exactly one of:
 - **New** — no story: create one under the section's epic (`flat`: just create the story, no epic).
 - **New, new section** — no story and no epic: create the epic first (`epic-grouped` only; on a
   `flat` repo this collapses into **New** — no epic is created).
-- **Changed, story open** — update its title and body to the PRD on `main`, and comment the docs
+- **Changed, story open** — update its title and body to the PRD on `<base>`, and comment the docs
   PR link.
 - **Changed, story closed** — the shipped work no longer matches: propose reopening it or filing a
   follow-up story; the operator picks.

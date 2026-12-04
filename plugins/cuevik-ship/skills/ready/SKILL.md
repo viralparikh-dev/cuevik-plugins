@@ -37,7 +37,7 @@ Arguments: `$ARGUMENTS`
 
 ## 1. Read
 
-1. Read `.cuevik/config.json` from `origin/main` as `config.md` says. A repo without it: **STOP**
+1. Read `.cuevik/config.json` from `origin/<base>` as `config.md` says. A repo without it: **STOP**
    `This repo has no .cuevik settings. Run /cuevik-start:init first.`
 2. `tracker.sh auth`. Non-zero: **STOP** with what it said.
 3. Resolve the ids (Arguments). A filter on GitHub (`query` exits 3): **STOP** `--iteration,

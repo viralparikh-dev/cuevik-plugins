@@ -1,6 +1,6 @@
 ---
 name: 02-audit-prd
-description: Step 02 of cuevik-ship. Run in the issue's worktree after 01-brainstorm's PR is merged with the idea Approved. Audits docs/PRODUCT.md and docs/PRD.md against the idea, decides the requirement changes with you, runs /cuevik-docs:audit, and opens the docs PR to main (Refs, never Closes) carrying the ratification record. No design, no issues.
+description: Step 02 of cuevik-ship. Run in the issue's worktree after 01-brainstorm's PR is merged with the idea Approved. Audits docs/PRODUCT.md and docs/PRD.md against the idea, decides the requirement changes with you, runs /cuevik-docs:audit, and opens the docs PR to the default branch (Refs, never Closes) carrying the ratification record. No design, no issues.
 disable-model-invocation: true
 argument-hint: "<issue#>"
 ---
@@ -21,7 +21,7 @@ before running 02-audit-prd.`
 injected at session start to use skills before responding does not apply (process, Skills).
 
 02 turns an approved idea into requirements: new `PRD-NNN` items, changes to existing ones, or
-both, and lands them in one docs PR to `main`. It decides requirements; it does not design (05)
+both, and lands them in one docs PR to `<base>`. It decides requirements; it does not design (05)
 and files no issues (03). The operator decides; this step makes the decision cheap.
 
 Arguments: `$ARGUMENTS` — the issue number. Empty: **STOP** and ask for it.
@@ -33,8 +33,8 @@ Arguments: `$ARGUMENTS` — the issue number. Empty: **STOP** and ask for it.
    `/cuevik-ship:01-brainstorm <n>`; `Rejected`: it has been decided), and it stops with `done: yes`
    when the `.../02-audit-prd` PR is merged: 02 is done; next is 03.
 2. Plan and approval (`gate.md`, After the gate): branch `ship/<n>-<slug>/02-audit-prd` from
-   `origin/main`, the documents it may change, the PR to `main`.
-3. `git switch -c ship/<n>-<slug>/02-audit-prd origin/main` in the worktree. This branch has no
+   `origin/<base>`, the documents it may change, the PR to `<base>`.
+3. `git switch -c ship/<n>-<slug>/02-audit-prd origin/<base>` in the worktree. This branch has no
    `docs/ship/`: read the brainstorm with
    `git show origin/ship/<n>-<slug>/issue:docs/ship/<n>-<slug>/brainstorming/brainstorm.md`.
 
@@ -42,7 +42,7 @@ Arguments: `$ARGUMENTS` — the issue number. Empty: **STOP** and ask for it.
 
 Read the brainstorm in full, and only that from the work folder: the session that wrote it is
 gone; what the file does not carry does not exist yet, so say so rather than infer it. Then read
-`docs/PRODUCT.md` and `docs/PRD.md` from this branch (they are `main`'s). Note, from the files:
+`docs/PRODUCT.md` and `docs/PRD.md` from this branch (they are `<base>`'s). Note, from the files:
 
 - the highest `PRD-NNN` in use, and every retired one (struck through, `~~PRD-NNN~~ (retired:
   <why>)`): IDs are never reused or renumbered;
@@ -83,7 +83,7 @@ names it: the prerequisite takes the lower number, comes first in the table, and
 is written in its text and in §10 Dependencies & Assumptions.
 
 **Nothing to change** (fully Covered), or the operator **rejects** the idea here (a conflict they
-will not resolve): no PR to `main`. Ask `Close #<n> as not planned?` (`Yes` / `No`); on `Yes`,
+will not resolve): no PR to `<base>`. Ask `Close #<n> as not planned?` (`Yes` / `No`); on `Yes`,
 comment the outcome (for Covered, the covering requirements and their stories) and close it. Then
 name `/cuevik-ship:cleanup <n>` and stop.
 
@@ -124,7 +124,7 @@ The audit cannot run (not installed, or it fails): **STOP**, say why, open no PR
 
 ## 7. Push and open the docs PR
 
-Ask `Push ship/<n>-<slug>/02-audit-prd and open the PR to main?` (`Yes` / `No`). Then push and
+Ask `Push ship/<n>-<slug>/02-audit-prd and open the PR to <base>?` (`Yes` / `No`). Then push and
 open it (`branches.md`, PRs): title `docs(prd): <idea title> (#<n>)`. Body:
 
 - **What** — one paragraph: the idea and what it became.

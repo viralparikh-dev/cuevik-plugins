@@ -1,6 +1,6 @@
 ---
 name: 07-execute-plan
-description: Step 07 of cuevik-ship. Run in the issue's worktree after 06-build-plan's PR is merged with plan.md Approved. Builds the plan task by task on a code branch cut from main (each proof failing first, then passing), runs the ship gate, and opens the code PR to main with Closes #<n>; the only ship PR that reaches main with code. No docs/ship file can leak into it.
+description: Step 07 of cuevik-ship. Run in the issue's worktree after 06-build-plan's PR is merged with plan.md Approved. Builds the plan task by task on a code branch cut from the default branch (each proof failing first, then passing), runs the ship gate, and opens the code PR to the default branch with Closes #<n>; the only ship PR that reaches the default branch with code. No docs/ship file can leak into it.
 disable-model-invocation: true
 argument-hint: "<issue#>"
 ---
@@ -51,8 +51,8 @@ and stop, move nothing):
    code-review skill. Update Claude Code, then re-run.` A build that cannot be reviewed cannot be
    pushed, so it is not started.
 
-Then the plan and approval (`gate.md`, After the gate): the code branch from `origin/main`, the
-card to `Working`, the waves and task count, the ship gate commands, and the code PR to `main`
+Then the plan and approval (`gate.md`, After the gate): the code branch from `origin/<base>`, the
+card to `Working`, the waves and task count, the ship gate commands, and the code PR to `<base>`
 (regular, or draft if the gate fails or the plan stops). This one approval covers the push and
 the PR.
 
@@ -60,7 +60,7 @@ the PR.
 
 1. Card to `Working` (local; `config.md`). Cloud: skip and report. `boardState` `none`: skip,
    silently.
-2. In the worktree: `git switch -c ship/<n>-<slug>/07-execute-plan origin/main` (reuse: switch to
+2. In the worktree: `git switch -c ship/<n>-<slug>/07-execute-plan origin/<base>` (reuse: switch to
    it). This branch has no `docs/ship/`.
 3. Read the plan from the issue branch (`git show origin/ship/<n>-<slug>/issue:...plan.md`) in
    full. Keep a working copy outside the repo if useful; never write it into the worktree.
@@ -91,13 +91,13 @@ Follow the plan's Execution contract. These rules hold on top of it:
 1. Run the plan's ship gate (its lint, format, type and test commands). All pass: a regular PR.
    Any fails: a draft PR titled `Failing: <check>`. Never weaken, skip or disable a check.
 2. **Mandatory review.** After the ship gate passes, invoke the built-in `code-review` skill (§1)
-   on the full code diff (`git diff origin/main...HEAD`). Resolve every finding, each fix as its own
+   on the full code diff (`git diff origin/<base>...HEAD`). Resolve every finding, each fix as its own
    `fix: <summary> (#<n>)` commit; a finding you cannot resolve this run becomes a **Deviation**
    (§3). Do not push until the review is clean or every finding is recorded as a Deviation.
-3. **Leak check.** `git diff --name-only origin/main...HEAD` lists nothing under `docs/ship/`;
+3. **Leak check.** `git diff --name-only origin/<base>...HEAD` lists nothing under `docs/ship/`;
    otherwise **STOP** and remove it from the branch before pushing.
 4. `git push -u origin ship/<n>-<slug>/07-execute-plan`, then
-   `codehost.sh pr create --base main --head ship/<n>-<slug>/07-execute-plan` (plus `--work-item <n>`
+   `codehost.sh pr create --base <base> --head ship/<n>-<slug>/07-execute-plan` (plus `--work-item <n>`
    on an Azure Boards tracker; `--draft` when §3 or the
    gate says so). Title `<type>: <issue title without its PRD prefix> (#<n>)`. Body:
    - **What** — one paragraph from the plan.

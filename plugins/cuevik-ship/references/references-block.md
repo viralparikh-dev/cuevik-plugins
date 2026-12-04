@@ -34,7 +34,7 @@ link (`tracker.sh parent`), which `03-create-backlog` sets.
 - `Epic:` is written by `03-create-backlog` and is the signal `04-plan-intent` gates on — on a
   `flat` repo (`config.md`) there is no `Epic:` line, and `04-plan-intent` gates on the `story`
   label instead.
-- `Docs PR:` is written by `02-audit-prd` when it opens the PR to `main`.
+- `Docs PR:` is written by `02-audit-prd` when it opens the PR to `<base>`.
 - `Split from:` / `Split into:` are written by `03-create-backlog` on a split.
 
 ## Permalinks

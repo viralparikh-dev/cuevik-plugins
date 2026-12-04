@@ -5,16 +5,16 @@ Never hardcode an owner, repo, board number, field id or folder. Read them:
 | Fact | Source |
 | --- | --- |
 | Repo owner and name | the git remote: `codehost.sh repo full` |
-| Whether there is a board | `git show origin/main:.cuevik/config.json` `boardState` (contract: `references/contracts/config/`) |
+| Whether there is a board | `git show origin/<base>:.cuevik/config.json` `boardState` (contract: `references/contracts/config/`) |
 | Board owner, number, node id, Status field and option ids | the same file's `project`, present unless `boardState` is `none` |
 | How to call the board | the board core (`references/contracts/board/board.md`) |
 | How to read and write issues | the tracker core (`references/contracts/tracker/tracker.md`) |
 | How to read and open PRs | the code host core (`references/contracts/codehost/codehost.md`) |
 | Backlog model (epics or flat) | the same file's `backlogModel` (contract: `references/contracts/config/`) |
-| Source-of-truth documents, owners, reviewers, upstream links | `git show origin/main:.cuevik/lineage.json` (contract: `references/contracts/lineage/`) |
+| Source-of-truth documents, owners, reviewers, upstream links | `git show origin/<base>:.cuevik/lineage.json` (contract: `references/contracts/lineage/`) |
 | Worktree root | the plugin's `worktree_root` option (`references/branches.md`) |
 
-Read the two `.cuevik/` files from `origin/main`, never from a work branch. If one fails its
+Read the two `.cuevik/` files from `origin/<base>`, never from a work branch. If one fails its
 contract's schema, **STOP** and say which rule fails. A file whose `schemaVersion` is below the
 `const` in its contract's schema (`references/contracts/<name>/<name>.schema.json`) fails it: say
 `<file> is schemaVersion <n>. Run /cuevik-start:migrate, merge its PR, then re-run.`
@@ -30,6 +30,9 @@ Every read or opening of a PR, and the repo's name, is an operation in the code 
 `references/contracts/codehost/codehost.md`: load it with this file. `codehost.sh` stands for
 `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"`. Plain `git` is not
 behind it.
+
+`<base>` is the repo's default branch: load `references/contracts/branching/branching.md` with this
+file and look it up as it says.
 
 ### An Azure Boards tracker
 
@@ -72,7 +75,7 @@ changes:
   Boards tracker, that section's rules apply too.
 - **No `PRD-NNN`.** Never mint, cite or guess one. A requirement traces to the story: its issue and
   acceptance criteria.
-- **A missing document.** A document a step reads that is not on `main` (`docs/PRD.md`,
+- **A missing document.** A document a step reads that is not on `<base>` (`docs/PRD.md`,
   `docs/AI-TOOL-GUIDE.md`, `docs/TEST-STRATEGY.md`, the Project Structure section of `README.md`):
   say once, in one line, that it is absent, and go on without it. Never write its content from
   memory or infer it, and never stop for it.
