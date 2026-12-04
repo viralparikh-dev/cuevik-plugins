@@ -1,6 +1,6 @@
 ---
 name: update
-description: Updates one source-of-truth document named in .cuevik/lineage.json (PRODUCT, PRD, ARCHITECTURE, TECH-STACK, TEST-STRATEGY, AI-TOOL-GUIDE, README, CONTRIBUTING) through a reviewed PR to main, after its cuevik-start step has merged. The owner role drafts only the sections that changed, the lineage's reviewers approve, and the PR carries a checklist of every downstream document to review. Pass the document, e.g. /cuevik-docs:update docs/PRD.md.
+description: Updates one source-of-truth document named in .cuevik/lineage.json (PRODUCT, PRD, ARCHITECTURE, TECH-STACK, TEST-STRATEGY, AI-TOOL-GUIDE, README, CONTRIBUTING) through a reviewed PR to the default branch, after its cuevik-start step has merged. The owner role drafts only the sections that changed, the lineage's reviewers approve, and the PR carries a checklist of every downstream document to review. Pass the document, e.g. /cuevik-docs:update docs/PRD.md.
 disable-model-invocation: true
 argument-hint: "[document]"
 ---
@@ -21,6 +21,10 @@ The document graph is the project's `.cuevik/lineage.json` (contract:
 `reviewers`, direct `upstream` documents and `frozen` flag. Never hardcode a document list, an
 owner or a reviewer.
 
+`<base>` below is the repo's default branch, as
+`${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md` says; load that file and look it
+up before the first command that needs it.
+
 ## 1. Preconditions
 
 Stop at the first failure with its message.
@@ -29,9 +33,9 @@ Stop at the first failure with its message.
    update from the repo root.`
 2. `git status --porcelain` — non-empty: `Uncommitted changes detected — commit or stash before
    continuing.`
-3. `git fetch --prune origin`, `git checkout main`, `git pull --ff-only` — any failure: `Could not
-   fast-forward main — resolve the pull error before continuing.`
-4. `git show main:.cuevik/lineage.json` — non-zero: `No .cuevik/lineage.json on main. Run
+3. `git fetch --prune origin`, `git checkout <base>`, `git pull --ff-only` — any failure: `Could not
+   fast-forward <base> — resolve the pull error before continuing.`
+4. `git show <base>:.cuevik/lineage.json` — non-zero: `No .cuevik/lineage.json on <base>. Run
    /cuevik-start:init first.` It must parse and match the contract's schema
    (`lineage.schema.json`); otherwise stop and say which rule fails. A `schemaVersion` below the
    `const` in that schema fails it: `.cuevik/lineage.json is schemaVersion <n>. Run
@@ -45,7 +49,7 @@ Stop at the first failure with its message.
    and ask which one (more than four: the three most likely plus `Other`).
 2. **Frozen** (`"frozen": true`, e.g. `docs/BACKLOG.md`): **STOP** — `<path> is frozen after
    initiation; GitHub issues are the backlog now. Change the issues instead.`
-3. **On `main`.** `git show main:<path>` — non-zero: **STOP** — `<path> is not on main yet. Its
+3. **On `<base>`.** `git show <base>:<path>` — non-zero: **STOP** — `<path> is not on <base> yet. Its
    cuevik-start step (<steps>) must merge first; that step writes it, not this command.`
 4. **Open PR.** `gh pr list --head docs/update/<slug> --state open --json number,url` returns a PR:
    **STOP** — merge or close it first. `<slug>` is the file name, lower case, without `.md`
@@ -55,14 +59,14 @@ Stop at the first failure with its message.
 
 ## 3. Branch
 
-Branch `docs/update/<slug>` from `main`: `git checkout -b docs/update/<slug>`. If it already
+Branch `docs/update/<slug>` from `<base>`: `git checkout -b docs/update/<slug>`. If it already
 exists locally (`git rev-parse --verify -q refs/heads/docs/update/<slug>`) or on GitHub
 (`git ls-remote --heads origin docs/update/<slug>`), ask `Reuse it` / `Delete it`; never reuse
 silently, and delete only after a yes (`git branch -D`, `git push origin --delete`).
 
 ## 4. Draft the change
 
-Act as the document's `owner` role (lens below) and read its `upstream` documents from `main`.
+Act as the document's `owner` role (lens below) and read its `upstream` documents from `<base>`.
 
 1. Find the sections the change touches. Ask one follow-up question only where a section is
    ambiguous; this is not a re-interview.
@@ -115,11 +119,11 @@ Show the list. It goes into the PR body (below), not into a file.
    (ask what to change, show it again, then ask again). Nothing is committed before an answer
    other than `No, revise`.
 2. `git add <path>` (plus any adapter from §4.6), then
-   `git commit -m "docs: update <file name> — <one-line summary>"`. Never commit to `main`.
+   `git commit -m "docs: update <file name> — <one-line summary>"`. Never commit to `<base>`.
 3. Only `Yes, open the PR` pushes: `git push -u origin docs/update/<slug>`, then:
 
    ```sh
-   gh pr create --base main --head docs/update/<slug> \
+   gh pr create --base <base> --head docs/update/<slug> \
      --title "docs: update <file name> — <summary>" --body "<body>"
    ```
 

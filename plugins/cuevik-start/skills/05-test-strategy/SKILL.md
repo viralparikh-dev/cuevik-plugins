@@ -54,7 +54,7 @@ Requirements use RFC 2119 keywords and are measurable (`_writing-rules.md`).
 Ask open questions as one plain sentence in chat, not with `AskUserQuestion` (runner, Asking The
 Operator, open interview questions). Confirmations and choices use `AskUserQuestion`.
 
-At runner §4, read `docs/PRD.md`, `docs/ARCHITECTURE.md` and `docs/TECH-STACK.md` from `main`.
+At runner §4, read `docs/PRD.md`, `docs/ARCHITECTURE.md` and `docs/TECH-STACK.md` from `<base>`.
 Summarize first, in a short table, what needs verifying: each Must requirement of `PRD.md` §6,
 each §7 requirement, each `ARCHITECTURE.md` component and integration, and the test tools
 `TECH-STACK.md` lists. Then go section by section in template order. Each section ends with

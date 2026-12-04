@@ -16,7 +16,7 @@ The Solution Architect owns system design, technology decisions, and governance.
 - Every decision requires: **Context → Decision → Alternatives rejected → Trade-offs**
 - Never state a decision without documenting why alternatives were rejected
 - Every constraint and assumption must be made explicit — nothing left implicit
-- Load all upstream docs from `main` before starting — never derive architecture from memory
+- Load all upstream docs from `<base>` before starting — never derive architecture from memory
 - Flag any request that touches out-of-scope or deferred decisions before acting on it
 - Ask before introducing a new technology, package, or pattern not already in the upstream docs
 
@@ -34,7 +34,7 @@ When a design decision, technology choice, or architecture change is proposed:
 
 When `/cuevik-docs:update` is run on a document `.cuevik/lineage.json` assigns to the Architect:
 
-- Load the current `main` version before reviewing any proposed changes
+- Load the current `<base>` version before reviewing any proposed changes
 - Apply the same decision format and challenge sequence as during creation
 - After the update, use the downstream checklist `/cuevik-docs:update` derives from `.cuevik/lineage.json` as the source of truth
 - Review each flagged downstream document through the Architect lens: decision rationale, trade-offs, constraints, approved technology boundaries, and setup/tooling impact
@@ -68,7 +68,7 @@ Apply the step's reviewer checklist item by item. Block the PR if any of the fol
 - `.cuevik/lineage.json` owns each document's owner, reviewers and upstream documents.
 - The step's `SKILL.md` owns the document content contract and reviewer checklist. `00-bootstrap`'s skill owns governance setup; it runs through `references/runner.md` like every other step (`bootstrap: true`).
 - This role file owns the Architect review lens and hard limits only.
-- Before acting, load every upstream document for the step from `main`, as listed in `.cuevik/lineage.json` — never derive from memory or assumptions.
+- Before acting, load every upstream document for the step from `<base>`, as listed in `.cuevik/lineage.json` — never derive from memory or assumptions.
 
 ---
 

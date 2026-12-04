@@ -69,15 +69,19 @@ PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" \
 [ -z "$PREFIX" ] || stop "Run status from the repo root."
 # An adopted repo (origin "adopted" in .cuevik/config.json) has no initiation steps. Checked on the
 # refs at hand first (before any network call), then after the fetch.
-adopted() {
+adopted() {  # adopted <branch>: stop when the settings on it, remote or local, say the repo was adopted
   local ref
-  for ref in origin/main main; do
+  for ref in "origin/$1" "$1"; do
     if git show "$ref:.cuevik/config.json" 2>/dev/null | grep -q '"origin"[[:space:]]*:[[:space:]]*"adopted"'; then
       stop "This repo was adopted with /cuevik-start:adopt: the initiation steps do not apply. Revise its documents with /cuevik-docs:update."
     fi
   done
 }
-adopted
+# Before any network call, the default branch is what this clone records (main when it records none);
+# the check is made again below, against the branch origin names.
+LOCAL_DEFAULT="$(git symbolic-ref --quiet refs/remotes/origin/HEAD 2>/dev/null)"
+LOCAL_DEFAULT="${LOCAL_DEFAULT#refs/remotes/origin/}"
+adopted "${LOCAL_DEFAULT:-main}"
 ORIGIN="$(git config --get remote.origin.url 2>/dev/null)"
 case "$ORIGIN" in
   *github.com[:/]*) HOST="GitHub" ;;
@@ -85,15 +89,21 @@ case "$ORIGIN" in
   *) stop "No GitHub or Azure Repos origin. Run /cuevik-start:init first." ;;
 esac
 git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. Status needs $HOST's current state."
-SHA="$(git rev-parse --verify -q origin/main 2>/dev/null)" \
-  || stop "origin has no main branch. Run /cuevik-start:init first."
-adopted
+[ -n "$(git for-each-ref --count=1 refs/remotes/origin 2>/dev/null)" ] \
+  || stop "origin has no branches yet. Run /cuevik-start:init first."
+BRANCHING="$DIR/../references/contracts/branching/branching.sh"
+[ -r "$BRANCHING" ] || stop "Error: branching.sh could not be loaded."
+BASE="$(bash "$BRANCHING" default 2>&1)" || stop "${BASE#branching.sh: }"
+export CUEVIK_BASE="$BASE"   # looked up once: codehost.sh takes it from here
+SHA="$(git rev-parse --verify -q "origin/$BASE" 2>/dev/null)" \
+  || stop "origin has no $BASE branch. Run /cuevik-start:init first."
+adopted "$BASE"
 
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t cuevik)" || stop "Could not create a temporary folder."
 trap 'rm -rf "$TMP"' EXIT
 
 # Every pull-request read goes through the code host contract. On Azure Repos the settings that
-# name the repo reach main only when the setup PR merges: until then they are read from that PR's
+# name the repo reach the default branch only when the setup PR merges: until then they are read from that PR's
 # branch (init/bootstrap, else init/express).
 CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
 [ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
@@ -134,7 +144,7 @@ done
 q=0
 while [ "$q" -lt "$Q" ]; do
   (
-    bash "$CODEHOST" pr list --head "${QBRANCH[$q]}" --base main --state all --limit 30 \
+    bash "$CODEHOST" pr list --head "${QBRANCH[$q]}" --base "$BASE" --state all --limit 30 \
       > "$TMP/$q.out" 2> "$TMP/$q.err" || : > "$TMP/$q.failed"
   ) &
   q=$((q + 1))
@@ -209,7 +219,7 @@ while [ "$i" -lt "$N" ]; do
   label="PR #$P_NUM"
   if [ "$via" = "express" ]; then label="express PR #$P_NUM"; fi
 
-  # the file check on main: pass, fail or none
+  # the file check on the default branch: pass, fail or none
   fc="none"; what=""
   case "${CHECK[$i]}" in
     bootstrap)
@@ -241,10 +251,10 @@ while [ "$i" -lt "$N" ]; do
     if [ -n "$loc" ]; then detail="$detail; local branch left — /cuevik-start:cleanup"; fi
     if [ -n "$rem" ]; then detail="$detail; branch left on $HOST"; fi
   elif [ "$P_STATE" = "MERGED" ]; then
-    state="mismatch"; cell="⚠ mismatch"; detail="$label merged, but $what on origin/main"
+    state="mismatch"; cell="⚠ mismatch"; detail="$label merged, but $what on origin/$BASE"
   elif [ "$fc" = "pass" ]; then
     state="mismatch"; cell="⚠ mismatch"
-    detail="${OUTPUT[$i]} on origin/main without a merged ${BRANCH[$i]} PR; the next step's gate needs this step's PR open or merged"
+    detail="${OUTPUT[$i]} on origin/$BASE without a merged ${BRANCH[$i]} PR; the next step's gate needs this step's PR open or merged"
   elif [ "$P_STATE" = "OPEN" ]; then
     state="open"; cell="⟳ PR open"; detail="$label — \"$P_TITLE\""
   elif [ -n "$loc$rem" ]; then
@@ -288,7 +298,7 @@ done
 if [ "$FIRST_OPEN" -lt 0 ]; then TAIL="complete"; else TAIL="next: ${ID[$FIRST_OPEN]}"; fi
 
 printf '== report\n'
-printf '## Initiation status — %s (origin/main @ %s)\n\n' "$REPO" "$(git rev-parse --short "$SHA")"
+printf '## Initiation status — %s (origin/%s @ %s)\n\n' "$REPO" "$BASE" "$(git rev-parse --short "$SHA")"
 printf '`%s %s/%s · %s`\n\n' "$BAR" "$MERGED_ROWS" "$N" "$TAIL"
 printf '| Step | Output | Status | Detail |\n| --- | --- | --- | --- |\n'
 i=0
@@ -313,7 +323,7 @@ else
       elif [ "$f" -eq $((N - 1)) ]; then
         NEXT="merge PR #${PR_NUM[$f]} ($id); initiation is then complete."
       else
-        NEXT="merge PR #${PR_NUM[$f]} ($id) when it is ready. /cuevik-start:${ID[$((f + 1))]} may start now (one step ahead), but the main ruleset blocks it from merging until PR #${PR_NUM[$f]} merges."
+        NEXT="merge PR #${PR_NUM[$f]} ($id) when it is ready. /cuevik-start:${ID[$((f + 1))]} may start now (one step ahead), but the $BASE ruleset blocks it from merging until PR #${PR_NUM[$f]} merges."
       fi ;;
     branch)
       b="${PR_BRANCH[$f]}"

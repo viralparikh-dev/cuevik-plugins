@@ -17,15 +17,15 @@ All of an issue's branches share the prefix `ship/<n>-<slug>/`, so cleanup finds
 
 | Branch | Created by | From | Holds |
 | --- | --- | --- | --- |
-| `ship/<n>-<slug>/issue` | `01-brainstorm`, or `04-plan-intent` for an issue without one | `origin/main` | only `docs/ship/<n>-<slug>/` |
+| `ship/<n>-<slug>/issue` | `01-brainstorm`, or `04-plan-intent` for an issue without one | `origin/<base>` | only `docs/ship/<n>-<slug>/` |
 | `ship/<n>-<slug>/01-brainstorm`, `/04-plan-intent`, `/05-design-spec`, `/06-build-plan` | that step | `origin/ship/<n>-<slug>/issue` | that step's artifact |
-| `ship/<n>-<slug>/02-audit-prd`, `/07-execute-plan` | that step | `origin/main` | changes for `main` only |
+| `ship/<n>-<slug>/02-audit-prd`, `/07-execute-plan` | that step | `origin/<base>` | changes for `<base>` only |
 
-The issue branch starts at `main`'s current commit and is pushed at once, so it exists on GitHub
+The issue branch starts at `<base>`'s current commit and is pushed at once, so it exists on GitHub
 before any PR targets it:
 
 ```sh
-git branch ship/<n>-<slug>/issue origin/main
+git branch ship/<n>-<slug>/issue origin/<base>
 git push -u origin ship/<n>-<slug>/issue
 ```
 
@@ -60,10 +60,10 @@ auto-delete head branches setting, turned on by `00-bootstrap`). The issue branc
   ```sh
   git fetch --prune origin
   git switch -c ship/<n>-<slug>/<NN-step> origin/ship/<n>-<slug>/issue   # 04–06
-  git switch -c ship/<n>-<slug>/<NN-step> origin/main                    # 02, 07
+  git switch -c ship/<n>-<slug>/<NN-step> origin/<base>                    # 02, 07
   ```
 
-  A branch cut from `origin/main` has no `docs/ship/` folder: read the issue's files with
+  A branch cut from `origin/<base>` has no `docs/ship/` folder: read the issue's files with
   `git show origin/ship/<n>-<slug>/issue:docs/ship/<n>-<slug>/<file>`.
 - **The branch already exists** (locally or on GitHub, e.g. after a closed PR): ask `Reuse it` /
   `Delete it`; delete only after a yes. Never use another name: the next step's gate finds this
@@ -75,6 +75,6 @@ auto-delete head branches setting, turned on by `00-bootstrap`). The issue branc
 
 - Step PRs into `.../issue` (01, 04, 05, 06): `codehost.sh pr create --base ship/<n>-<slug>/issue
   --head ship/<n>-<slug>/<NN-step> --title <t> --body-file <f>`; body ends `Refs #<n>`.
-- PRs to `main` (02, 07): `--base main`; 02 says `Refs #<n>`, 07 says `Closes #<n>`.
+- PRs to `<base>` (02, 07): `--base <base>`; 02 says `Refs #<n>`, 07 says `Closes #<n>`.
 - Title: `<type>(ship): <what> (#<n>)`, e.g. `docs(ship): intent for #41`.
 - Push only after the operator says yes: `git push -u origin <branch>`.

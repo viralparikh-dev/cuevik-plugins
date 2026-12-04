@@ -1,11 +1,12 @@
 # cuevik-init-order (Azure Pipelines)
 #
 # Enforces cuevik-start initiation merge order on Azure Repos: a step's PR (source init/<step>)
-# cannot complete until the previous step's PR has completed into main. Written verbatim by
+# cannot complete until the previous step's PR has completed into the default branch. Written verbatim by
 # /cuevik-start:00-bootstrap to .azure-pipelines/cuevik-init-order.yml; do not edit by hand. It is
 # the GitHub workflow .github/workflows/cuevik-init-order.yml for Azure Repos: the same step table
-# and the same rule. The required build-validation policy "init-order" on main runs it on every PR,
-# and its build goes stale as soon as main is updated, so merging the previous step re-runs it.
+# and the same rule. The required build-validation policy "init-order" on the default branch runs it
+# on every PR into it, and its build goes stale as soon as that branch is updated, so merging the
+# previous step re-runs it.
 # Non-init PRs and the one-PR Express lane (init/express) pass without a gate.
 
 trigger: none
@@ -71,24 +72,26 @@ steps:
         *" ${PRED%% *} "*) CANDS="$CANDS init/express" ;;
       esac
 
-      # Completed (merged) PRs into main from each candidate, read with the build's own token.
+      # Completed (merged) PRs from each candidate into this PR's target, read with the build's own token.
+      TARGET="${TARGET_BRANCH#refs/heads/}"
       API="${COLLECTION_URI%/}/${PROJECT_ID}/_apis/git/repositories/${REPO_ID}/pullrequests"
       for head in $CANDS; do
         n=$(curl -fsS -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
-          "$API?searchCriteria.sourceRefName=refs/heads/$head&searchCriteria.targetRefName=refs/heads/main&searchCriteria.status=completed&api-version=7.1" \
+          "$API?searchCriteria.sourceRefName=refs/heads/$head&searchCriteria.targetRefName=refs/heads/$TARGET&searchCriteria.status=completed&api-version=7.1" \
           | jq '.count')
         if [ "$n" != "0" ]; then
-          echo "Predecessor '$head' has a completed PR into main. Order gate passes."
+          echo "Predecessor '$head' has a completed PR into $TARGET. Order gate passes."
           exit 0
         fi
       done
 
-      echo "##vso[task.logissue type=error]Previous step not merged. '$HEAD_REF' cannot merge until a PR for one of:$CANDS has completed into main."
+      echo "##vso[task.logissue type=error]Previous step not merged. '$HEAD_REF' cannot merge until a PR for one of:$CANDS has completed into $TARGET."
       exit 1
     displayName: init-order
     env:
       SYSTEM_ACCESSTOKEN: $(System.AccessToken)
       SOURCE_BRANCH: $(System.PullRequest.SourceBranch)
+      TARGET_BRANCH: $(System.PullRequest.TargetBranch)
       COLLECTION_URI: $(System.CollectionUri)
       PROJECT_ID: $(System.TeamProjectId)
       REPO_ID: $(Build.Repository.ID)

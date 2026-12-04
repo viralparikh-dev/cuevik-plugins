@@ -61,9 +61,9 @@ each section must contain. Fill every section; add or drop none.
 Ask open questions as one plain sentence in chat, not with `AskUserQuestion` (runner, Asking The
 Operator, open interview questions). Confirmations and choices use `AskUserQuestion`.
 
-At runner §4, read `docs/PRD.md` from `main` and the bodies of the merged `01-product-concept`
+At runner §4, read `docs/PRD.md` from `<base>` and the bodies of the merged `01-product-concept`
 and `02-product-requirements` PRs:
-`codehost.sh pr list --head <branch> --base main --state merged --limit 1` (the PR's number is the
+`codehost.sh pr list --head <branch> --base <base> --state merged --limit 1` (the PR's number is the
 second field), then `codehost.sh pr body <number>`, where `codehost.sh` is
 `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"` (GitHub or Azure Repos);
 branches from `steps.yml`. Their **Deferred to the Architect** lists are inputs to this step: each item is
@@ -134,7 +134,7 @@ changes. The document describes the system **as built**: the code is the evidenc
 confirms it and supplies the reasons.
 
 - **Sources.** No `PRD.md`. Read `docs/PRODUCT.md` from the branch, the **Deferred to the
-  Architect** list from the PRODUCT part, and, with the operator's yes, the code on `main`: the
+  Architect** list from the PRODUCT part, and, with the operator's yes, the code on `<base>`: the
   folder layout, project and package manifests, entry points, configuration files, database
   migrations or schema files, API definitions, CI pipelines, container and infrastructure files,
   and any existing design notes. Read; never build or run anything for this part.

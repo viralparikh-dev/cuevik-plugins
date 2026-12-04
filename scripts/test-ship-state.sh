@@ -20,6 +20,20 @@ x
 
 ## 9. After'
 
+NAME="a develop repo: 02 and 07 are cut from develop, and 03 reads a docs PR merged into it"
+new_repo; default_branch develop; bootstrapped; issue 41 "Add widget" OPEN "" "idea" "$(refs)"
+issue_branch 41 widget
+artifact 41 widget brainstorming/brainstorm.md Approved
+pr "$W/01-brainstorm" MERGED 5 2026-11-02T10:00:00Z "b" "" "$W/issue"
+run 41 02-audit-prd; code 0
+has "02-audit-prd|$W/02-audit-prd|develop|none|-|-|-"; has "07-execute-plan|$W/07-execute-plan|develop|"
+has 'result: pass'
+pr "$W/02-audit-prd" OPEN 7 2026-11-04T10:00:00Z "docs" "" develop
+run 41 03-create-backlog; has "02-audit-prd's PR #7 is still open: merge it into develop first."
+: > "$GH_FIXTURE"; pr "$W/02-audit-prd" MERGED 7 2026-11-04T10:00:00Z "docs" "" develop
+printf '<!-- cuevik-ship:ratified -->\nids: []\n<!-- /cuevik-ship:ratified -->\n' > "$GH_PR_BODIES/7.md"
+run 41 03-create-backlog; has 'result: pass'
+
 NAME="a fresh idea: no ship branches yet, step 01 may start"
 new_repo; bootstrapped; issue 41 "Add widget" OPEN "" "idea" "$(refs)"
 run 41 01-brainstorm; code 0

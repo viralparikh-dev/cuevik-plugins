@@ -29,7 +29,7 @@ known. There is no template and no interview.
 
 ## Precondition: the fence
 
-Run as runner §1 check 7, on `git show main:CONTRIBUTING.md`:
+Run as runner §1 check 7, on `git show <base>:CONTRIBUTING.md`:
 
 - Exactly one `<!-- BEGIN INITIATION-ONLY -->` line and one `<!-- END INITIATION-ONLY -->` line,
   in that order: proceed.
@@ -41,7 +41,7 @@ Run as runner §1 check 7, on `git show main:CONTRIBUTING.md`:
 
 ## The transformation
 
-At runner §4, from `CONTRIBUTING.md` on `main`:
+At runner §4, from `CONTRIBUTING.md` on `<base>`:
 
 1. **Remove** every line from `<!-- BEGIN INITIATION-ONLY -->` through
    `<!-- END INITIATION-ONLY -->`, both marker lines included.
@@ -61,7 +61,7 @@ At runner §4, from `CONTRIBUTING.md` on `main`:
 3. **Keep everything else byte for byte**: the permanent governance (review flow, commit
    convention, direct-push rule) and the whole tooling layer between the `TOOLING-LAYER` markers.
    Do not reflow, reword, renumber or "tidy" any line outside the block.
-4. **Verify** before showing it: `git diff --no-color main -- CONTRIBUTING.md` must show only the
+4. **Verify** before showing it: `git diff --no-color <base> -- CONTRIBUTING.md` must show only the
    removed block lines and the added stub lines. Anything else: undo it and redo steps 1–3.
    If the `TOOLING-LAYER` markers are absent, do not stop: say so in the PR body.
 5. Show the diff and ask `Approve the finalized CONTRIBUTING.md?` (`Yes` / `No`).
@@ -73,7 +73,7 @@ action): those decisions are not made at initiation.
 
 After the operator approves `CONTRIBUTING.md` and before the PR is opened, run `cuevik-docs:audit`
 with the Skill tool over the full document set, **read-only**: pass no `fix` argument, ever. It
-reads the lineage documents on `main`, so it audits the finished initiation set. This is advice,
+reads the lineage documents on `<base>`, so it audits the finished initiation set. This is advice,
 not a gate:
 
 - Nothing the audit reports blocks the step, changes `CONTRIBUTING.md`, or stops the PR. Never

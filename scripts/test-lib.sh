@@ -140,9 +140,11 @@ export PATH="$WORK/bin:$PATH"
 # ---- building a case ----------------------------------------------------------------------------
 native() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 
-# new_repo: an empty origin with a first commit on main, and a clone of it in $REPO.
+# new_repo: an empty origin with a first commit on main, and a clone of it in $REPO. $BASE_BRANCH is
+# the default branch: main, until default_branch changes it.
 new_repo() {
   CASES=$((CASES + 1))
+  BASE_BRANCH=main
   local base="$WORK/case$CASES"
   mkdir -p "$base"
   export GH_FIXTURE="$base/prs.txt"
@@ -166,13 +168,21 @@ new_repo() {
   git -C "$REPO" push -q -u origin main
 }
 
-# on_main <path> [<text>]: commit a file to main and push it.
+# default_branch <name>: <name>, cut from the current branch, becomes origin's default and the clone's.
+default_branch() {
+  git -C "$REPO" checkout -q -b "$1"
+  git -C "$REPO" push -q -u origin "$1"
+  git -C "$WORK/case$CASES/origin.git" symbolic-ref HEAD "refs/heads/$1"
+  BASE_BRANCH="$1"
+}
+
+# on_main <path> [<text>]: commit a file to the default branch and push it.
 on_main() {
   mkdir -p "$REPO/$(dirname "$1")"
   printf '%s\n' "${2:-content}" > "$REPO/$1"
   git -C "$REPO" add -A
   git -C "$REPO" commit -q -m "add $1"
-  git -C "$REPO" push -q origin main
+  git -C "$REPO" push -q origin "$BASE_BRANCH"
 }
 
 # bootstrapped [<backlogModel>]: the project is set up, as 00-bootstrap leaves it on main.
@@ -233,7 +243,7 @@ refs() {  # a References block with the given lines, as a body file
 }
 
 # issue_branch <n> <slug>: ship/<n>-<slug>/issue off main, pushed.
-issue_branch() { git -C "$REPO" branch "ship/$1-$2/issue" main && git -C "$REPO" push -q origin "ship/$1-$2/issue"; }
+issue_branch() { git -C "$REPO" branch "ship/$1-$2/issue" "$BASE_BRANCH" && git -C "$REPO" push -q origin "ship/$1-$2/issue"; }
 # artifact <n> <slug> <path under docs/ship/<n>-<slug>/> <status> [<extra lines>]: a work file on the issue branch.
 artifact() {
   local cur; cur="$(git -C "$REPO" branch --show-current)"
@@ -243,7 +253,7 @@ artifact() {
   git -C "$REPO" add -A && git -C "$REPO" commit -q -m "add $3" && git -C "$REPO" push -q origin "ship/$1-$2/issue"
   git -C "$REPO" checkout -q "$cur"
 }
-step_branch() { git -C "$REPO" branch "$1" "${2:-main}" && git -C "$REPO" push -q origin "$1"; }
+step_branch() { git -C "$REPO" branch "$1" "${2:-$BASE_BRANCH}" && git -C "$REPO" push -q origin "$1"; }
 
 # ---- expectations -------------------------------------------------------------------------------
 fail() { FAILED=$((FAILED + 1)); printf 'FAIL  %s\n      %s\n' "$NAME" "$1"; printf '%s\n' "$OUT" | sed 's/^/      | /'; }

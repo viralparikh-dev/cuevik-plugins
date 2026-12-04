@@ -88,7 +88,7 @@ Read this before starting, and again whenever the repo does not look the way a t
 4. Ship gate before the PR: <the lint, format, type and test commands from CONTRIBUTING.md>. All
    pass: a regular PR. Any fails: a draft PR titled with the failure, then stop. Never weaken a
    check to get green.
-5. Never push to main, never force-push, never merge or close the PR.
+5. Never push to <base>, never force-push, never merge or close the PR.
 6. The code PR ends with `Closes #<n>`: the board moves the card to Reviewing, and to Done when the
    operator merges.
 

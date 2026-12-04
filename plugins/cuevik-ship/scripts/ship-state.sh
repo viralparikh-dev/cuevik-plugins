@@ -60,10 +60,15 @@ TRACKER="$DIR/../references/contracts/tracker/tracker.sh"
 CODEHOST="$DIR/../references/contracts/codehost/codehost.sh"
 [ -r "$TRACKER" ] || stop "Error: tracker.sh could not be loaded."
 [ -r "$CODEHOST" ] || stop "Error: codehost.sh could not be loaded."
+BRANCHING="$DIR/../references/contracts/branching/branching.sh"
+[ -r "$BRANCHING" ] || stop "Error: branching.sh could not be loaded."
 
 # ---- common preconditions (gate.md) -------------------------------------------------------------
 PREFIX="$(git rev-parse --show-prefix 2>/dev/null)" || stop "This folder is not a git repo."
 [ -z "$PREFIX" ] || stop "Run cuevik-ship from the repo or worktree root."
+# The default branch, which is the base (branching.md): looked up once and passed on to codehost.sh and
+# tracker.sh. When it cannot be found yet, it is looked up again after the fetch, which says why.
+BASE="$(bash "$BRANCHING" default 2>/dev/null)" && export CUEVIK_BASE="$BASE"
 HOST="$(bash "$CODEHOST" kind 2>/dev/null)"
 if [ "$HOST" = "azure-devops" ]; then
   msg="$(bash "$CODEHOST" auth 2>&1)" || stop "${msg#codehost.sh: }"
@@ -71,13 +76,19 @@ else
   bash "$CODEHOST" auth >/dev/null 2>&1 || stop "gh is not signed in. Run gh auth login, then re-run."
 fi
 git fetch --prune origin >/dev/null 2>&1 || stop "Could not fetch origin. cuevik-ship needs GitHub's current state."
-# Always <commit>:<path>, never origin/main:<path>: Git Bash on Windows rewrites an argument shaped like
+if [ -z "$BASE" ]; then
+  [ -n "$(git for-each-ref --count=1 refs/remotes/origin 2>/dev/null)" ] \
+    || stop "This repo is not set up for cuevik. Run /cuevik-start:init first."
+  BASE="$(bash "$BRANCHING" default 2>&1)" || stop "${BASE#branching.sh: }"
+  export CUEVIK_BASE="$BASE"
+fi
+# Always <commit>:<path>, never origin/<branch>:<path>: Git Bash on Windows rewrites an argument shaped like
 # origin/main:.cuevik/x into a Windows path list, and the read then fails on a file that exists.
-MAIN_SHA="$(git rev-parse --verify -q origin/main 2>/dev/null)"
-[ -n "$MAIN_SHA" ] && git cat-file -e "$MAIN_SHA:.cuevik/config.json" 2>/dev/null && git cat-file -e "$MAIN_SHA:.cuevik/lineage.json" 2>/dev/null \
+BASE_SHA="$(git rev-parse --verify -q "origin/$BASE" 2>/dev/null)"
+[ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA:.cuevik/config.json" 2>/dev/null && git cat-file -e "$BASE_SHA:.cuevik/lineage.json" 2>/dev/null \
   || stop "This repo is not set up for cuevik. Run /cuevik-start:init first."
 # initiated or adopted. An adopted repo has no docs/PRD.md: its stories are the requirements (config.md).
-ORIGIN="$(git show "$MAIN_SHA:.cuevik/config.json" 2>/dev/null | grep -o '"origin"[[:space:]]*:[[:space:]]*"[a-z-]*"' | head -n 1 | sed 's/.*"\([a-z-]*\)"$/\1/')"
+ORIGIN="$(git show "$BASE_SHA:.cuevik/config.json" 2>/dev/null | grep -o '"origin"[[:space:]]*:[[:space:]]*"[a-z-]*"' | head -n 1 | sed 's/.*"\([a-z-]*\)"$/\1/')"
 # The tracker named in config.json (GitHub when none): an Azure Boards tracker needs az signed in too.
 KIND="$(bash "$TRACKER" kind 2>&1)" || stop "${KIND#tracker.sh: }"
 if [ "$KIND" != "github" ]; then
@@ -160,13 +171,13 @@ ISSUE_BRANCH_ON_GITHUB="no"
 [ "$SLUG" != "-" ] && git ls-remote --exit-code --heads origin "refs/heads/$ISSUE_BRANCH" >/dev/null 2>&1 && ISSUE_BRANCH_ON_GITHUB="yes"
 
 # ---- one PR query per step branch, in parallel --------------------------------------------------
-# step|branch|base: 02 and 07 are cut from main, the others from the issue branch (branches.md).
+# step|branch|base: 02 and 07 are cut from the default branch, the others from the issue branch (branches.md).
 STEPS_TABLE="01-brainstorm|$WORK/01-brainstorm|$ISSUE_BRANCH
-02-audit-prd|$WORK/02-audit-prd|main
+02-audit-prd|$WORK/02-audit-prd|$BASE
 04-plan-intent|$WORK/04-plan-intent|$ISSUE_BRANCH
 05-design-spec|$WORK/05-design-spec|$ISSUE_BRANCH
 06-build-plan|$WORK/06-build-plan|$ISSUE_BRANCH
-07-execute-plan|$WORK/07-execute-plan|main"
+07-execute-plan|$WORK/07-execute-plan|$BASE"
 
 N=0
 if [ "$SLUG" != "-" ]; then
@@ -261,7 +272,7 @@ if [ "$KIND" = "azure-devops" ]; then
   EPIC="$(bash "$TRACKER" parent "$ISSUE" 2>/dev/null | tr -d '\r')"; [ -n "$EPIC" ] || EPIC="-"
 fi
 DOCS_PR="$(ref_number "Docs PR")"; [ -n "$DOCS_PR" ] || DOCS_PR="-"
-BACKLOG_MODEL="$(git show "$MAIN_SHA:.cuevik/config.json" 2>/dev/null | grep -o '"backlogModel"[[:space:]]*:[[:space:]]*"[a-z-]*"' | head -n 1 | sed 's/.*"\([a-z-]*\)"$/\1/')"
+BACKLOG_MODEL="$(git show "$BASE_SHA:.cuevik/config.json" 2>/dev/null | grep -o '"backlogModel"[[:space:]]*:[[:space:]]*"[a-z-]*"' | head -n 1 | sed 's/.*"\([a-z-]*\)"$/\1/')"
 
 # ---- the state ----------------------------------------------------------------------------------
 printf '== issue\n'
@@ -369,12 +380,12 @@ if [ "$RESULT" = "pass" ]; then
       else
         info="$(bash "$CODEHOST" pr view "$pr" 2>/dev/null | tr -d '\r' | cut -f1,2 | tr '\t' ' ')"
         case "$info" in
-          "MERGED main")
+          "MERGED $BASE")
             bash "$CODEHOST" pr body "$pr" 2>/dev/null | grep -q '<!-- cuevik-ship:ratified -->' \
               || fail_gate "PR #$pr (02-audit-prd) has no ratified block in its body: re-run /cuevik-ship:02-audit-prd $ISSUE." ;;
-          "OPEN "*) fail_gate "02-audit-prd's PR #$pr is still open: merge it into main first. An open PR does not count." ;;
+          "OPEN "*) fail_gate "02-audit-prd's PR #$pr is still open: merge it into $BASE first. An open PR does not count." ;;
           "") fail_gate "02-audit-prd has no merged PR: PR #$pr was not found. Run /cuevik-ship:02-audit-prd $ISSUE." ;;
-          *) fail_gate "02-audit-prd's PR #$pr is not merged into main ($info): run /cuevik-ship:02-audit-prd $ISSUE." ;;
+          *) fail_gate "02-audit-prd's PR #$pr is not merged into $BASE ($info): run /cuevik-ship:02-audit-prd $ISSUE." ;;
         esac
       fi ;;
     04-plan-intent)

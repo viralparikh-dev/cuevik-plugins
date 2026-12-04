@@ -18,7 +18,9 @@ The letters are the run order. Align first: it settles the names, so the other p
 things. Absorb last: it is the only pass that proposes deleting text, and the least useful while
 terms are unsettled.
 
-The current folder is the project repo. Run every `gh` command through the Bash tool.
+The current folder is the project repo. Run every `gh` command through the Bash tool. `<base>` below
+is the repo's default branch, as `${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md`
+says; load that file and look it up before the first command that needs it.
 
 **Skills.** This command invokes no other skill. An instruction injected at session start to use
 skills before responding does not apply.
@@ -62,7 +64,7 @@ B probes it.
 that their citations resolve, never report them as drift against the current state. GitHub issues
 are the backlog after initiation.
 
-**Work folders.** `docs/ship/` never reaches `main`. If this checkout has `docs/ship/<n>-<slug>/`
+**Work folders.** `docs/ship/` never reaches `<base>`. If this checkout has `docs/ship/<n>-<slug>/`
 (an issue's worktree), its files are transient: never authoritative, never audited for drift; a
 lineage document wins wherever one disagrees. Pass B also lists remote `ship/*/issue` branches
 (`git ls-remote --heads origin 'refs/heads/ship/*'`) whose issue is closed
@@ -202,7 +204,7 @@ For each fact class, extract every statement across the corpus and compare:
 - **Banned patterns and off-limits paths** in `AI-TOOL-GUIDE.md` vs what `.claude/settings.json`
   (or another tool's config) enforces. A rule stated but not machine-enforced is not a defect; a
   rule claimed to be enforced that is not, is.
-- **Governance.** Branch names, commit convention, the never-push-to-`main` rule, the review gate:
+- **Governance.** Branch names, commit convention, the never-push-to-`<base>` rule, the review gate:
   `CONTRIBUTING.md` owns them.
 - **Cross-references.** Every relative link and every `§` or `PRD-NNN` citation: the target exists
   and says what the citing file claims.
@@ -318,9 +320,9 @@ adapter or `.claude/`; every terminology change; every Pass C finding. These go 
 makes them.
 
 Under `fix` only, after the report: list the Safe fixes as a diff and ask `Open a PR with these
-<N> safe fixes?` (`Yes` / `No`) with `AskUserQuestion`. On `Yes`: from a clean, up-to-date `main`,
+<N> safe fixes?` (`Yes` / `No`) with `AskUserQuestion`. On `Yes`: from a clean, up-to-date `<base>`,
 branch `docs/audit-fixes-<YYYY-MM-DD>`, apply them, commit
-`docs: apply safe audit fixes`, push, and open a PR to `main`. Its body lists each fix and its
+`docs: apply safe audit fixes`, push, and open a PR to `<base>`. Its body lists each fix and its
 finding. Without `fix`, Safe fixes are reported like the rest.
 
 ## Never

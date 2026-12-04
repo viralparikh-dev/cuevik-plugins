@@ -60,14 +60,14 @@ answer; `01`'s part uses it and does not ask again.
 ## B. Auth, repo and checks
 
 1. `00-bootstrap` §A (auth) and §B (repo), or on Azure Repos §T, §R.1 and §R.2. Repo creates are
-   confirmed and run here, because every later check needs `main` on the code host.
-2. Runner §1 checks 1 and 2 (clean tree, refresh `main`).
+   confirmed and run here, because every later check needs `<base>` on the code host.
+2. Runner §1 checks 1 and 2 (clean tree, refresh `<base>`).
 3. Every precondition of `00-bootstrap` §C (§R.3 on Azure Repos), with `init/express` added to
    §C.4: `codehost.sh pr list --head init/express --state open` prints nothing, or **STOP** — `An Express PR is already
    open: <url>. Merge it (then this lane is done), or close it and delete its branch (git push
    origin --delete init/express, git branch -D init/express), then re-run.`
 4. Runner §1 check 6 for `docs/PRODUCT.md`, `docs/PRD.md` and `docs/BACKLOG.md`: any already on
-   `main` is a **STOP** — the repo is past this lane; use the standard step or `cuevik-docs:update`.
+   `<base>` is a **STOP** — the repo is past this lane; use the standard step or `cuevik-docs:update`.
 5. The `superpowers` precondition of `01-product-concept` (runner §1 check 7).
 
 ## C. Plan and approval
@@ -168,7 +168,8 @@ backlog part. Types are additive: the labels (`initiation`; `story` + `priority:
 The PR needs the approval of both roles (the lineage owners): the Architect for the governance
 files, the Product Owner for the three documents. Apply the covered skills' checklists with their
 Express profile changes. For `00-bootstrap`, the one change is its first line: `CONTRIBUTING.md`
-holds the permanent layer verbatim and the Express variant of the initiation-only block (both
+holds the permanent layer verbatim (its `main` written as `<base>`, `00-bootstrap` §F) and the
+Express variant of the initiation-only block (both
 markers, the gate only, no ten-step table).
 
 Express block:
@@ -196,5 +197,5 @@ Express block:
       issues filed only`.
 - [ ] On Azure Repos: `.cuevik/config.json` has the `codeHost` object, the diff has
       `.azure-pipelines/cuevik-init-order.yml` and no `.github/workflows/` file, the PR links the
-      three stories as work items, and the `init-order` policy is on `main` or the PR body says
+      three stories as work items, and the `init-order` policy is on `<base>` or the PR body says
       `Governance: not enforced (<reason>)`.
