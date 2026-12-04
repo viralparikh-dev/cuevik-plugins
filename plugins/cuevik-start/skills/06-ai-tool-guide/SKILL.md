@@ -56,7 +56,7 @@ for this project.
 
 ## Interview
 
-At runner §4, read `docs/ARCHITECTURE.md`, `docs/TECH-STACK.md` and `docs/TEST-STRATEGY.md` from `main`, and
+At runner §4, read `docs/ARCHITECTURE.md`, `docs/TECH-STACK.md` and `docs/TEST-STRATEGY.md` from `<base>`, and
 `CONTRIBUTING.md` for the commit convention and tooling commands. Then, in this order:
 
 1. **Tools.** Run the first `steps.yml` special action: ask which AI tools the team uses, as an
@@ -89,7 +89,7 @@ Each adapter has two layers:
    tone settings for Claude Code, suggestion filters for Copilot), asked from the operator. None:
    the adapter is the pointer alone.
 
-Never copy a rule from the guide into an adapter. An adapter file already on `main`: keep its
+Never copy a rule from the guide into an adapter. An adapter file already on `<base>`: keep its
 lines verbatim, add the pointer at the top, and show the diff for approval. Never copy the
 cuevik-start runner or any plugin file into an adapter.
 
@@ -120,7 +120,7 @@ the repo. Run this only when Claude Code is selected; otherwise write no setting
    `gh api repos/<owner>/<repo>/contents/.claude-plugin/marketplace.json --jq .content`, then
    decode the base64 to read `name` and `plugins[].name`. Unreadable, or the plugin is not
    listed: say so, drop that plugin, and report it in the PR body. Never guess a name.
-4. **Write `.claude/settings.json`.** On `main` already: keep every other key and value, add only
+4. **Write `.claude/settings.json`.** On `<base>` already: keep every other key and value, add only
    the missing entries, and show the diff. Otherwise:
 
    ```json

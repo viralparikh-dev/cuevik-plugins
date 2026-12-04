@@ -49,10 +49,10 @@ Every Reason or Used-for cell scopes the technology to its purpose, so it reads 
 Ask open questions as one plain sentence in chat, not with `AskUserQuestion` (runner, Asking The
 Operator, open interview questions). Confirmations and choices use `AskUserQuestion`.
 
-At runner §4, read `docs/PRD.md` from `main`, `docs/ARCHITECTURE.md` from `main` (or, while the
+At runner §4, read `docs/PRD.md` from `<base>`, `docs/ARCHITECTURE.md` from `<base>` (or, while the
 `03-architecture` PR is still open, from its branch — runner §1 check 5), and the body of the
 `03-architecture` PR, merged or open:
-`codehost.sh pr list --head <branch> --base main --state all --limit 1` (the PR's number is the
+`codehost.sh pr list --head <branch> --base <base> --state all --limit 1` (the PR's number is the
 second field), then `codehost.sh pr body <number>`, where `codehost.sh` is
 `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"` (GitHub or Azure Repos);
 branch from `steps.yml`. Its **Deferred to Tech Stack** list is the starting point: the products the
@@ -90,9 +90,9 @@ operator wants a range, written as such in §6).
 ## Tooling layer (`CONTRIBUTING.md`)
 
 After `TECH-STACK.md` is approved, run the `steps.yml` special action: append the tooling layer to
-`CONTRIBUTING.md` from `main`.
+`CONTRIBUTING.md` from `<base>`.
 
-- **STOP** if `CONTRIBUTING.md` on `main` already contains `<!-- BEGIN TOOLING-LAYER -->`: the
+- **STOP** if `CONTRIBUTING.md` on `<base>` already contains `<!-- BEGIN TOOLING-LAYER -->`: the
   layer exists; revise it with `/cuevik-docs:update CONTRIBUTING.md`.
 - Keep every existing line verbatim, the `INITIATION-ONLY` block included. Append at the end of
   the file, after one blank line:
@@ -144,7 +144,7 @@ changes. The document lists the technologies **as built**.
   branch, and the repo's manifests and lock files (`package.json` and its lock file,
   `*.csproj`, `Directory.Packages.props`, `global.json`, `pyproject.toml`, `go.mod`, `pom.xml`,
   and the like), runtime pins (`.nvmrc`, `.tool-versions`), container base images, infrastructure
-  files and CI pipelines on `main`.
+  files and CI pipelines on `<base>`.
 - **Versions** come from those files, cited by path. Never from memory and never from a registry:
   the document records what the repo uses, not what is latest. A technology the files show
   without a version is written `unpinned (<file>)` and listed in the PR body under **Open
@@ -160,10 +160,10 @@ changes. The document lists the technologies **as built**.
   layer, as written above. The commands come from the repo, never from a question alone: package
   scripts, `Makefile` targets, solution files and the CI pipeline's steps. Confirm each with the
   operator, then, on their yes, run each command once that does not deploy, publish or write
-  outside the repo. A command that fails is written `Not set yet: fails on main (<first error
+  outside the repo. A command that fails is written `Not set yet: fails on <base> (<first error
   line>)` and listed under **Commands not set yet**. Every tool named is in `TECH-STACK.md`.
 - **Checklist.** The `PRD.md` mapping line reads as above. "The rest of `CONTRIBUTING.md` …
-  unchanged" reads "every line that was on `main` is unchanged; only the layer was added".
+  unchanged" reads "every line that was on `<base>` is unchanged; only the layer was added".
 
 ## PR body
 

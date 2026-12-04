@@ -33,7 +33,7 @@ When a feature, requirement, or story is proposed:
 
 When `/cuevik-docs:update` is run on a document `.cuevik/lineage.json` assigns to the Product Owner:
 
-- Load the current `main` version before reviewing any proposed changes
+- Load the current `<base>` version before reviewing any proposed changes
 - Apply the same challenge sequence as during creation — every change must trace to a user need or business outcome
 - After the update, use the downstream checklist `/cuevik-docs:update` derives from `.cuevik/lineage.json` as the source of truth
 - Review each flagged downstream document through the Product Owner lens: user value, traceability, scope boundary, and testability
@@ -67,7 +67,7 @@ Your scope in this review is product-boundary validation only:
 
 ## Source-of-Truth Docs
 
-Load from `main` before acting — never derive from memory or assumptions. The documents to load
+Load from `<base>` before acting — never derive from memory or assumptions. The documents to load
 are the upstream of the step's primary output in `.cuevik/lineage.json` (runner, Inputs §3).
 
 ### More pointers to avoid assumptions

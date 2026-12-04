@@ -14,6 +14,10 @@ The rows are worked out by a script that ships with the plugin, not by you. Neve
 list, and never run `gh pr list`, `git ls-remote` or a file check of your own to build or to
 second-guess a row.
 
+`<base>` below is the repo's default branch, which the script looks up. Where this file runs a command
+of its own that names it, load `${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md`
+and look it up.
+
 ## 1. Run the script
 
 ```sh
@@ -27,21 +31,21 @@ also has the `== gate` section runner §1 check 4 reads. Run it once, silently.
 | The script | Do |
 | --- | --- |
 | exits 0 | Go on to §2 with its output. |
-| exits 1 | Its one line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, an adopted repo, no GitHub or Azure Repos origin, settings that name another code host, the code host's CLI not signed in, no `main` on origin) or a code host query that failed. |
+| exits 1 | Its one line is the whole answer: output it and stop. It is a preflight failure (not a git repo, not the repo root, an adopted repo, no GitHub or Azure Repos origin, settings that name another code host, the code host's CLI not signed in, no branch or no default branch on origin) or a code host query that failed. |
 | cannot be run, or exits with anything else | Output `Error: init-state.sh could not be run: <what the shell said>` and stop. There is no other way to produce the report. |
 
 What it does, so its output can be read: it fetches `origin` (remote-tracking refs only; it never
 checks out, pulls or changes a branch), then for each step, in `steps.yml` order, finds the
-step's PR and checks its output on `origin/main`.
+step's PR and checks its output on `origin/<base>`.
 
 - **The PR** is looked up under the step's `branch` and under each `init/<alias>` of its
   `aliases`: a repo initiated before steps had slugs has the PR on the old numbered branch. For a
   step the Express lane covers, the lane's one PR stands for it unless the step has a merged or
   open PR of its own (Detail then starts `express PR #n`). The newest merged PR wins, else the
   open one, else the newest closed one.
-- **The file check:** a `bootstrap: true` step needs both `.cuevik/` files on `origin/main`;
+- **The file check:** a `bootstrap: true` step needs both `.cuevik/` files on `origin/<base>`;
   `09-finalize` needs `CONTRIBUTING.md` there without its `INITIATION-ONLY` block; any other
-  `replacesExisting: true` step has no file check (its output is on `main` before it runs); every
+  `replacesExisting: true` step has no file check (its output is on `<base>` before it runs); every
   other step needs its primary output there.
 - **The row's status**, first match wins:
 
@@ -71,8 +75,8 @@ stays the source of truth: this section never changes a row's Status or the Next
 
 A step's row is its line in the script's `== steps` section: `slug` is the second field, `state`
 the third (`merged` is a `✓ merged` row, `none` a `— not started` one) and `pr` the fourth.
-`<sha>` is the output of `git rev-parse origin/main`. Always write `<sha>:<path>`, never
-`origin/main:<path>`: Git Bash on Windows rewrites an argument shaped like `origin/main:.cuevik/x`
+`<sha>` is the output of `git rev-parse origin/<base>`. Always write `<sha>:<path>`, never
+`origin/<base>:<path>`: Git Bash on Windows rewrites an argument shaped like `origin/<base>:.cuevik/x`
 into a Windows path list, and the read then fails on a file that exists.
 
 1. `git show <sha>:.cuevik/config.json`. Non-zero (not bootstrapped yet): skip this section

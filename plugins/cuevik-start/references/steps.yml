@@ -24,7 +24,7 @@
 #   conditionalOutputs  true when some outputs are written only if the step's skill says so
 #   template            file in the step's own folder, skills/<id>/, that owns the primary output's
 #                       structure (shared parts: references/_writing-rules.md, _doc-references.md)
-#   replacesExisting    true when the primary output is expected on main already (runner §1.6)
+#   replacesExisting    true when the primary output is expected on the default branch already (runner §1.6)
 #   storyPriority,      Priority and Size option names 00-bootstrap sets on this step's initiation
 #   storySize           story, when the board has those fields and options (bootstrap §E.4)
 #   storyEfforts        hours 00-bootstrap writes to the story's Efforts field, by size and complexity
@@ -193,7 +193,7 @@ steps:
     specialActions:
       - "Replace the repo's current README with the generated project README."
       - "Remove any leftover placeholder or boilerplate content from README.md."
-      - "Scaffolded mode (application code on main): test every command included in README.md before committing. Docs-first mode: show pointers only for versions and commands, and mark Environment Setup Pending scaffold — unverified instead (skills/07-readme/SKILL.md, No duplication and Mode)."
+      - "Scaffolded mode (application code on the default branch): test every command included in README.md before committing. Docs-first mode: show pointers only for versions and commands, and mark Environment Setup Pending scaffold — unverified instead (skills/07-readme/SKILL.md, No duplication and Mode)."
 
   - id: 08-backlog
     slug: backlog
@@ -224,14 +224,14 @@ steps:
     branch: init/finalize
     outputs:
       - CONTRIBUTING.md
-    replacesExisting: true    # CONTRIBUTING.md is already on main; this step transforms it
+    replacesExisting: true    # CONTRIBUTING.md is already on the default branch; this step transforms it
     commitMessage: "docs: finalize CONTRIBUTING.md for the development phase (09-finalize)"
     prSummary: "State that the init-only governance block was removed, the permanent core and tooling layer were preserved, and the development-phase stub was left for the team; include the advisory cuevik-docs:audit findings (read-only) and the 09-finalize reviewer checklist."
     finalReminder: "CONTRIBUTING.md becomes final for the development phase only when the Architect merges the PR. Initiation is complete once this is merged; run /cuevik-start:cleanup afterward."
     specialActions:
-      - "Read CONTRIBUTING.md from main."
+      - "Read CONTRIBUTING.md from the default branch."
       - "Remove only the fenced INITIATION-ONLY block (markers included). Preserve the permanent governance rules and the entire 04-tech-stack tooling layer verbatim."
       - "Insert the DEVELOPMENT-PHASE-GOVERNANCE stub from the step's skill where the removed block was."
-      - "If the INITIATION-ONLY markers are absent from CONTRIBUTING.md on main, STOP. Do not delete lines by inference."
+      - "If the INITIATION-ONLY markers are absent from CONTRIBUTING.md on the default branch, STOP. Do not delete lines by inference."
       - "Do not author a full development-phase policy; leave the stub for the team to expand via /cuevik-docs:update."
       - "Invoke cuevik-docs:audit only, read-only (never fix), over the full doc set after the CONTRIBUTING.md approval; report findings in the PR body. Advisory: never a gate, and it changes no file."

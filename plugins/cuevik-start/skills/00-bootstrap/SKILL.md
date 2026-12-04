@@ -21,6 +21,8 @@ Load these in order and run them as one workflow:
    the stories live in Azure Boards (§T).
 6. `${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.md` — the repo, pull-request,
    pipeline and policy operations, when the code lives on Azure Repos (§R).
+7. `${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md` — `<base>`, the repo's
+   default branch. A new or empty repo has none until §B.4 pushes its first branch.
 
 If any file fails to load, stop and output: `Error: <file> could not be loaded. Resolve this
 before running 00-bootstrap.` On conflict, precedence is runner > `steps.yml` > this file, except
@@ -50,7 +52,7 @@ is GitHub. Azure Repos: follow §R's order instead of the list below.
 Bootstrap runs before the folder is necessarily a repo, so its order differs from other steps:
 
 1. **Auth** (§A).
-2. **Repo** (§B). Repo creates are confirmed and run here, because every later check needs `main`
+2. **Repo** (§B). Repo creates are confirmed and run here, because every later check needs `<base>`
    on GitHub.
 3. **Tracker** (§T): where the stories live.
 4. **Runner §1 checks 1, 2 and 7** — check 7 is the `steps.yml` special precondition plus §C.
@@ -99,9 +101,11 @@ exit 0 means the repo exists.
 **B.2 Connect an existing repo.** Confirm, then `git remote add origin
 https://github.com/<owner>/<name>.git` and `git fetch origin`.
 
-- The remote has commits, the local repo has none: `git checkout -B main origin/main`.
-- Both have commits: `git merge-base --is-ancestor main origin/main` must exit 0. Otherwise
-  **STOP** — local `main` has commits GitHub does not; the operator reconciles them.
+- The remote has commits: look up `<base>` (branching.md), its default branch. An existing repo
+  keeps it.
+- The remote has commits, the local repo has none: `git checkout -B <base> origin/<base>`.
+- Both have commits: `git merge-base --is-ancestor <base> origin/<base>` must exit 0. Otherwise
+  **STOP** — local `<base>` has commits GitHub does not; the operator reconciles them.
 - The remote is empty: go to B.4.
 
 **B.3 Create a missing repo.** In this order:
@@ -109,19 +113,21 @@ https://github.com/<owner>/<name>.git` and `git fetch origin`.
 1. Ask the visibility (`private` or `public`; suggest `private`).
 2. Show every command below that applies as one list and wait for one `yes`:
    - `git init -b main` (folder is not a repo yet);
-   - the B.4 empty commit (`main` has no commit yet);
+   - the B.4 empty commit (the current branch has no commit yet);
    - `gh repo create <owner>/<name> --<visibility> --source . --remote origin --push`.
-3. Run them in that order. In an existing repo, the current branch (`git branch --show-current`)
-   must be `main` before the create, or **STOP**.
+3. Run them in that order. The current branch (`git branch --show-current`) is the one pushed and
+   becomes the new repo's default branch: name it in the list of item 2. No current branch (a
+   detached HEAD): **STOP**.
 
-**B.4 Empty `main` on GitHub.** The GitHub repo is new (B.3) or empty (`isEmpty` true), so `main`
-must be pushed before anything else.
+**B.4 First branch on GitHub.** The GitHub repo is new (B.3) or empty (`isEmpty` true), so a branch
+must be pushed before anything else; it becomes the default branch, `<base>`. It is the current
+branch when that has commits, else `main`.
 
-- Local `main` has no commit (`git rev-parse --verify -q main` non-zero): run
-  `git commit --allow-empty -m "chore: initialize repository"` on `main`. This is the only commit
-  bootstrap makes on `main`; it holds no files. Use exactly that message: no body, no
+- Local `<base>` has no commit (`git rev-parse --verify -q <base>` non-zero): run
+  `git commit --allow-empty -m "chore: initialize repository"` on `<base>`. This is the only commit
+  bootstrap makes on `<base>`; it holds no files. Use exactly that message: no body, no
   `Co-Authored-By` or other trailer, whatever the session's own commit attribution says.
-- Push `main`: B.3's `--push`, or `git push -u origin main`.
+- Push `<base>`: B.3's `--push`, or `git push -u origin <base>`.
 
 Confirm the commit and push with the create or connect that needs them.
 
@@ -150,22 +156,21 @@ Organisation and project names are the operator's answers and go only into the p
 
 Run after runner §1 checks 1 and 2. Repo = `<owner>/<name>` from §B.
 
-1. `gh repo view <repo> --json defaultBranchRef --jq .defaultBranchRef.name` is `main`, or
-   **STOP**: the runner and every step use `main`.
+1. Look up `<base>` (branching.md): the repo's default branch. The runner and every step use it.
 2. `gh repo view <repo> --json viewerPermission --jq .viewerPermission` is `ADMIN`, or **STOP**:
    bootstrap changes a repo setting, and links a board when there is one.
-3. `git show main:.cuevik/config.json` and `git show main:.cuevik/lineage.json` both non-zero, or
+3. `git show <base>:.cuevik/config.json` and `git show <base>:.cuevik/lineage.json` both non-zero, or
    **STOP**: `This repo is already bootstrapped.` Add or change the board through a PR that edits
    `.cuevik/config.json` (the config contract README, "Adding or repairing a board").
 4. `gh pr list --head init/bootstrap --state open --json url` returns `[]`, or **STOP** —
    `A 00-bootstrap PR is already open: <url>. Merge it (then this step is done), or close it and
    delete its branch (git push origin --delete init/bootstrap, git branch -D init/bootstrap),
    then re-run.`
-5. `git show main:CONTRIBUTING.md`:
+5. `git show <base>:CONTRIBUTING.md`:
    - Non-zero: **new** mode — write the whole file.
    - Contains `<!-- BEGIN INITIATION-ONLY -->`: **STOP** — the governance layer is already there.
    - Otherwise: **insert** mode (§F).
-6. `git show main:.markdownlint.json` exit 0: keep the repo's file. Do not write or commit it, and
+6. `git show <base>:.markdownlint.json` exit 0: keep the repo's file. Do not write or commit it, and
    say so in the PR.
 7. GitHub issues tracker only: `gh repo view <repo> --json hasIssuesEnabled --jq .hasIssuesEnabled`
    is `true`, or **STOP**: bootstrap files the initiation issues (§E.4). Turn on Issues in the repo
@@ -248,12 +253,12 @@ failure **STOPS**.
    - Epic, title `Epic: Project Initiation`:
      `gh issue create --label initiation --assignee @me --title "Epic: Project Initiation" --body "<body>"`. Body: `Tracks
      project initiation with /cuevik-start. Each sub-issue closes when its step's PR merges into
-     main; the last step's PR closes this epic.` It prints the issue URL; the number is its last
+     <base>; the last step's PR closes this epic.` It prints the issue URL; the number is its last
      path segment.
    - One story per step, title `INIT-<NN>: <title>` (`<NN>` is the id's two-digit prefix,
      `<title>` the step's `title`), e.g. `INIT-01: Product Concept`. Body: `Run
      /cuevik-start:<id> in a new session. Writes <primary output>. Closes when the <branch> PR
-     merges into main.` Create it the same way, with `--assignee @me`.
+     merges into <base>.` Create it the same way, with `--assignee @me`.
    - Assignee: every initiation issue is assigned to the signed-in user who runs bootstrap
      (`@me`). A reused issue without that assignee: `gh issue edit <n> --add-assignee @me`.
    - Sub-issues: link each story to the epic, unless
@@ -296,14 +301,14 @@ failure **STOPS**.
    on a board created in §E.1; on an existing board only `Item closed`. Its result `degraded`
    (part `workflows`) when the operator picks `Skip workflows`; `Stop bootstrap` is the operator's
    own choice, so **STOP** and report what is on and what is not.
-6. **Branch ruleset on `main`.** Create the ruleset that enforces initiation merge order, unless it
+6. **Branch ruleset on `<base>`.** Create the ruleset that enforces initiation merge order, unless it
    already exists. First read the repo's rulesets:
    `gh api repos/<repo>/rulesets --jq '.[] | select(.name=="cuevik-init-main") | .id'`.
    - A line is returned: the ruleset is already there. Skip the create and say so in the PR body.
    - Empty: create it from the plugin's payload (never copied into the repo):
      `gh api repos/<repo>/rulesets --input ${CLAUDE_PLUGIN_ROOT}/references/ruleset-main.json`.
 
-   The payload protects `main`: a pull request is required (0 required approvals, so the solo author
+   The payload protects `<base>`: a pull request is required (0 required approvals, so the solo author
    can still merge), the `init-order` status check is required with strict (up-to-date) policy, and
    direct push, deletion and force-push are blocked, with no bypass actors. That required check is
    reported by `.github/workflows/cuevik-init-order.yml`, which this step commits (§F); a required
@@ -321,7 +326,8 @@ so nothing is created twice.
 Write exactly these files (`steps.yml` `outputs`), nothing else:
 
 - **`CONTRIBUTING.md`** — from `${CLAUDE_PLUGIN_ROOT}/references/contributing-governance.md`, the
-  text between `<!-- BEGIN CONTENT -->` and `<!-- END CONTENT -->`, verbatim.
+  text between `<!-- BEGIN CONTENT -->` and `<!-- END CONTENT -->`, verbatim but for the one
+  substitution that file names: each `main` in backticks is written as `<base>`.
   - New mode: that text is the whole file.
   - Insert mode: keep the existing file verbatim. Insert the text, without its `# Contributing`
     line, after the existing file's first `#` heading line (at the top if it has none). Show the
@@ -388,7 +394,7 @@ Write exactly these files (`steps.yml` `outputs`), nothing else:
 - **`.github/workflows/cuevik-init-order.yml`** — a byte-for-byte copy of
   `${CLAUDE_PLUGIN_ROOT}/references/workflows/cuevik-init-order.yml` (copy the file; do not retype
   it). It is the `init-order` status check the §E.6 ruleset requires: on each step's `init/<slug>`
-  PR it fails until the previous step's PR has merged into `main`.
+  PR it fails until the previous step's PR has merged into `<base>`.
 
 Do not add stack-specific commands to `CONTRIBUTING.md`; `04-tech-stack` appends them. Never copy
 the runner, `steps.yml`, templates, roles or contracts into the repo.
@@ -424,18 +430,20 @@ draft, then `codehost.sh repo view`:
 | --- | --- |
 | Folder has files but is not a repo | **STOP** as §B says. |
 | `origin` set, not Azure Repos | **STOP** — `origin is <url>; this project's code lives on Azure Repos. Fix or remove origin, then re-run.` |
-| `exists` false | Create it: confirm, as one list, `git init -b main` (not a repo yet), `codehost.sh repo create` (prints the git URL), `git remote add origin <url>`, the §B.4 empty commit and `git push -u origin main`. Needs *Create repository* on the project (Contributors lack it by default: say so on a refusal and **STOP**). |
-| `exists`, `empty` | Connect it (`git remote add origin <url>`, unless `origin` is already it), then the §B.4 empty commit and `git push -u origin main`, confirmed as one list. Folder not a repo: `git init -b main` first. |
+| `exists` false | Create it: confirm, as one list, `git init -b main` (not a repo yet), `codehost.sh repo create` (prints the git URL), `git remote add origin <url>`, the §B.4 empty commit and `git push -u origin <base>`. Needs *Create repository* on the project (Contributors lack it by default: say so on a refusal and **STOP**). |
+| `exists`, `empty` | Connect it (`git remote add origin <url>`, unless `origin` is already it), then the §B.4 empty commit and `git push -u origin <base>`, confirmed as one list. Folder not a repo: `git init -b main` first. |
 | `exists`, not `empty` | Connect it and `git fetch origin`, with §B.2's rules for local and remote commits. |
 
 Before the first `git push` or `git fetch`: `git ls-remote origin`. Non-zero: **STOP** — `git
 cannot reach <url>. az login does not sign git in: use Git Credential Manager (it comes with Git
 for Windows; on macOS or Linux install it, or give a personal access token with Code (Read & write)
-as the password when git asks), then re-run.` After the push, `codehost.sh repo view` again:
-`defaultBranch` must be `main`. Otherwise run `codehost.sh repo default-branch main`; a refusal
-(it needs *Edit policies*) does not stop bootstrap: every PR names `main` as its target, and the
-PR body records `Default branch: not main (<reason>); a project administrator runs: az repos update
---repository <repo> --default-branch main --org <org> --project <project>`.
+as the password when git asks), then re-run.` A repo that was not `empty` keeps its default branch:
+`<base>`. One this step created or found `empty`: after the push, `codehost.sh repo view` again;
+`defaultBranch` must be the `<base>` just pushed. Otherwise run `codehost.sh repo default-branch
+<base>`; a refusal (it needs *Edit policies*) does not stop bootstrap: every PR names `<base>` as its
+target (set `CUEVIK_BASE=<base>` on the later script calls of this step), and the PR body records
+`Default branch: not <base> (<reason>); a project administrator runs: az repos update --repository
+<repo> --default-branch <base> --org <org> --project <project>`.
 
 **R.3 Preconditions** (runner §1 check 7), in place of §C.1, §C.2, §C.4 and §C.7:
 
@@ -445,7 +453,7 @@ PR body records `Default branch: not main (<reason>); a project administrator ru
 3. §C.3, §C.5 and §C.6 as written; §T.4 checked the tracker.
 
 **R.4 Plan.** The §E.4 work items (every title), then the governance changes of §R.6 with their
-commands: the pipeline and the required `init-order` build-validation policy on `main`. No
+commands: the pipeline and the required `init-order` build-validation policy on `<base>`. No
 auto-delete setting (Azure Repos has none): every PR is created with `--delete-branch` instead.
 Say that the policy needs *Edit policies* and that bootstrap degrades without it (§R.6).
 
@@ -462,10 +470,10 @@ Say that the policy needs *Edit policies* and that bootstrap degrades without it
 1. `codehost.sh pipeline create --name cuevik-init-order --yml-path
    .azure-pipelines/cuevik-init-order.yml --branch init/bootstrap` prints the pipeline's id (a
    re-run reuses it by name). Contributors can create pipelines.
-2. `codehost.sh policy add-build --name init-order --pipeline-id <id> --branch main` adds the
+2. `codehost.sh policy add-build --name init-order --pipeline-id <id> --branch <base>` adds the
    required policy (a re-run reuses it by name). It is blocking, queued on every PR update, and
-   its build goes stale as soon as `main` is updated: the GitHub ruleset's strict policy. Any
-   required policy also blocks direct pushes to `main` and its deletion, as the ruleset does.
+   its build goes stale as soon as `<base>` is updated: the GitHub ruleset's strict policy. Any
+   required policy also blocks direct pushes to `<base>` and its deletion, as the ruleset does.
 
 Either call failing does not stop bootstrap. Record `Governance: not enforced (<the first line of
 the error>)` for the PR body, with the commands an administrator runs to finish it: the failed
@@ -482,7 +490,7 @@ run the pipeline (`init/bootstrap` has no predecessor, so the run passes wheneve
 - `rejected` or `broken`: the pipeline cannot run, most often because the organisation has no
   hosted parallel job (a new organisation must request the free grant, or use a self-hosted
   agent). A required check that cannot run blocks every PR, so remove the policy now,
-  `codehost.sh policy remove-build --name init-order --branch main`, and tell the operator:
+  `codehost.sh policy remove-build --name init-order --branch <base>`, and tell the operator:
   `Governance: not enforced (the init-order pipeline could not run). Once the organisation has a
   parallel job, an administrator runs: <the az repos policy build create command>`. Say which
   build to open for the reason.
@@ -533,18 +541,18 @@ Follow runner §5–§6. The PR body covers the `prSummary`:
 - Board workflows (with a board): which of the seven (§E.5) are on, and that `Auto-add to project`
   filters this repo with `is:issue,pr is:open label:bug`.
 - `CONTRIBUTING.md` new or insert mode; `.markdownlint.json` written or kept.
-- Branch ruleset `cuevik-init-main` created on `main` (or already present), and the
+- Branch ruleset `cuevik-init-main` created on `<base>` (or already present), and the
   `.github/workflows/cuevik-init-order.yml` merge-order check it requires. Note that GitHub Actions
   must be enabled for the `init-order` check to report. On Azure Repos instead: the
-  `cuevik-init-order` pipeline and the required `init-order` build-validation policy on `main`
+  `cuevik-init-order` pipeline and the required `init-order` build-validation policy on `<base>`
   (§R.6), or `Governance: not enforced (<reason>)` with the administrator's commands, and the
   `.azure-pipelines/cuevik-init-order.yml` file.
 - The reviewer checklist below, and the self-review gate from `CONTRIBUTING.md`.
 
 ## Reviewer checklist
 
-- [ ] `CONTRIBUTING.md` holds the governance layer verbatim, with both `INITIATION-ONLY` markers.
-      In insert mode, the existing text is unchanged.
+- [ ] `CONTRIBUTING.md` holds the governance layer verbatim (its `main` written as `<base>`), with
+      both `INITIATION-ONLY` markers. In insert mode, the existing text is unchanged.
 - [ ] No stack-specific commands in `CONTRIBUTING.md`.
 - [ ] `.cuevik/config.json` has the config schema's current `schemaVersion`, `origin`
       `initiated`, `backlogModel` `epic-grouped`, and a `boardState` that matches what happened: `none` has neither `project`
@@ -565,10 +573,10 @@ Follow runner §5–§6. The PR body covers the `prSummary`:
       Azure Repos: `.azure-pipelines/cuevik-init-order.yml` matches the plugin's pipeline byte for
       byte, there is no `.github/workflows/` file, and `.cuevik/config.json` has a `codeHost` object
       naming this repo.
-- [ ] On Azure Repos: the `init-order` build-validation policy on `main` is required, and its
-      Build expiration reads `Immediately when main is updated` (Project settings > Repositories >
-      the repo > Policies > `main`); or the PR body says `Governance: not enforced (<reason>)`.
-- [ ] GitHub: the `cuevik-init-main` ruleset is active on `main` (pull request required, `init-order`
+- [ ] On Azure Repos: the `init-order` build-validation policy on `<base>` is required, and its
+      Build expiration reads `Immediately when <base> is updated` (Project settings > Repositories >
+      the repo > Policies > `<base>`); or the PR body says `Governance: not enforced (<reason>)`.
+- [ ] GitHub: the `cuevik-init-main` ruleset is active on `<base>` (pull request required, `init-order`
       required with strict policy, no bypass actors), or the PR body says it already existed; GitHub
       Actions is enabled so the `init-order` check can report.
 - [ ] With a board recorded, its required workflows (§E.5) are on, or `missing` lists `workflows`;

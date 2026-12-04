@@ -1,6 +1,6 @@
 ---
 name: adopt
-description: Takes an existing repo (code already on main) under the cuevik plugins, instead of the ten steps. Run in the project folder. In one session and one PR it records where work items live (GitHub issues or Azure DevOps Boards) and where code lives (GitHub or Azure Repos), drafts docs/PRODUCT.md from the README, docs and stories, drafts docs/ARCHITECTURE.md and docs/TECH-STACK.md as built from the code, and adds the tooling layer to CONTRIBUTING.md. No PRD, no README change, no branch rules, no board and no issues.
+description: Takes an existing repo (code already on its default branch) under the cuevik plugins, instead of the ten steps. Run in the project folder. In one session and one PR it records where work items live (GitHub issues or Azure DevOps Boards) and where code lives (GitHub or Azure Repos), drafts docs/PRODUCT.md from the README, docs and stories, drafts docs/ARCHITECTURE.md and docs/TECH-STACK.md as built from the code, and adds the tooling layer to CONTRIBUTING.md. No PRD, no README change, no branch rules, no board and no issues.
 disable-model-invocation: true
 ---
 
@@ -15,6 +15,8 @@ Load these in order and run them as one workflow:
 4. `${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.md` and
    `${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.md` — every code host and tracker
    call goes through their scripts, never a `gh`, `az` or `git` command that talks to the host.
+   With them, `${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md`: `<base>`, the
+   repo's default branch.
 5. The `SKILL.md` of `01-product-concept`, `03-architecture` and `04-tech-stack`, each loaded when
    its part starts. Their own "Load these in order" preamble does not apply (this skill is the
    workflow). Their **Adopt profile** does, and it overrides the rest of that file.
@@ -64,27 +66,27 @@ project's `.cuevik/config.json`.
 
    Show the host and, for Azure Repos, the three values, and confirm them with `AskUserQuestion`
    (`Yes` / `No, stop`).
-3. `git show origin/main:.cuevik/config.json` after `git fetch --prune origin` — exit 0:
+3. `git show origin/<base>:.cuevik/config.json` after `git fetch --prune origin` — exit 0:
    **STOP** `This repo already has .cuevik settings. Revise documents with /cuevik-docs:update.`
 
 ## B. Checks
 
-Runner §1 checks 1 and 2 (clean tree, refresh `main`), then:
+Runner §1 checks 1 and 2 (clean tree, refresh `<base>`), then:
 
-1. `main` has code: `git ls-tree -r --name-only main` lists at least one file outside `docs/`,
-   `.github/` and the root `*.md` files, or **STOP** `main has no code. For a new project, run
+1. `<base>` has code: `git ls-tree -r --name-only <base>` lists at least one file outside `docs/`,
+   `.github/` and the root `*.md` files, or **STOP** `<base> has no code. For a new project, run
    /cuevik-start:00-bootstrap or /cuevik-start:express.`
 2. Runner §1 check 6 for `docs/PRODUCT.md`, `docs/ARCHITECTURE.md` and `docs/TECH-STACK.md`: any
-   already on `main` is a **STOP** — name it and say the repo needs a hand-written
+   already on `<base>` is a **STOP** — name it and say the repo needs a hand-written
    `.cuevik/` (config contract README) instead.
-3. `CONTRIBUTING.md` on `main` contains `<!-- BEGIN TOOLING-LAYER -->`: **STOP** — the repo was set
+3. `CONTRIBUTING.md` on `<base>` contains `<!-- BEGIN TOOLING-LAYER -->`: **STOP** — the repo was set
    up by cuevik before; same message as 2.
 4. No open PR from `init/adopt` (`codehost.sh pr list --head init/adopt --state open` prints
    nothing; on Azure Repos this runs in §E, after the settings are on the branch), or **STOP**
    `An adopt PR is already open: #<n>. Merge it, or close it and delete its branch, then re-run.`
 5. The `superpowers` precondition of `01-product-concept` (runner §1 check 7).
 
-The scripts read the host from `.cuevik/config.json` on `origin/main`, which does not exist yet.
+The scripts read the host from `.cuevik/config.json` on `origin/<base>`, which does not exist yet.
 Until the PR merges, every call in this lane after §E.2 sets `CUEVIK_CONFIG=.cuevik/config.json`
 (the working-tree copy) and runs from the repo root; a call before it has no config and means
 GitHub. So the Azure sign-in checks run in §E. GitHub: run `codehost.sh auth` here as well, so a
@@ -136,7 +138,7 @@ above.` (`Yes` · `No, stop`).
 
 ## E. Branch and settings
 
-1. Runner §3: branch `init/adopt` from `main`.
+1. Runner §3: branch `init/adopt` from `<base>`.
 2. Write `.cuevik/config.json`: the config schema's current `schemaVersion`, `origin` `adopted`,
    `boardState` `none`, the `backlogModel` from §C, `tracker` and `codeHost` from §A and §C. Leave
    out a `tracker` or `codeHost` that would only say `github`. No `initiation`, `project` or
@@ -147,12 +149,12 @@ above.` (`Yes` · `No, stop`).
    `steps` to `["adopt"]` and remove `docs/PRD.md` from `upstream`; add `docs/PRODUCT.md` to
    `docs/ARCHITECTURE.md`'s `upstream` when that leaves it empty. Owners and reviewers stay as
    copied. It must satisfy the lineage schema and its graph rules.
-4. `.markdownlint.json`: as `00-bootstrap` §F writes it, unless `main` has one.
+4. `.markdownlint.json`: as `00-bootstrap` §F writes it, unless `<base>` has one.
 5. With the settings in the working tree (`CUEVIK_CONFIG`, §B): `codehost.sh auth` and, on Azure Repos, §B.4. On an
    Azure DevOps tracker with a sample story, `tracker.sh view <id>`: it must return the story
    with the configured story type. A failure **STOPS** with what the script said; the branch stays
    local for a re-run (runner §3, Reuse it).
-6. `codehost.sh branch-policy main`: keep the JSON for the PR body. Exit 3 or 1: keep
+6. `codehost.sh branch-policy <base>`: keep the JSON for the PR body. Exit 3 or 1: keep
    `Branch policy: not read (<reason>)`.
 7. Show the three files, then commit them (`git add` each) with the message
    `chore: adopt repo into cuevik (.cuevik settings)`.
@@ -174,7 +176,7 @@ In every header block, `Derived from` and `Downstream` list only the adopted lin
 ## G. PR
 
 Ask `Push init/adopt and open the PR?` (`Yes` · `No`); never push without a yes. Then
-`git push -u origin init/adopt` and `codehost.sh pr create --base main --head init/adopt --title
+`git push -u origin init/adopt` and `codehost.sh pr create --base <base> --head init/adopt --title
 "docs: adopt existing repo — product concept, architecture and tech stack as built (adopt)"
 --body-file <file>`.
 

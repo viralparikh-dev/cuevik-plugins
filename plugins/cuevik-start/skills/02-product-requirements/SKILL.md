@@ -87,7 +87,7 @@ dependency, so it normally comes with cuevik-start. Check it as runner §1 check
 
 ## Interview
 
-At runner §4, read `docs/PRODUCT.md` from `main`, then invoke `superpowers:brainstorming` with the
+At runner §4, read `docs/PRODUCT.md` from `<base>`, then invoke `superpowers:brainstorming` with the
 Skill tool and let it lead the questioning, one section (or one capability) at a time. It ranks
 below the runner, `steps.yml` and this file, so the rules below override it where they conflict:
 the output is `docs/PRD.md`, not a design spec.
@@ -174,7 +174,7 @@ action. Fold each answer into the requirement, a new requirement, §9 or §12, a
 ## Express profile
 
 When `/cuevik-start:express` runs this step, the following applies and nothing else in this file
-changes. `docs/PRODUCT.md` is read from the lane's working branch, not `main`.
+changes. `docs/PRODUCT.md` is read from the lane's working branch, not `<base>`.
 
 - **Written sections:** §1 Overview, §4 Features / Capabilities, §6 Functional Requirements, §8
   Acceptance Criteria, §9 Out of Scope.

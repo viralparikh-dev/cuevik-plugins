@@ -16,6 +16,10 @@ Boards work items when the config has `tracker` `azure-devops` (setups B and C);
 those goes through the tracker core, `${CLAUDE_PLUGIN_ROOT}/references/contracts/tracker/tracker.md`
 (`tracker.sh`).
 
+`<base>` below is the repo's default branch. Load
+`${CLAUDE_PLUGIN_ROOT}/references/contracts/branching/branching.md` and look it up as it says before
+the first command that needs it.
+
 ## 0. Session Boundary (Required)
 
 Run exactly one step per session.
@@ -26,7 +30,7 @@ Run exactly one step per session.
 - The Express lane (§8) is the other exception: its skill runs `00`, `01`, `02` and `08` in one
   session and one PR.
 - At the start of every step session, run §1 preconditions 1–2 (clean working tree, refresh
-  `main`) first, then follow `${CLAUDE_PLUGIN_ROOT}/skills/status/SKILL.md` so status reflects
+  `<base>`) first, then follow `${CLAUDE_PLUGIN_ROOT}/skills/status/SKILL.md` so status reflects
   what has been merged on GitHub. Give its script this step's id: the same run then answers §1
   check 4. Do not repeat preconditions 1–2 afterward.
 - Continue only the single requested step after status is known.
@@ -35,7 +39,7 @@ Run exactly one step per session.
 
 A step with `bootstrap: true` skips the status call (there is nothing to report before `.cuevik/`
 exists) and runs §1 checks 1–2 only where its `SKILL.md` order says, once the folder is a repo
-with `main` on GitHub.
+with `<base>` on GitHub.
 
 ## Inputs
 
@@ -43,17 +47,17 @@ Before starting, load:
 
 1. The requested step entry from `${CLAUDE_PLUGIN_ROOT}/references/steps.yml`.
 2. The step's own `SKILL.md` (`${CLAUDE_PLUGIN_ROOT}/skills/<id>/SKILL.md`).
-3. `.cuevik/lineage.json` from `main`: `git show main:.cuevik/lineage.json`. Find the entry whose
+3. `.cuevik/lineage.json` from `<base>`: `git show <base>:.cuevik/lineage.json`. Find the entry whose
    `path` is the step's primary output (the first entry in `outputs`). That entry gives:
-   - **upstream** — its `upstream` list. Read each document from `main`:
-     `git show main:<document>`.
+   - **upstream** — its `upstream` list. Read each document from `<base>`:
+     `git show <base>:<document>`.
    - **owner** and **reviewers** — its `owner` and `reviewers`.
    - **downstream** — every document that reaches it by following `upstream` links (derived, not
      stored).
 
    A step with `bootstrap: true` runs before `.cuevik/lineage.json` exists. It takes its owner and
    reviewers from the default lineage it is about to write, and has no upstream documents.
-4. `.cuevik/config.json` from `main`: `git show main:.cuevik/config.json`. Its
+4. `.cuevik/config.json` from `<base>`: `git show <base>:.cuevik/config.json`. Its
    `initiation.stories.<slug>` is this step's story issue, keyed by the step's `slug` in
    `steps.yml`, never by its numbered id, and `initiation.epic` the epic (§6, absent on a `flat`
    repo), `boardState` says whether the board bookkeeping (§7) applies, and
@@ -132,17 +136,17 @@ the folder a git repo with a GitHub or Azure Repos `origin`. Every other step ru
    - Non-empty output: **STOP** and tell the operator: `Uncommitted changes detected — commit or
      stash before continuing.`
 
-2. **Refresh `main`** — run `git fetch --prune origin`, `git checkout main`, then
-   `git pull --ff-only`. PRs merge on GitHub, so the local `main` is stale until it is pulled, and
-   every `main:` check below reads the local ref. Fetching first makes `checkout`'s status line
+2. **Refresh `<base>`** — run `git fetch --prune origin`, `git checkout <base>`, then
+   `git pull --ff-only`. PRs merge on GitHub, so the local `<base>` is stale until it is pulled, and
+   every `<base>:` check below reads the local ref. Fetching first makes `checkout`'s status line
    current and drops remote-tracking refs of branches GitHub auto-deleted after merge.
    - Both succeed: proceed.
-   - Any fails (no network or remote access, or local `main` has diverged from `origin/main`):
-     **STOP** and tell the operator: `Could not fast-forward main — resolve the pull error before
-     continuing.` Never run the checks below against a stale `main`.
+   - Any fails (no network or remote access, or local `<base>` has diverged from `origin/<base>`):
+     **STOP** and tell the operator: `Could not fast-forward <base> — resolve the pull error before
+     continuing.` Never run the checks below against a stale `<base>`.
 
-3. **Bootstrap on `main`** — run `git show main:.cuevik/lineage.json` and
-   `git show main:.cuevik/config.json`.
+3. **Bootstrap on `<base>`** — run `git show <base>:.cuevik/lineage.json` and
+   `git show <base>:.cuevik/config.json`.
    - Exit 0 for both: proceed, after reading `schemaVersion` from each.
    - Non-zero for either: **STOP**. Tell the operator to run `/cuevik-start:init` and
      merge its setup PR first.
@@ -158,7 +162,7 @@ the folder a git repo with a GitHub or Azure Repos `origin`. Every other step ru
    predecessor's PR is **open or merged**, provided every step before that predecessor is already
    **merged**. This lets you work one step ahead of the review queue; the all-earlier-merged clamp
    keeps you at most one step ahead. Merge order itself is enforced by the `init-order` check on
-   `main` (GitHub: a ruleset and an Actions workflow; Azure Repos: a build-validation policy and a
+   `<base>` (GitHub: a ruleset and an Actions workflow; Azure Repos: a build-validation policy and a
    pipeline), not here (`CONTRIBUTING.md`).
 
    The check is made by `${CLAUDE_PLUGIN_ROOT}/scripts/init-state.sh`, not by you: read the
@@ -176,27 +180,27 @@ the folder a git repo with a GitHub or Azure Repos `origin`. Every other step ru
      PR is neither open nor merged, or it is only open and an earlier step is not merged yet (at
      most one step ahead).
 
-5. **Upstream documents on `main`** — for every upstream document from Inputs §3, run
-   `git show main:<document>`.
+5. **Upstream documents on `<base>`** — for every upstream document from Inputs §3, run
+   `git show <base>:<document>`.
    - Exit 0 for every document: proceed.
    - Non-zero for any document: **STOP** and tell the operator which document is missing from
-     `main`. Exception: when check 4 gave `predecessor_state: open`, read that predecessor's
+     `<base>`. Exception: when check 4 gave `predecessor_state: open`, read that predecessor's
      **primary output** (the first entry of its `outputs` in `steps.yml`) from the PR's branch
-     instead of `main`: `git fetch origin <predecessor branch>` then
+     instead of `<base>`: `git fetch origin <predecessor branch>` then
      `git show origin/<predecessor branch>:<primary output>`, where `<predecessor branch>` is
      check 4's `predecessor_branch` (an alias branch in a migrated repo). Every other upstream
-     document still comes from `main`; one missing there is a real STOP — it means an earlier step
+     document still comes from `<base>`; one missing there is a real STOP — it means an earlier step
      is unmerged, so you are trying to run more than one step ahead.
    - Empty `upstream`: no upstream document is required.
 
 6. **Step not already finalized** — unless the step sets `replacesExisting: true`, run
-   `git show main:<primary-output>`.
-   - Non-zero (not on `main`): proceed — the step has not been finalized.
-   - Exit 0 (already on `main`): **STOP**. The step is already complete. Tell the operator the
+   `git show <base>:<primary-output>`.
+   - Non-zero (not on `<base>`): proceed — the step has not been finalized.
+   - Exit 0 (already on `<base>`): **STOP**. The step is already complete. Tell the operator the
      document is final and to run `/cuevik-docs:update <document>` to revise it instead of
      re-running the step. Do not branch or regenerate.
    - `replacesExisting: true` (e.g. `07-readme`, which overwrites the repo's existing README):
-     skip this check — the file's presence on `main` is expected and is not proof the step ran.
+     skip this check — the file's presence on `<base>` is expected and is not proof the step ran.
      Rely on the §3 branch check and operator confirmation.
 
 7. **Additional step preconditions** — apply any `specialPreconditions` from `steps.yml` and any
@@ -210,11 +214,11 @@ do. Nothing is created, written or pushed before it.
 1. **Checks.** Print a table of the §1 results in plain words, one row each with `✓`, for example
    `Previous step (00-bootstrap) is merged | ✓`. Rows (N/A ones left out for `00-bootstrap`):
    - you are acting as the step's owner (its role);
-   - the project's `.cuevik/` settings are on `main`;
+   - the project's `.cuevik/` settings are on `<base>`;
    - the previous step's PR is open or merged, and every earlier step is merged (§1 check 4);
-   - the documents this step reads are on `main`;
-   - this step's document is not on `main` yet (or the step replaces it);
-   - no uncommitted changes, and `main` is up to date;
+   - the documents this step reads are on `<base>`;
+   - this step's document is not on `<base>` yet (or the step replaces it);
+   - no uncommitted changes, and `<base>` is up to date;
    - code host sign-in works (`codehost.sh auth`), plus any `specialPreconditions`.
 
    Any check that fails: **STOP** with what to fix. There is no question to answer.
@@ -233,7 +237,7 @@ This one approval replaces separate yeses for the changes it lists. Later questi
 
 ## 3. Create The Working Branch
 
-From an up-to-date `main`, create and switch to the branch named in the step's `branch` field:
+From an up-to-date `<base>`, create and switch to the branch named in the step's `branch` field:
 `git checkout -b <branch>`.
 
 First check whether the branch already exists locally (`git rev-parse --verify -q
@@ -257,7 +261,7 @@ Follow the step's `SKILL.md` exactly.
 
 Use these shared rules for every step:
 
-- Read every upstream document from `main` (`git show main:<document>`) and use it as source of
+- Read every upstream document from `<base>` (`git show <base>:<document>`) and use it as source of
   truth — except the one predecessor document §1 check 5 allows reading from its open PR branch
   when you are working one step ahead.
 - Interview the operator for every section the step requires.
@@ -306,7 +310,7 @@ Commit the files listed in `outputs` and any conditional outputs the step's `SKI
 
 Use the `commitMessage` from `steps.yml`.
 
-Never commit to `main`.
+Never commit to `<base>`.
 
 ## 6. Open The PR
 
@@ -315,7 +319,7 @@ Never push without explicit operator approval.
 After approval:
 
 1. Push the step branch: `git push -u origin <branch>`.
-2. Open a PR targeting `main`: `codehost.sh pr create --base main --head <branch> --title <t>
+2. Open a PR targeting `<base>`: `codehost.sh pr create --base <base> --head <branch> --title <t>
    --body-file <f>`, where `codehost.sh` stands for
    `bash "${CLAUDE_PLUGIN_ROOT}/references/contracts/codehost/codehost.sh"`. On Azure Repos add
    `--delete-branch` (Azure Repos has no auto-delete setting) and a `--work-item <id>` for each
@@ -336,8 +340,8 @@ After approval:
 
 End with the step's `finalReminder`: the output becomes final only when the reviewer gate approves
 and merges the PR. The next step may *start* while this PR is open (§1 check 4, one step ahead),
-but the `init-order` check on `main` blocks it from *merging* until this PR merges and forces it to
-re-sync with `main` afterward — so if this document changes during review, regenerate the next
+but the `init-order` check on `<base>` blocks it from *merging* until this PR merges and forces it to
+re-sync with `<base>` afterward — so if this document changes during review, regenerate the next
 step against the new version before merging it.
 
 ## 7. Board Bookkeeping
@@ -417,13 +421,13 @@ replaces; every runner rule it does not mention applies as written.
 | Runner part | In the Express lane |
 | --- | --- |
 | §0 | One session for the four covered steps; any other step still needs its own. The status call is skipped: the repo is not bootstrapped yet. |
-| Inputs §3, §4 | The lane writes `.cuevik/lineage.json` and `.cuevik/config.json` itself, so owners and reviewers come from the default lineage it is about to write (as for `bootstrap: true`). Upstream documents for `02` and `08` are read from the working branch, not `main`. |
+| Inputs §3, §4 | The lane writes `.cuevik/lineage.json` and `.cuevik/config.json` itself, so owners and reviewers come from the default lineage it is about to write (as for `bootstrap: true`). Upstream documents for `02` and `08` are read from the working branch, not `<base>`. |
 | §1 | Checks 1 and 2 once, at the start. Checks 3, 4 and 5 do not apply. Check 6 runs for `docs/PRODUCT.md`, `docs/PRD.md` and `docs/BACKLOG.md`. Check 7: the preconditions of `00` (§C), the `superpowers` precondition of `01` and `02`, and no open PR from the lane's `branch`. |
 | §2 | One checks table, one plan, one approval. The plan lists the branch, the files, and the remote changes of `00` §E.3 and §E.4 (§R.4 on Azure Repos); it says `08`'s labels and issues are listed for approval at that part. |
 | §3 | One branch, the lane's `branch`, created after the §2 approval; the reuse-or-delete rule applies. |
 | §4 | The covered steps in the order of `covers`; each part follows its step's `SKILL.md`, Express profile included. In every header block, `Derived from` and `Downstream` list only documents that exist on the branch; the lineage file keeps the full lists. Each output is shown and approved before its commit. |
 | §5 | One commit per covered step, in order, each with that step's `commitMessage`. |
-| §6 | One push on approval and one PR to `main`. The title names the lane and its outputs. The body has the lane's `prSummary`, the `00` checklist as the Architect's group, the `01`, `02` and `08` checklists as the Product Owner's group (each with its Express profile changes), the Express block from `skills/express/SKILL.md`, and each covered step's PR-body lists once. It ends with `Closes #<story>` (`Fixes AB#<story>` on Azure Boards, a `--work-item` instead on Azure Repos, §6) for each step in `closes`, one line each, from `initiation.stories`: never the epic, never another issue. Then the `finalReminder`. |
+| §6 | One push on approval and one PR to `<base>`. The title names the lane and its outputs. The body has the lane's `prSummary`, the `00` checklist as the Architect's group, the `01`, `02` and `08` checklists as the Product Owner's group (each with its Express profile changes), the Express block from `skills/express/SKILL.md`, and each covered step's PR-body lists once. It ends with `Closes #<story>` (`Fixes AB#<story>` on Azure Boards, a `--work-item` instead on Azure Repos, §6) for each step in `closes`, one line each, from `initiation.stories`: never the epic, never another issue. Then the `finalReminder`. |
 | §7 | Not applicable: the lane writes `boardState` `none` and makes no board call. |
 
 **Graduation.** After the Express PR merges, the standard `03`–`07` run as usual: §1 check 4's

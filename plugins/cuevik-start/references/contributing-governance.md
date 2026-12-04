@@ -2,10 +2,13 @@
 
 `00-bootstrap` writes the content between the `BEGIN CONTENT` / `END CONTENT` markers below to
 the project's `CONTRIBUTING.md`, verbatim. It is fixed text, not a template: there is nothing to
-interview for, and `09-finalize` depends on the `INITIATION-ONLY` markers being exact.
+interview for, and `09-finalize` depends on the `INITIATION-ONLY` markers being exact. The one
+substitution: each `main` in backticks, here and in the Express block below, is written as `<base>`,
+the repo's default branch (`references/contracts/branching/branching.md`). On a repo whose default
+branch is `main` the text is unchanged.
 
-- No `CONTRIBUTING.md` on `main`: write the content as the whole file.
-- `CONTRIBUTING.md` already on `main`: keep the existing text verbatim and insert the content
+- No `CONTRIBUTING.md` on `<base>`: write the content as the whole file.
+- `CONTRIBUTING.md` already on `<base>`: keep the existing text verbatim and insert the content
   after the file's first `#` heading, without the content's own `# Contributing` line (see
   `skills/00-bootstrap/SKILL.md`).
 
